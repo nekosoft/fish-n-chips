@@ -7,6 +7,10 @@ work they belonged to.
 
 ## Unreleased
 
+## 0.1.4 (2026-12-27)
+
+About, in SETTINGS.
+
 ### About (2026-12-27)
 
 Changed
