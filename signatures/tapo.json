@@ -1,0 +1,21 @@
+{
+  "category": "tapo",
+  "label": "Tapo cam",
+  "about": "A TP-Link Tapo camera in setup mode.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 5,
+  "sources": [
+    "https://www.tapo.com/en/faq/67/ (setup AP 'Tapo_Cam_XXXX')"
+  ],
+  "notes": "TP-Link Tapo camera in setup mode (only while being set up or after a reset). TP-Link's OUIs cover routers and plugs too, so not used.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "ssid_prefix": "Tapo_Cam_",
+        "confidence": "high"
+      }
+    ]
+  }
+}

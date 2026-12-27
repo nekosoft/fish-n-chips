@@ -1,0 +1,23 @@
+{
+  "name": "nav_alert",
+  "width": 10,
+  "height": 10,
+  "scale": 3,
+  "palette": {
+    "W": "white"
+  },
+  "frames": [
+    [
+      "....WW....",
+      "...WWWW...",
+      "..WWWWWW..",
+      "..WWWWWW..",
+      "..WWWWWW..",
+      ".WWWWWWWW.",
+      ".WWWWWWWW.",
+      "WWWWWWWWWW",
+      "..........",
+      "....WW...."
+    ]
+  ]
+}

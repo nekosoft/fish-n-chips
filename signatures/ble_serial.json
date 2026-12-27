@@ -1,0 +1,22 @@
+{
+  "category": "ble_serial",
+  "label": "BLE serial",
+  "about": "A cheap Bluetooth-to-serial board. Harmless in gadgets; suspicious inside a fuel pump or ATM.",
+  "icon": "skimmer",
+  "severity": "warn",
+  "priority": -5,
+  "sources": [
+    "Bhaskar et al., 'Please Pay Inside: Evaluating Bluetooth-based Detection of Gas Pump Skimmers', USENIX Security 2019 — skimmers use classic BT serial modules (HC-05/06)",
+    "https://shop-archive.boxtec.ch/pub/seeed/Bluetooth40_en.pdf (HM-10 datasheet: default name HMSoft, service 0xFFE0 / char 0xFFE1)"
+  ],
+  "notes": "Generic BLE-to-serial modules (HM-10 and clones). Documented gas-pump skimmers mostly use CLASSIC Bluetooth modules (HC-05/HC-06), which this BLE-only scanner cannot see — so absence of a hit is not an all-clear. A BLE serial board is only interesting in context (at a fuel pump, ATM or card terminal). FFE0 alone is used by many cheap gadgets (LED strips, scales, OBD dongles): low. Clone names CC41-A / MLT-BT05 / BT05 / JDY-08 are only attested in hobby forums: low.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      { "all_of": [ { "name_regex": "^HMSoft$" }, { "service_uuid16": "FFE0" } ], "confidence": "high" },
+      { "name_regex": "^HMSoft$" },
+      { "name_regex": "^(CC41-A|MLT-BT05|BT05|JDY-08)$", "confidence": "low" },
+      { "service_uuid16": "FFE0", "confidence": "low" }
+    ]
+  }
+}

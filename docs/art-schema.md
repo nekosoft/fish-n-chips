@@ -1,0 +1,1 @@
+--8<-- "tools/art/schema.md"

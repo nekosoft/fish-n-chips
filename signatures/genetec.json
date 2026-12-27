@@ -1,0 +1,23 @@
+{
+  "category": "genetec",
+  "label": "Genetec",
+  "about": "Genetec equipment: AutoVu number-plate readers or a city video-management system.",
+  "icon": "flock",
+  "severity": "alert",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 2 blocks 'Genetec Inc.'"
+  ],
+  "notes": "Genetec Inc. (Canada) makes AutoVu ANPR used by police and parking enforcement, and Security Center video systems. 'GENETEC Corporation' (00:0A:B1) is an unrelated Japanese company and is not matched. Fixed ANPR is usually wired or cellular. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:BF:15"
+      },
+      {
+        "oui": "0C:BF:15"
+      }
+    ]
+  }
+}

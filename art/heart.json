@@ -1,0 +1,24 @@
+{
+  "name": "heart",
+  "width": 10,
+  "height": 9,
+  "scale": 4,
+  "palette": {
+    "P": "deep_pink",
+    "M": "lip_pink",
+    "W": "white"
+  },
+  "frames": [
+    [
+      "..........",
+      "..PP..PP..",
+      ".PWWPPPPP.",
+      "PWPPPPPPPP",
+      "PPPPPPPPPP",
+      ".PPPPPPPP.",
+      "..PPPPPP..",
+      "...PPPP...",
+      "....PP...."
+    ]
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "category": "fleet_modem",
+  "label": "LTE router",
+  "about": "A vehicle LTE router: police cars, but also buses, delivery vans and kiosks. Context only.",
+  "icon": "car",
+  "severity": "info",
+  "priority": -5,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — Cradlepoint (00:30:44, 00:E0:1C), Sierra Wireless ULC (00:A0:D5, 28:A3:31, 50:13:9D, 64:CE:6E, 84:DB:2F, CC:93:4A)"
+  ],
+  "notes": "Vehicle / mobile LTE routers common in police cars, but equally in buses, delivery fleets and kiosks. Context only.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:30:44",
+        "confidence": "low"
+      },
+      {
+        "oui": "00:E0:1C",
+        "confidence": "low"
+      },
+      {
+        "oui": "00:A0:D5",
+        "confidence": "low"
+      },
+      {
+        "oui": "28:A3:31",
+        "confidence": "low"
+      },
+      {
+        "oui": "50:13:9D",
+        "confidence": "low"
+      },
+      {
+        "oui": "64:CE:6E",
+        "confidence": "low"
+      },
+      {
+        "oui": "84:DB:2F",
+        "confidence": "low"
+      },
+      {
+        "oui": "CC:93:4A",
+        "confidence": "low"
+      }
+    ]
+  }
+}

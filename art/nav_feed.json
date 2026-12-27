@@ -1,0 +1,23 @@
+{
+  "name": "nav_feed",
+  "width": 10,
+  "height": 10,
+  "scale": 3,
+  "palette": {
+    "W": "white"
+  },
+  "frames": [
+    [
+      ".WW....WW.",
+      "WWWW..WWWW",
+      "WWWWWWWWWW",
+      "WWWWWWWWWW",
+      "WWWWWWWWWW",
+      ".WWWWWWWW.",
+      "..WWWWWW..",
+      "...WWWW...",
+      "....WW....",
+      ".........."
+    ]
+  ]
+}

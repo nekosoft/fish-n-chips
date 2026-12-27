@@ -1,0 +1,22 @@
+{
+  "category": "pineapple",
+  "label": "Pineapple",
+  "about": "A WiFi Pineapple, a tool for faking Wi-Fi networks, still on its factory network name.",
+  "icon": "hacktool",
+  "severity": "alert",
+  "priority": 10,
+  "sources": [
+    "https://docs.hak5.org/wifi-pineapple/wifi-basics/ssids (Mark VII open setup AP 'Pineapple_XXXX', last 4 of MAC)",
+    "https://deviwiki.com/wiki/Hak5_WiFi_Pineapple_Mark_V (Mark V boards used 00:13:37; SECONDARY)",
+    "IEEE MA-L 00:13:37 = Orient Power Home Network Ltd. (via Wireshark manuf) — not Hak5"
+  ],
+  "notes": "Hak5 WiFi Pineapple rogue-AP / evil-twin tool. The setup SSID only exists before the owner configures it; afterwards SSIDs are arbitrary (that's the point of the device), so this only catches unconfigured / factory-reset units. 00:13:37 is registered to another company and was squatted by older Pineapples: low confidence. Hak5 holds no OUI.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      { "ssid_regex": "^Pineapple_[0-9A-Fa-f]{4}$", "confidence": "high" },
+      { "ssid_regex": "^[Pp]ineapple_?[0-9A-Fa-f]{4}$" },
+      { "oui": "00:13:37", "confidence": "low" }
+    ]
+  }
+}

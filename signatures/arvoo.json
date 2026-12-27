@@ -1,0 +1,20 @@
+{
+  "category": "arvoo",
+  "label": "Arvoo",
+  "about": "An Arvoo number-plate recognition (ANPR) camera, from a Dutch maker.",
+  "icon": "flock",
+  "severity": "alert",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 1 block 'ARVOO Imaging Products BV'"
+  ],
+  "notes": "Arvoo (Harmelen, Netherlands) makes fixed and mobile ANPR cameras. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:1E:22"
+      }
+    ]
+  }
+}

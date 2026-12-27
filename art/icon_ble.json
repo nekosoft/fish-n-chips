@@ -1,0 +1,24 @@
+{
+  "name": "icon_ble",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "L": "lavender",
+    "K": "black",
+    "P": "hot_pink",
+    "Y": "yellow"
+  },
+  "frames": [
+    [
+      "...Y....",
+      "...L....",
+      "..LLLL..",
+      ".LKLLKL.",
+      ".LLLLLL.",
+      ".PLLLLP.",
+      "..LLLL..",
+      ".L....L."
+    ]
+  ]
+}

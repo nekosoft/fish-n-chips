@@ -1,0 +1,23 @@
+{
+  "name": "nav_set",
+  "width": 10,
+  "height": 10,
+  "scale": 3,
+  "palette": {
+    "W": "white"
+  },
+  "frames": [
+    [
+      "....WW....",
+      ".W.WWWW.W.",
+      "..WWWWWW..",
+      ".WWW..WWW.",
+      "WWW....WWW",
+      "WWW....WWW",
+      ".WWW..WWW.",
+      "..WWWWWW..",
+      ".W.WWWW.W.",
+      "....WW...."
+    ]
+  ]
+}

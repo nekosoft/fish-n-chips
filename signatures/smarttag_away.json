@@ -1,0 +1,26 @@
+{
+  "category": "smarttag_away",
+  "label": "S-tag away",
+  "about": "A Samsung SmartTag long separated from its owner. Alerts if it stays with you.",
+  "icon": "smarttag",
+  "severity": "info",
+  "priority": 15,
+  "tracker": true,
+  "sources": [
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — 0xFD5A Samsung Electronics",
+    "Yu & Tiu, 'Security and Privacy Analysis of Samsung's Crowd-Sourced Bluetooth Location Tracking System', USENIX Security 2024 (arxiv.org/abs/2210.14702) §4.2.4",
+    "https://github.com/seemoo-lab/AirGuard (Apache-2.0; SECONDARY): byte 0 = version<<4 | adv type<<3 | state; state 3 = overmature offline"
+  ],
+  "notes": "SmartTag in 'overmature offline' state (separated from its owner for a long time), version 1, adv type 0 or 1. Byte layout is from AirGuard; the paper's figure was ambiguous, so medium. Severity info (was warn): one sighting of a separated tag is common (parked cars, luggage, lost items) and means little on its own; it raises an alert when it keeps coming with you (the 'following' detector, which still watches it).",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_data_prefix": "FD5A13"
+      },
+      {
+        "service_data_prefix": "FD5A1B"
+      }
+    ]
+  }
+}

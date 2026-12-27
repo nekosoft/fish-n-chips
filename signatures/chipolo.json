@@ -1,0 +1,37 @@
+{
+  "category": "chipolo",
+  "label": "Chipolo",
+  "about": "A Chipolo tracker on Chipolo's own network. Newer models show up as Apple or Google tags.",
+  "icon": "chipolo",
+  "severity": "info",
+  "priority": 10,
+  "tracker": true,
+  "sources": [
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — 0xFE33, 0xFE65 CHIPOLO d.o.o.; company id 0x08C3",
+    "https://github.com/seemoo-lab/AirGuard (SECONDARY): native Chipolos detected by 0xFE33"
+  ],
+  "notes": "Chipolo's own-network trackers. Newer Chipolo ONE Spot / Point models run on Apple / Google networks and are caught there. Removed the old 0A06 rule: company id 0x060A is IQAir AG, not Chipolo. Advertised name is unverified: low.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_uuid16": "FE33",
+        "confidence": "high"
+      },
+      {
+        "service_uuid16": "FE65"
+      },
+      {
+        "manuf_data_prefix": "C308"
+      },
+      {
+        "name_prefix": "CHIPOLO",
+        "confidence": "low"
+      },
+      {
+        "name_prefix": "Chipolo",
+        "confidence": "low"
+      }
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "category": "dahua",
+  "label": "Dahua",
+  "about": "Dahua equipment: a camera, recorder or intercom, recognised by its address prefix.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — 27 'Zhejiang Dahua Technology Co., Ltd.', 4 'ZHEJIANG DAHUA TECHNOLOGYCO.,LTD', 2 'ZHEJIANG DAHUA ZHILIAN'",
+    "Imou setup SSID 'Imou_': scos.co.uk troubleshooting page (SECONDARY)"
+  ],
+  "notes": "Dahua equipment by OUI (cameras, NVRs, intercoms), plus Imou (Dahua's consumer brand) setup AP at low confidence: no vendor document found for that SSID.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "08:ED:ED"
+      },
+      {
+        "oui": "14:A7:8B"
+      },
+      {
+        "oui": "24:52:6A"
+      },
+      {
+        "oui": "38:AF:29"
+      },
+      {
+        "oui": "3C:E3:6B"
+      },
+      {
+        "oui": "3C:EF:8C"
+      },
+      {
+        "oui": "4C:11:BF"
+      },
+      {
+        "oui": "5C:F5:1A"
+      },
+      {
+        "oui": "64:FD:29"
+      },
+      {
+        "oui": "6C:1C:71"
+      },
+      {
+        "oui": "74:C9:29"
+      },
+      {
+        "oui": "8C:E9:B4"
+      },
+      {
+        "oui": "90:02:A9"
+      },
+      {
+        "oui": "98:F9:CC"
+      },
+      {
+        "oui": "9C:14:63"
+      },
+      {
+        "oui": "A0:BD:1D"
+      },
+      {
+        "oui": "B4:4C:3B"
+      },
+      {
+        "oui": "BC:32:5F"
+      },
+      {
+        "oui": "C0:39:5A"
+      },
+      {
+        "oui": "C4:AA:C4"
+      },
+      {
+        "oui": "D4:43:0E"
+      },
+      {
+        "oui": "E0:2E:FE"
+      },
+      {
+        "oui": "E0:50:8B"
+      },
+      {
+        "oui": "E4:24:6C"
+      },
+      {
+        "oui": "F4:B1:C2"
+      },
+      {
+        "oui": "FC:5F:49"
+      },
+      {
+        "oui": "FC:B6:9D"
+      },
+      {
+        "oui": "30:DD:AA"
+      },
+      {
+        "oui": "40:7A:A4"
+      },
+      {
+        "oui": "4C:99:E8"
+      },
+      {
+        "oui": "F8:CE:07"
+      },
+      {
+        "oui": "20:2C:05"
+      },
+      {
+        "oui": "A8:CA:87"
+      },
+      {
+        "ssid_prefix": "Imou_",
+        "confidence": "low"
+      }
+    ]
+  }
+}

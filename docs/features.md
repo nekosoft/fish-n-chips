@@ -1,0 +1,36 @@
+# Features
+
+At a glance:
+
+| Feature | What it does |
+|---|---|
+| Cat or fish home screen | Mood shows what's new nearby: calm, `?` or `!`. Choose the character in SETTINGS. |
+| SNIFF | Everything both radios can see, recognised devices first. |
+| ALERT | Only what is raising an alert right now, with what triggered it. |
+| Detail screen | For any device: what it is, why it was recognised, and the packet it sent. For a drone sending Bluetooth Remote ID: its serial, position, height and speed, and its pilot's position. |
+| Behaviour alerts | Following (a tracker with you 20+ minutes), BLE spam, Evil twin. |
+| Ignore | Hold a row to silence your own tags or a neighbour's camera. |
+| Settings | Screen timeout, character, start surveillance mode, take the tour, the ignored list. |
+| Background scanning | Detection runs on every screen, and with the screen off. |
+| Screen wake | A new alert turns the screen back on. |
+| Two boards | Touch-first on the S3; the two buttons reach everything on both. |
+
+Which devices it recognises is in the [catalogue](signatures/catalogue.md).
+The rest of this page comes from the README.
+
+--8<-- "README.md:screen"
+
+--8<-- "README.md:controls"
+
+## Settings
+
+| Row | Choices | Default | Notes |
+|---|---|---|---|
+| Screen timeout | 30 s / 1 min / 5 min / never | 1 min | Backlight only: scanning continues. |
+| Character | cat / fish | cat | Who lives on the home screen. Takes effect immediately. |
+| Start surveillance > | — | — | Opens surveillance mode: dim screen, lights up on a catch. Hold bottom to exit. |
+| (Drone WiFi RID) | on / off | off | Hidden until Wi-Fi Remote ID capture exists (roadmap milestone 4); build with `-DFNC_DRONE_WIFI_RID` to show it and its legal notice. |
+| Take the tour > | — | — | A guided demo over the real screens: press the button it asks for and it really happens (the frame moves, SNIFF opens, back goes back). Shows what quiet / amber / red mean, where surveillance mode is, then you choose the fish or the cat and feed it. Hold bottom to leave. |
+| Ignored (n) > | — | — | Opens the list of ignored network names and devices: stop ignoring one (hold top, confirm) or Clear all. |
+
+Settings and the ignore list are kept on the board and survive a power cycle.

@@ -1,0 +1,22 @@
+{
+  "category": "pebblebee",
+  "label": "Pebblebee",
+  "about": "An older Pebblebee tracker. Newer ones show up as Apple or Google tags.",
+  "icon": "findmy",
+  "severity": "info",
+  "priority": 5,
+  "tracker": true,
+  "sources": [
+    "https://github.com/seemoo-lab/AirGuard (Apache-2.0; SECONDARY)"
+  ],
+  "notes": "Older Pebblebee trackers. 0xFA25 is not in the SIG member-UUID list (squatted, not assigned), so collisions are possible: low. Find My / Find Hub Pebblebees are caught by those signatures.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_uuid16": "FA25",
+        "confidence": "low"
+      }
+    ]
+  }
+}

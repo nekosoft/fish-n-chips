@@ -1,0 +1,23 @@
+{
+  "name": "nav_sniff",
+  "width": 10,
+  "height": 10,
+  "scale": 3,
+  "palette": {
+    "W": "white"
+  },
+  "frames": [
+    [
+      "..WWWW....",
+      ".WW..WW...",
+      "WW....WW..",
+      "W......W..",
+      "W......W..",
+      "WW....WW..",
+      ".WW..WWW..",
+      "..WWWWWWW.",
+      ".......WWW",
+      "........WW"
+    ]
+  ]
+}

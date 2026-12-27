@@ -1,0 +1,23 @@
+{
+  "category": "dult",
+  "label": "DULT tag",
+  "about": "A tracker using the cross-vendor anti-stalking standard (DULT), near its owner or not.",
+  "icon": "findmy",
+  "severity": "info",
+  "priority": 12,
+  "tracker": true,
+  "sources": [
+    "draft-ietf-dult-accessory-protocol-01 (IETF, 27 Oct 2026) §3.4.2 Table 1, §3.6-3.9",
+    "https://datatracker.ietf.org/wg/dult/",
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — 0xFCB2 (assigned to Apple, used by DULT)"
+  ],
+  "notes": "A tracker speaking the IETF DULT anti-stalking protocol (any vendor). Payload is network id (registry still TODO in the draft) then a byte whose LSB is the near-owner bit (0 = separated). Without a bit mask the separated state can't be singled out, so this matches near-owner too: info.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_data_prefix": "FCB2"
+      }
+    ]
+  }
+}

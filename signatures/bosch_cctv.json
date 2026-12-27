@@ -1,0 +1,23 @@
+{
+  "category": "bosch_cctv",
+  "label": "Bosch cam",
+  "about": "Bosch security equipment: a camera, alarm panel or public-address system.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 2 blocks 'Bosch Security Systems'"
+  ],
+  "notes": "Only the Bosch Security Systems blocks: Robert Bosch GmbH's other blocks are cars, tools, smart home and medical, and are deliberately not matched. Bosch is a leading video-surveillance maker in Germany. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:01:31"
+      },
+      {
+        "oui": "00:04:63"
+      }
+    ]
+  }
+}

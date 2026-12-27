@@ -1,0 +1,25 @@
+{
+  "category": "jenoptik",
+  "label": "Jenoptik",
+  "about": "Jenoptik equipment: possibly a speed, red-light or number-plate camera; Jenoptik also makes optics.",
+  "icon": "flock",
+  "severity": "alert",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 'Jenoptik' and 'JENOPTIK Advanced Systems GmbH'"
+  ],
+  "notes": "Jenoptik (Jena, Germany) sells ANPR and traffic enforcement to police, but these blocks are the group's and its defence arm's, not its traffic unit's, so low confidence. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:04:4C",
+        "confidence": "low"
+      },
+      {
+        "oui": "48:E3:C3",
+        "confidence": "low"
+      }
+    ]
+  }
+}

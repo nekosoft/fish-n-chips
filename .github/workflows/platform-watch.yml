@@ -1,0 +1,58 @@
+name: Platform watch
+
+# The firmware's real dependencies (ESP-IDF, NimBLE, the toolchain) come
+# from one pinned tag in platformio.ini, which no dependency scanner reads.
+# Once a week, compare that pin with upstream's releases and keep one issue
+# open while it is behind. See tools/ci/platform_watch.py.
+
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC, with Dependabot
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    name: Compare pinned platform with upstream
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_LABEL: platform-watch
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare
+        id: compare
+        run: |
+          status=0
+          python3 tools/ci/platform_watch.py --body-file "$RUNNER_TEMP/body.md" || status=$?
+          if [ "$status" -ne 0 ] && [ "$status" -ne 10 ]; then exit "$status"; fi
+
+      - name: Open or update the issue
+        if: steps.compare.outputs.behind == 'true'
+        env:
+          TITLE: ${{ steps.compare.outputs.title }}
+        run: |
+          gh label create "$ISSUE_LABEL" --color FBCA04 \
+            --description "The pinned PlatformIO platform is behind upstream" 2>/dev/null || true
+          gh label create dependencies --color 0366D6 2>/dev/null || true
+          number=$(gh issue list --state open --label "$ISSUE_LABEL" --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh issue create --title "$TITLE" --label "$ISSUE_LABEL" --label dependencies \
+              --body-file "$RUNNER_TEMP/body.md"
+          fi
+
+      - name: Close the issue once up to date
+        if: steps.compare.outputs.behind != 'true'
+        run: |
+          for number in $(gh issue list --state open --label "$ISSUE_LABEL" --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "The pin in platformio.ini is up to date again."
+          done

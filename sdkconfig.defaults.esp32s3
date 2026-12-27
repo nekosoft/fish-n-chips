@@ -1,0 +1,23 @@
+# LilyGo T-Display S3 (ESP32-S3R8: 16 MB flash, 8 MB octal PSRAM, native USB)
+CONFIG_ESP32S3_DEFAULT_CPU_FREQ_240=y
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+
+# Octal PSRAM. Not needed today, but there for future buffers. Don't abort
+# boot on a board batch without it.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_IGNORE_NOTFOUND=y
+
+# Console over the native USB Serial/JTAG port (shows as /dev/cu.usbmodem*)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# Bluetooth 5: hear extended adverts and the long-range (coded) PHY. Some
+# trackers, and Bluetooth Remote ID from drones, only use these. The
+# original ESP32 has a Bluetooth 4.2 radio and cannot.
+CONFIG_BT_NIMBLE_EXT_ADV=y
+CONFIG_BT_NIMBLE_EXT_SCAN=y
+# We only listen: no periodic sync, one (unused) advertising instance.
+CONFIG_BT_NIMBLE_ENABLE_PERIODIC_SYNC=n
+CONFIG_BT_NIMBLE_MAX_EXT_ADV_INSTANCES=1

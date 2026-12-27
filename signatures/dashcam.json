@@ -1,0 +1,36 @@
+{
+  "category": "dashcam",
+  "label": "Dashcam",
+  "about": "A dashcam's own Wi-Fi hotspot, by its factory name. It records the road around it.",
+  "icon": "camera",
+  "severity": "info",
+  "priority": 5,
+  "sources": [
+    "70mai user manuals (70mai_<model>_XXXX)",
+    "VIOFO A139 / A129 manuals (VIOFO_A139_XXXX, VIOFO-A129-xxxxx)",
+    "BlackVue DR590W manual / BlackVue support (BlackVue770X-XXXXXX)",
+    "Nextbase 380GW (NEXTBASE 380GWA xxx) and A26x manuals"
+  ],
+  "notes": "Dashcam Wi-Fi access points, default names from vendor manuals; owners can rename some. BlackVue DR900S is 5 GHz-only (invisible to the ESP32). Garmin and newer Nextbase models have no documented AP SSID. A26x pattern is short: low.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "ssid_regex": "^70mai_"
+      },
+      {
+        "ssid_regex": "^VIOFO[-_]"
+      },
+      {
+        "ssid_regex": "^BlackVue[0-9]"
+      },
+      {
+        "ssid_prefix": "NEXTBASE"
+      },
+      {
+        "ssid_regex": "^A26[0-9]_",
+        "confidence": "low"
+      }
+    ]
+  }
+}

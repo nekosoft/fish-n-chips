@@ -1,0 +1,29 @@
+{
+  "category": "flock_ble",
+  "label": "Flock batt",
+  "about": "The battery pack of a Flock licence-plate camera. The camera is close by.",
+  "icon": "flock",
+  "severity": "alert",
+  "priority": 10,
+  "sources": [
+    "https://github.com/colonelpanichacks/flock-you (MIT; SECONDARY) and DeFlock datasets: 'FS Ext Battery' BLE name (well attested)",
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — B4:1E:52 Flock Safety"
+  ],
+  "notes": "Flock camera's external battery pack ('FS Ext Battery'; reportedly also 'Penguin-NNNNNNNNNN', single source). Raven gunshot-sensor UUIDs (0x3100-0x3500) are GATT services not shown in adverts, so not used.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "name_prefix": "FS Ext Battery"
+      },
+      {
+        "name_regex": "^Penguin-[0-9]{10}$",
+        "confidence": "low"
+      },
+      {
+        "oui": "B4:1E:52",
+        "confidence": "high"
+      }
+    ]
+  }
+}

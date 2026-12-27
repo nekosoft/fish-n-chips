@@ -1,0 +1,26 @@
+{
+  "category": "hanwha",
+  "label": "Hanwha",
+  "about": "A Hanwha Vision (formerly Samsung Techwin, Wisenet) security camera or recorder.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 'Hanwha Vision Vietnam' x2 and 'Samsung Techwin Co.,Ltd' (Hanwha Vision's former name)"
+  ],
+  "notes": "Hanwha NxMD's block is another Hanwha company and is not matched. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "44:B4:23"
+      },
+      {
+        "oui": "E4:30:22"
+      },
+      {
+        "oui": "00:09:18"
+      }
+    ]
+  }
+}

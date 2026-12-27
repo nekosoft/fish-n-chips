@@ -1,0 +1,23 @@
+{
+  "name": "icon_bodycam",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "G": "gray",
+    "R": "red",
+    "W": "white"
+  },
+  "frames": [
+    [
+      ".WWWWWW.",
+      ".WGGGGW.",
+      ".WGRRGW.",
+      ".WGRRGW.",
+      ".WGGGGW.",
+      ".WWWWWW.",
+      "..W..W..",
+      "........"
+    ]
+  ]
+}

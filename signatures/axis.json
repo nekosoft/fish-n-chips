@@ -1,0 +1,29 @@
+{
+  "category": "axis",
+  "label": "Axis",
+  "about": "An Axis network camera, door station or recorder, by its address prefix.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 4 blocks 'Axis Communications AB'"
+  ],
+  "notes": "Axis (Sweden) makes professional IP cameras, common in German and Dutch businesses and public spaces. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:40:8C"
+      },
+      {
+        "oui": "AC:CC:8E"
+      },
+      {
+        "oui": "B8:A4:4F"
+      },
+      {
+        "oui": "E8:27:25"
+      }
+    ]
+  }
+}

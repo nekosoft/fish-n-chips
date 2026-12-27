@@ -1,0 +1,26 @@
+{
+  "category": "smarttag",
+  "label": "SmartTag",
+  "about": "A Samsung SmartTag: registered and in normal use, or not yet set up.",
+  "icon": "smarttag",
+  "severity": "info",
+  "priority": 10,
+  "tracker": true,
+  "sources": [
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — 0xFD5A / 0xFD59 Samsung Electronics",
+    "Yu & Tiu, USENIX Security 2024 §4.2.4, §4.5.1, Table 3"
+  ],
+  "notes": "Registered SmartTags send 20 bytes of service data under 0xFD5A; unregistered / onboarding SmartTags use 0xFD59. Samsung company id 0x0075 is deliberately NOT used (matches every Samsung device). 0xFD69 (Galaxy phones in Lost Mode) is not included.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_uuid16": "FD5A",
+        "confidence": "high"
+      },
+      {
+        "service_uuid16": "FD59"
+      }
+    ]
+  }
+}

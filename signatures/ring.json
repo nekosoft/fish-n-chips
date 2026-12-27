@@ -1,0 +1,65 @@
+{
+  "category": "ring",
+  "label": "Ring",
+  "about": "A Ring doorbell or camera, usually seen while it is being set up.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 5,
+  "sources": [
+    "https://ring.com/us/en/support/articles/rh23a/Spotlight-Cam-Setup-Mode-Troubleshooting ('Ring-' or 'Ring Setup' followed by letters and numbers)",
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — 13 blocks 'Ring LLC'"
+  ],
+  "notes": "Ring doorbells / cameras. Setup APs only exist during setup; the Ring OUIs match a Ring device's own radio any time it's seen (but Ring devices join the home Wi-Fi as clients, so an AP scan mostly sees setup APs). 'Ring-' alone can also be someone's network name: low. Severity warn: home cameras, not targeted surveillance.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "ssid_prefix": "Ring-",
+        "confidence": "low"
+      },
+      {
+        "ssid_prefix": "Ring Setup",
+        "confidence": "high"
+      },
+      {
+        "oui": "00:B4:63"
+      },
+      {
+        "oui": "18:7F:88"
+      },
+      {
+        "oui": "24:2B:D6"
+      },
+      {
+        "oui": "34:3E:A4"
+      },
+      {
+        "oui": "50:E4:67"
+      },
+      {
+        "oui": "54:E0:19"
+      },
+      {
+        "oui": "5C:47:5E"
+      },
+      {
+        "oui": "64:9A:63"
+      },
+      {
+        "oui": "90:48:6C"
+      },
+      {
+        "oui": "9C:76:13"
+      },
+      {
+        "oui": "AC:9F:C3"
+      },
+      {
+        "oui": "C4:DB:AD"
+      },
+      {
+        "oui": "CC:3B:FB"
+      }
+    ]
+  }
+}

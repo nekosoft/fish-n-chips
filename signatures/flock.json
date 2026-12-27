@@ -1,0 +1,30 @@
+{
+  "category": "flock",
+  "label": "Flock cam",
+  "about": "A Flock Safety licence-plate camera: it photographs passing cars and logs their plates.",
+  "icon": "flock",
+  "severity": "alert",
+  "priority": 10,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — B4:1E:52 Flock Safety",
+    "https://github.com/colonelpanichacks/flock-you (MIT; SECONDARY) datasets/firmware_derived_signatures.md: SoftAP 'Flock-' + last 6 MAC chars",
+    "https://simeononsecurity.com/articles/flock-camera-detection-arms-race-2026/ (SECONDARY): management AP reportedly disabled around December 2025"
+  ],
+  "notes": "Flock Safety ALPR camera. B4:1E:52 is Flock's only registered OUI, but many units transmit from module-vendor or locally-administered addresses. The 'Flock-XXXXXX' SoftAP comes from a single firmware-derived source and may be switched off on current firmware. Replaced the old 'FlockAP-' and '^FLOCK…' rules, which had no source. Community OUI lists (Liteon, Silicon Labs, Espressif...) are generic module vendors and are deliberately not used.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "B4:1E:52",
+        "confidence": "high"
+      },
+      {
+        "ssid_regex": "^Flock-[A-Za-z0-9]{6}$"
+      },
+      {
+        "ssid_prefix": "Flock Camera",
+        "confidence": "low"
+      }
+    ]
+  }
+}

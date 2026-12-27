@@ -1,0 +1,20 @@
+{
+  "category": "reolink",
+  "label": "Reolink",
+  "about": "A Reolink camera, recognised by its address prefix.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — EC:71:DB Reolink Innovation Limited"
+  ],
+  "notes": "Reolink cameras by OUI; many Reolink Wi-Fi models use a module vendor's MAC and won't match. No setup AP (cameras join the phone's hotspot).",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "EC:71:DB"
+      }
+    ]
+  }
+}

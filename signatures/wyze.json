@@ -1,0 +1,37 @@
+{
+  "category": "wyze",
+  "label": "Wyze",
+  "about": "A Wyze device: a camera, but also a plug, lock or bulb, so a weak hint.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — Wyze Labs OUIs"
+  ],
+  "notes": "Wyze devices by OUI: cameras, but also plugs, locks and bulbs, so low. No setup AP (QR / BLE setup).",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "D0:3F:27",
+        "confidence": "low"
+      },
+      {
+        "oui": "F0:C8:8B",
+        "confidence": "low"
+      },
+      {
+        "oui": "80:48:2C",
+        "confidence": "low"
+      },
+      {
+        "oui": "7C:78:B2",
+        "confidence": "low"
+      },
+      {
+        "oui": "2C:AA:8E",
+        "confidence": "low"
+      }
+    ]
+  }
+}

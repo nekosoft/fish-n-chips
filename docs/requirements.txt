@@ -1,0 +1,2 @@
+# Pinned exactly; Dependabot proposes updates (.github/dependabot.yml).
+mkdocs-material==9.8.3

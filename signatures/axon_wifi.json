@@ -1,0 +1,20 @@
+{
+  "category": "axon_wifi",
+  "label": "Axon",
+  "about": "Axon police equipment with Wi-Fi: a body-camera dock or an in-car camera system.",
+  "icon": "bodycam",
+  "severity": "alert",
+  "priority": 15,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — 00:25:DF Axon Enterprise, Inc."
+  ],
+  "notes": "Axon equipment with Wi-Fi (body cam docks, in-car Fleet systems) by OUI.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:25:DF"
+      }
+    ]
+  }
+}

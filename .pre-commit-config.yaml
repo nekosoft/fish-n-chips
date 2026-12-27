@@ -1,0 +1,65 @@
+# Install: pip install pre-commit  (or: brew install pre-commit)
+# Enable:  pre-commit install
+# Run on everything once: pre-commit run --all-files
+#
+# Hooks only touch files staged for commit, keeping commits fast.
+# Heavier checks (clang-tidy, pio build) live in CI (.github/workflows/ci.yml).
+
+repos:
+  # --- Hygiene ---------------------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: mixed-line-ending
+        args: ['--fix=lf']
+      - id: check-added-large-files
+        args: ['--maxkb=512']
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: check-yaml
+        args: [--unsafe] # mkdocs.yml uses a !!python/name tag (mermaid fences)
+      - id: check-json
+      - id: check-executables-have-shebangs
+      - id: detect-private-key
+
+  # --- Formatting ------------------------------------------------------------
+  - repo: https://github.com/pre-commit/mirrors-clang-format
+    rev: v18.1.8
+    hooks:
+      - id: clang-format
+        types_or: [c, c++]
+        exclude: '^(\.pio|build|managed_components)/'
+
+  # --- Secret scanning -------------------------------------------------------
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  # --- C static analysis (lightweight; deeper checks run in CI) --------------
+  - repo: local
+    hooks:
+      - id: cppcheck
+        name: cppcheck (C static analysis)
+        language: system
+        entry: cppcheck
+        args:
+          - --enable=warning,style,performance,portability,unusedFunction
+          - --std=c11
+          - --language=c
+          - --inline-suppr
+          - --suppress=missingIncludeSystem
+          - --suppress=unusedFunction        # ESP-IDF callbacks look unused
+          - --suppress=unusedStructMember    # cppcheck is single-TU; false positives on API structs
+          - --suppress=staticFunction        # same: can't see cross-TU usage
+          - --suppress=constParameterCallback # callback signatures must match ESP-IDF types
+          - --suppress=unknownMacro
+          - --error-exitcode=1
+          - --quiet
+        types: [c]
+        exclude: '^(\.pio|build|managed_components|components/display/font6x8\.h)'
+
+# Note: deeper C security analysis (Semgrep rulesets) and SAST (CodeQL) run in
+# CI only — they're too slow to live in pre-commit. See .github/workflows/.

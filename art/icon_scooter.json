@@ -1,0 +1,22 @@
+{
+  "name": "icon_scooter",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "G": "gray",
+    "W": "white"
+  },
+  "frames": [
+    [
+      ".....WW.",
+      "......W.",
+      "......W.",
+      "......W.",
+      "......W.",
+      "WWWWWWW.",
+      "GW...GW.",
+      "........"
+    ]
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "category": "drone_rid",
+  "label": "Drone RID",
+  "about": "A drone broadcasting Remote ID, the digital licence plate required in the US and EU.",
+  "icon": "drone",
+  "severity": "alert",
+  "priority": 20,
+  "sources": [
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — sdo_uuids: 0xFFFA ASTM Remote ID",
+    "https://github.com/opendroneid/receiver-android (Apache-2.0; SECONDARY): AD application code 0x0D = Open Drone ID",
+    "ASTM F3411 (FAA) / ASD-STAN prEN 4709-002 (EU) Bluetooth broadcast — same framing (spec text not reviewed)"
+  ],
+  "notes": "Drone broadcasting Remote ID over BT4 legacy advertising: service data 0xFFFA, application code 0x0D, then message counter and one 25-byte message. Mandatory for most drones in the US and EU. Drones that only send BT5 long-range (extended advertising) or Wi-Fi Remote ID are not visible here; Wi-Fi beacon / NAN Remote ID (vendor IE FA:0B:BC type 0x0D) and France's 'signalement électronique' beacon (vendor IE 6A:5C:35, type 0x01) need promiscuous mode (Phase 6).",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_data_prefix": "FFFA0D",
+        "confidence": "high"
+      }
+    ]
+  }
+}

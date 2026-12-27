@@ -1,0 +1,28 @@
+{
+  "category": "spectacles",
+  "label": "Spectacles",
+  "about": "Possibly Snap Spectacles camera glasses. Not confirmed against a real pair.",
+  "icon": "glasses",
+  "severity": "alert",
+  "priority": 5,
+  "sources": [
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — company id 0x03C2 Snapchat Inc; member UUID 0xFE45 Snapchat Inc"
+  ],
+  "notes": "Snap Spectacles camera glasses. Registrations confirmed; not confirmed on air, and Snap's ids could appear on other Snap hardware: low. The name prefix is from a hobby project (unverified).",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "name_prefix": "Spectacles"
+      },
+      {
+        "manuf_data_prefix": "C203",
+        "confidence": "low"
+      },
+      {
+        "service_uuid16": "FE45",
+        "confidence": "low"
+      }
+    ]
+  }
+}

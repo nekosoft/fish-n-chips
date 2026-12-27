@@ -1,0 +1,22 @@
+{
+  "name": "icon_findmy",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "R": "red",
+    "W": "white"
+  },
+  "frames": [
+    [
+      "..RRRR..",
+      ".RRRRRR.",
+      ".RRWWRR.",
+      ".RRWWRR.",
+      ".RRRRRR.",
+      "..RRRR..",
+      "...RR...",
+      "....R..."
+    ]
+  ]
+}

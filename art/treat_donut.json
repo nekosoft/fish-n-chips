@@ -1,0 +1,24 @@
+{
+  "name": "treat_donut",
+  "width": 8,
+  "height": 8,
+  "scale": 3,
+  "palette": {
+    "P": "hot_pink",
+    "W": "white",
+    "Y": "yellow",
+    "D": "wood_light"
+  },
+  "frames": [
+    [
+      "..PPPP..",
+      ".PWPPYP.",
+      "PPPDDPWP",
+      "PYD..DPP",
+      "PPD..DYP",
+      "PWPDDPPP",
+      ".DPYPWD.",
+      "..DDDD.."
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "icon_glasses",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "C": "cyan",
+    "W": "white"
+  },
+  "frames": [
+    [
+      "........",
+      "........",
+      "WWW..WWW",
+      "WCWWWWCW",
+      "WCW..WCW",
+      "WWW..WWW",
+      "........",
+      "........"
+    ]
+  ]
+}

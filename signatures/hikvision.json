@@ -1,0 +1,275 @@
+{
+  "category": "hikvision",
+  "label": "Hikvision",
+  "about": "Hikvision equipment: a camera, recorder or intercom, recognised by its address prefix.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — 84 blocks 'Hangzhou Hikvision Digital Technology Co. Ltd.' + 2 'Prama Hikvision India'"
+  ],
+  "notes": "Hikvision equipment by OUI: cameras, but also NVRs, intercoms and access panels. Removed from UK government sites and the European Parliament over security concerns; warn, not alert. Wi-Fi cameras that use a third-party Wi-Fi module's MAC won't match. Hikvision's BLE company id 0x0E25 is not used (unverified on air).",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:BC:99"
+      },
+      {
+        "oui": "04:03:12"
+      },
+      {
+        "oui": "04:EE:CD"
+      },
+      {
+        "oui": "08:3B:C1"
+      },
+      {
+        "oui": "08:54:11"
+      },
+      {
+        "oui": "08:A1:89"
+      },
+      {
+        "oui": "08:CC:81"
+      },
+      {
+        "oui": "0C:75:D2"
+      },
+      {
+        "oui": "10:12:FB"
+      },
+      {
+        "oui": "18:68:CB"
+      },
+      {
+        "oui": "18:80:25"
+      },
+      {
+        "oui": "24:0F:9B"
+      },
+      {
+        "oui": "24:28:FD"
+      },
+      {
+        "oui": "24:32:AE"
+      },
+      {
+        "oui": "24:48:45"
+      },
+      {
+        "oui": "28:57:BE"
+      },
+      {
+        "oui": "2C:A5:9C"
+      },
+      {
+        "oui": "34:09:62"
+      },
+      {
+        "oui": "3C:1B:F8"
+      },
+      {
+        "oui": "40:AC:BF"
+      },
+      {
+        "oui": "40:B5:70"
+      },
+      {
+        "oui": "44:19:B6"
+      },
+      {
+        "oui": "44:47:CC"
+      },
+      {
+        "oui": "44:A6:42"
+      },
+      {
+        "oui": "48:78:5B"
+      },
+      {
+        "oui": "4C:1F:86"
+      },
+      {
+        "oui": "4C:62:DF"
+      },
+      {
+        "oui": "4C:BD:8F"
+      },
+      {
+        "oui": "4C:F5:DC"
+      },
+      {
+        "oui": "50:E5:38"
+      },
+      {
+        "oui": "54:8C:81"
+      },
+      {
+        "oui": "54:C4:15"
+      },
+      {
+        "oui": "58:03:FB"
+      },
+      {
+        "oui": "58:50:ED"
+      },
+      {
+        "oui": "5C:34:5B"
+      },
+      {
+        "oui": "64:DB:8B"
+      },
+      {
+        "oui": "68:6D:BC"
+      },
+      {
+        "oui": "74:3F:C2"
+      },
+      {
+        "oui": "80:48:9F"
+      },
+      {
+        "oui": "80:7C:62"
+      },
+      {
+        "oui": "80:BE:AF"
+      },
+      {
+        "oui": "80:F5:AE"
+      },
+      {
+        "oui": "84:94:59"
+      },
+      {
+        "oui": "84:9A:40"
+      },
+      {
+        "oui": "88:DE:39"
+      },
+      {
+        "oui": "8C:22:D2"
+      },
+      {
+        "oui": "8C:E7:48"
+      },
+      {
+        "oui": "94:E1:AC"
+      },
+      {
+        "oui": "98:8B:0A"
+      },
+      {
+        "oui": "98:9D:E5"
+      },
+      {
+        "oui": "98:DF:82"
+      },
+      {
+        "oui": "98:F1:12"
+      },
+      {
+        "oui": "A0:FF:0C"
+      },
+      {
+        "oui": "A4:14:37"
+      },
+      {
+        "oui": "A4:29:02"
+      },
+      {
+        "oui": "A4:4B:D9"
+      },
+      {
+        "oui": "A4:A4:59"
+      },
+      {
+        "oui": "A4:D5:C2"
+      },
+      {
+        "oui": "AC:B9:2F"
+      },
+      {
+        "oui": "AC:CB:51"
+      },
+      {
+        "oui": "B0:FF:0D"
+      },
+      {
+        "oui": "B4:A3:82"
+      },
+      {
+        "oui": "BC:5E:33"
+      },
+      {
+        "oui": "BC:9B:5E"
+      },
+      {
+        "oui": "BC:AD:28"
+      },
+      {
+        "oui": "BC:BA:C2"
+      },
+      {
+        "oui": "C0:51:7E"
+      },
+      {
+        "oui": "C0:56:E3"
+      },
+      {
+        "oui": "C0:6D:ED"
+      },
+      {
+        "oui": "C4:2F:90"
+      },
+      {
+        "oui": "C8:A7:02"
+      },
+      {
+        "oui": "CC:13:F3"
+      },
+      {
+        "oui": "D4:E8:53"
+      },
+      {
+        "oui": "DC:07:F8"
+      },
+      {
+        "oui": "DC:D2:6A"
+      },
+      {
+        "oui": "E0:BA:AD"
+      },
+      {
+        "oui": "E0:CA:3C"
+      },
+      {
+        "oui": "E0:DF:13"
+      },
+      {
+        "oui": "E4:D5:8B"
+      },
+      {
+        "oui": "E8:A0:ED"
+      },
+      {
+        "oui": "EC:A9:71"
+      },
+      {
+        "oui": "EC:C8:9C"
+      },
+      {
+        "oui": "F8:4D:FC"
+      },
+      {
+        "oui": "FC:9F:FD"
+      },
+      {
+        "oui": "24:B1:05"
+      },
+      {
+        "oui": "BC:29:78"
+      }
+    ]
+  }
+}

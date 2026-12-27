@@ -1,0 +1,20 @@
+{
+  "category": "gopro_wifi",
+  "label": "GoPro AP",
+  "about": "A GoPro's own Wi-Fi hotspot: the camera is on.",
+  "icon": "camera",
+  "severity": "info",
+  "priority": 10,
+  "sources": [
+    "https://gopro.github.io/OpenGoPro/ (example AP SSID 'GP24500702'; immutable on recent models)"
+  ],
+  "notes": "GoPro's own Wi-Fi access point (recent models). Older HERO3/4-era SSIDs were user-set.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "ssid_regex": "^GP[0-9]{8}$"
+      }
+    ]
+  }
+}

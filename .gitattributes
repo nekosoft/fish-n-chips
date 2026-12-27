@@ -1,0 +1,19 @@
+# Normalise line endings to LF everywhere
+* text=auto eol=lf
+
+# Explicit types
+*.c      text diff=cpp
+*.h      text diff=cpp
+*.md     text diff=markdown
+*.yml    text
+*.yaml   text
+*.json   text
+*.ini    text
+*.csv    text
+*.sh     text eol=lf
+
+# Binaries
+*.bin    binary
+*.elf    binary
+*.png    binary
+*.jpg    binary

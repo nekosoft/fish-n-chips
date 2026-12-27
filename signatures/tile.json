@@ -1,0 +1,31 @@
+{
+  "category": "tile",
+  "label": "Tile",
+  "about": "A Tile Bluetooth tracker, activated and advertising.",
+  "icon": "tile",
+  "severity": "info",
+  "priority": 10,
+  "tracker": true,
+  "sources": [
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — 0xFEED, 0xFEEC, 0xFD84 Tile, Inc.; company id 0x067C",
+    "Nordic Semiconductor, Tile Node application docs (docs.nordicsemi.com): FEEC = shipping / not activated, FEED = activated"
+  ],
+  "notes": "Activated Tiles advertise 0xFEED. 0xFEEC is the unactivated / shipping state and 0xFD84's use is unknown, so both low.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_uuid16": "FEED",
+        "confidence": "high"
+      },
+      {
+        "service_uuid16": "FEEC",
+        "confidence": "low"
+      },
+      {
+        "service_uuid16": "FD84",
+        "confidence": "low"
+      }
+    ]
+  }
+}

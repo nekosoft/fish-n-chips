@@ -1,0 +1,32 @@
+{
+  "category": "uniview",
+  "label": "Uniview",
+  "about": "A Uniview (UNV) security camera or recorder, a large Chinese CCTV maker sold across Europe.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 5 blocks 'Zhejiang Uniview Technologies Co.,Ltd.'"
+  ],
+  "notes": "Uniview is the third-largest Chinese CCTV maker after Hikvision and Dahua. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "14:BA:88"
+      },
+      {
+        "oui": "48:EA:63"
+      },
+      {
+        "oui": "6C:F1:7E"
+      },
+      {
+        "oui": "88:26:3F"
+      },
+      {
+        "oui": "C4:79:05"
+      }
+    ]
+  }
+}

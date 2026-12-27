@@ -1,0 +1,47 @@
+# Shared by every board. Target-specific settings (CPU, flash size, PSRAM,
+# console) live in sdkconfig.defaults.<target>, which ESP-IDF layers on top.
+
+# FreeRTOS
+CONFIG_FREERTOS_HZ=1000
+
+# Flash / partitions (partitions.csv fits the 4 MB board; the 16 MB S3
+# just has unused space at the end)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Logging
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_COLORS=y
+
+# Bluetooth: NimBLE observer only
+CONFIG_BT_ENABLED=y
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_BLUEDROID_ENABLED=n
+CONFIG_BT_CONTROLLER_ONLY=n
+# Enable both observer and central: observer is what we actually use, but
+# central is the only role config that guarantees NimBLE's SM module gets
+# linked, which the always-compiled RPA resolver (ble_hs_resolv.c) depends on.
+# We never call ble_gap_connect(), so central costs flash only.
+CONFIG_BT_NIMBLE_ROLE_OBSERVER=y
+CONFIG_BT_NIMBLE_ROLE_CENTRAL=y
+CONFIG_BT_NIMBLE_ROLE_BROADCASTER=n
+CONFIG_BT_NIMBLE_ROLE_PERIPHERAL=n
+CONFIG_BT_NIMBLE_HOST_TASK_STACK_SIZE=4096
+CONFIG_BT_NIMBLE_SM_LEGACY=y
+CONFIG_BT_NIMBLE_SM_SC=y
+
+# Wi-Fi
+CONFIG_ESP_WIFI_ENABLED=y
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=10
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=32
+
+# esp_lcd + SPI
+# SPI_MASTER_IN_IRAM is nice-to-have but pushes IRAM over the 32 KB limit
+# on the classic ESP32 once BLE + Wi-Fi are both enabled.
+
+# Build size: optimise for size (-Os). Required to fit IRAM on the classic
+# ESP32 when BLE central + legacy + SC + Wi-Fi are all linked.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Main task
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=4096

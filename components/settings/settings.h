@@ -1,0 +1,107 @@
+#pragma once
+
+/*
+ * Persistent settings (NVS namespace "fnc_settings").
+ *
+ *   screen_timeout  backlight off after SETTINGS_TIMEOUTS_S[i] seconds of
+ *                   no input (0 = never); any press, or a new serious alert,
+ *                   wakes it
+ *   character    who lives on the home screen: the fish in its bowl (the
+ *                default) or the night-market cat
+ *   promisc_rid  allow promiscuous Wi-Fi capture for drone Remote ID
+ *                (stored now, used by Phase 6)
+ *   radios_off   pet only: Wi-Fi and Bluetooth are never started, so
+ *                nothing is detected and the battery lasts much longer.
+ *                On by default: a new or erased board listens to nothing
+ *                until its owner turns the radios on. Read at boot;
+ *                changing it restarts the board.
+ *   stakeout     surveillance mode: a dim screen that lights up when
+ *                something is caught. Kept across restarts, so a day-long
+ *                battery run carries on after a reset.
+ *   run          the current or last surveillance run (minutes, battery,
+ *                catches), saved every few minutes: after the battery dies,
+ *                the next boot can say how long it lasted.
+ *   mine         up to BEH_MINE_MAX devices the user chose to ignore (BLE
+ *                addresses or Wi-Fi BSSIDs): their own tags, a neighbour's
+ *                doorbell. Never alert, never "following". Stored raw on the
+ *                board only; they never leave it.
+ *   mine_ssid    up to SETTINGS_SSID_MAX Wi-Fi network names the user chose
+ *                to ignore as evil twins (a big network built from mixed hardware).
+ *                Cleared together with `mine`.
+ *
+ * A sighting log is planned but not built; when it is, it defaults to off.
+ */
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "esp_err.h"
+#include "behaviour.h"
+
+#define SETTINGS_SSID_MAX 8
+
+/* Screen timeout choices, seconds; 0 = never. */
+#define SETTINGS_TIMEOUT_COUNT   4
+#define SETTINGS_TIMEOUT_DEFAULT 1 /* 1 min */
+extern const uint16_t SETTINGS_TIMEOUTS_S[SETTINGS_TIMEOUT_COUNT];
+
+/* Home-screen character. */
+typedef enum { CHARACTER_CAT = 0, CHARACTER_FISH, CHARACTER_COUNT } character_t;
+extern const char *const SETTINGS_CHARACTER_NAMES[CHARACTER_COUNT];
+
+typedef struct {
+    uint8_t screen_timeout; /* index into SETTINGS_TIMEOUTS_S */
+    uint8_t character;      /* character_t */
+    bool promisc_rid;
+    bool stakeout;
+    bool radios_off;
+} settings_t;
+
+typedef struct {
+    uint16_t minutes;
+    uint16_t catches;
+    uint8_t battery; /* percent at the last save */
+} settings_run_t;
+
+/* Call after nvs_flash_init(). Loads values (defaults if absent) and pushes
+ * the mine list to the behaviour detectors. */
+esp_err_t settings_init(void);
+
+const settings_t *settings_get(void);
+
+/* Advance to the next screen-timeout choice (wraps). */
+esp_err_t settings_cycle_screen_timeout(void);
+/* Advance to the next home-screen character (wraps). */
+esp_err_t settings_cycle_character(void);
+esp_err_t settings_set_character(character_t c);
+esp_err_t settings_set_promisc_rid(bool on);
+esp_err_t settings_set_stakeout(bool on);
+esp_err_t settings_set_radios_off(bool off);
+
+/* The stored surveillance run record (all zero if there never was one). */
+const settings_run_t *settings_run(void);
+esp_err_t settings_save_run(const settings_run_t *run);
+
+/* Toggle `addr` (NimBLE order, or a BSSID) in the mine list; `cat` is what
+ * it was recognised as (sig_category_t, 0 if unknown), kept so the list can
+ * name it. *now_mine (optional) gets the new state. ESP_ERR_NO_MEM if full. */
+esp_err_t settings_mine_toggle(const uint8_t addr[6], uint16_t cat, bool *now_mine);
+/* Ignored devices plus ignored network names. */
+size_t settings_mine_count(void);
+/* Forget both lists. */
+esp_err_t settings_mine_clear(void);
+
+/* The ignored devices one by one, for a list: i < settings_mine_devices(). */
+size_t settings_mine_devices(void);
+void settings_mine_device(size_t i, uint8_t addr[6], uint16_t *cat);
+esp_err_t settings_mine_remove_device(size_t i);
+
+/* Toggle a network name in the ignored-twins list. *now_ignored (optional)
+ * gets the new state. ESP_ERR_NO_MEM if the list is full. */
+esp_err_t settings_ssid_toggle(const char *ssid, bool *now_ignored);
+bool settings_ssid_ignored(const char *ssid);
+/* The ignored network names one by one: i < settings_ssid_count(). */
+size_t settings_ssid_count(void);
+const char *settings_ssid_at(size_t i);
+esp_err_t settings_ssid_remove(size_t i);

@@ -1,0 +1,20 @@
+{
+  "category": "verkada",
+  "label": "Verkada",
+  "about": "A Verkada cloud-managed security camera, sensor or door controller.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 1 block 'Verkada Inc'"
+  ],
+  "notes": "Verkada (US) sells cloud-connected cameras to businesses and schools. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "E0:A7:00"
+      }
+    ]
+  }
+}

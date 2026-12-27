@@ -1,0 +1,22 @@
+{
+  "name": "icon_chipolo",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "G": "gray",
+    "Y": "yellow"
+  },
+  "frames": [
+    [
+      "..YYYY..",
+      ".YYYYYY.",
+      "YYYYYGGY",
+      "YYYYYGGY",
+      "YYYYYYYY",
+      "YYYYYYYY",
+      ".YYYYYY.",
+      "..YYYY.."
+    ]
+  ]
+}

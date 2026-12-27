@@ -1,0 +1,21 @@
+{
+  "name": "icon_hacktool",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "W": "white"
+  },
+  "frames": [
+    [
+      ".W....W.",
+      "WW....WW",
+      ".WWWWWW.",
+      "..WWWW..",
+      "...WW...",
+      "...WW...",
+      "...WW...",
+      "...WW..."
+    ]
+  ]
+}

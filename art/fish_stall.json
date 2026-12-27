@@ -1,0 +1,47 @@
+{
+  "name": "fish_stall",
+  "width": 32,
+  "height": 24,
+  "scale": 4,
+  "palette": {
+    "P": "awning_pink",
+    "W": "white",
+    "B": "wood",
+    "D": "wood_dark",
+    "L": "wood_light",
+    "F": "awning_pink",
+    "G": "deep_pink",
+    "O": "white",
+    "K": "black",
+    "M": "lip_pink",
+    "Y": "lamp_yellow"
+  },
+  "frames": [
+    [
+      "................................",
+      "...PPPPPPPPPPPPPPPPPPPPPPPPPP...",
+      "...PWPWPWPWPWPWPWPWPWPWPWPWPW...",
+      "...PWPWPWPWPWPWPWPWPWPWPWPWPW...",
+      "...PWPWPWPWPWPWPWPWPWPWPWPWPW...",
+      "....PP..PP..PP..PP..PP..PP......",
+      "................................",
+      "..DDDDDDDDDDDDDDDDDDDDDDDDDDDD..",
+      "..BLLLLLLLLLLLLLLLLLLLLLLLLLLB..",
+      "..B...........FFFF...........B..",
+      "..B..........FFFFFF..........B..",
+      "..B.........FFFFFFFF..YYY....B..",
+      "..B.........FOOFFOOF..YYY....B..",
+      "..B.........FKOFFOKF..WWW....B..",
+      "..B.........FFFFFFFF..WWW....B..",
+      "..B..........FMMMMF....W.....B..",
+      "..B...........FFFF...........B..",
+      "..B..........PWPWPW..........B..",
+      "..DDDDDDDDDDDDDDDDDDDDDDDDDDDD..",
+      "..BLLLLLLLLLLLLLLLLLLLLLLLLLLB..",
+      "..BBYBBBYBBBYBBBYBBBYBBBYBBBYB..",
+      "..BLLLLLLLLLLLLLLLLLLLLLLLLLLB..",
+      "..DDDDDDDDDDDDDDDDDDDDDDDDDDDD..",
+      "................................"
+    ]
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "category": "dallmeier",
+  "label": "Dallmeier",
+  "about": "A Dallmeier camera or recorder, from the German maker of city and stadium CCTV.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 1 block 'Dallmeier electronic'"
+  ],
+  "notes": "Dallmeier (Regensburg, Germany) supplies city-centre, stadium and casino video systems. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:0B:02"
+      }
+    ]
+  }
+}

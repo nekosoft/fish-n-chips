@@ -1,0 +1,23 @@
+{
+  "name": "icon_skimmer",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "K": "black",
+    "W": "white",
+    "Y": "yellow"
+  },
+  "frames": [
+    [
+      "........",
+      "WWWWWWWW",
+      "KKKKKKKK",
+      "WWWWWWWW",
+      "WYYWWWWW",
+      "WYYWWWWW",
+      "WWWWWWWW",
+      "........"
+    ]
+  ]
+}

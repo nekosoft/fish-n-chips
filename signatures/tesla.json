@@ -1,0 +1,20 @@
+{
+  "category": "tesla",
+  "label": "Tesla",
+  "about": "A Tesla with phone-key Bluetooth. Teslas can record around them; this shows presence only.",
+  "icon": "car",
+  "severity": "info",
+  "priority": 5,
+  "sources": [
+    "https://github.com/teslamotors/vehicle-command (pkg/connector/ble/ble.go: local name 'S' + first 8 bytes of SHA-1(VIN) as hex + 'C')",
+    "Martin Herfurt, TEMPA research (trifinite.org): C/D/P/R suffixes observed (SECONDARY)",
+    "https://bitbucket.org/bluetooth-SIG/public (company id 0x022B Tesla, Inc.; UUIDs FE96/FE97 Tesla Motors)"
+  ],
+  "notes": "A Tesla with phone-key BLE nearby. Teslas can record their surroundings (Sentry Mode, dashcam), which EU data protection authorities have flagged — but this only proves a Tesla is present, not that it is recording. Suffix meaning (centre/driver/passenger/rear) is unconfirmed. Company id / FE96 / FE97 are registered to Tesla but not confirmed in vehicle adverts, so not used.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      { "name_regex": "^S[0-9a-fA-F]{16}[CDPR]$" }
+    ]
+  }
+}

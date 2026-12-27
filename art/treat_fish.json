@@ -1,0 +1,22 @@
+{
+  "name": "treat_fish",
+  "width": 10,
+  "height": 6,
+  "scale": 3,
+  "palette": {
+    "O": "fish_orange",
+    "L": "fish_belly",
+    "F": "fish_fin",
+    "K": "black"
+  },
+  "frames": [
+    [
+      "...OOOO...",
+      ".OOOOOOO.F",
+      "OKOOOOOOFF",
+      "OOLLLLLOFF",
+      ".OOLLLOO.F",
+      "...OOOO..."
+    ]
+  ]
+}

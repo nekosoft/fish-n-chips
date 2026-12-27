@@ -1,0 +1,34 @@
+{
+  "category": "axon",
+  "label": "Axon",
+  "about": "Axon police equipment: body camera, TASER, or a Signal trigger that starts cameras recording.",
+  "icon": "bodycam",
+  "severity": "alert",
+  "priority": 15,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — 00:25:DF Axon Enterprise, Inc. (only Axon MA-L block)",
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — company id 0x034D TASER International, Inc.; member UUIDs 0xFE6B / 0xFE6C TASER International, 0xFC81 Axon Enterprise",
+    "Community reports that Axon BLE devices use public 00:25:DF addresses (SECONDARY)"
+  ],
+  "notes": "Axon (formerly TASER) body cams, Signal devices (holster / lightbar triggers that start nearby body cams recording) and TASERs. Registrations are primary; exactly which product advertises which id is unverified, so all medium. 'Axon Networks' (00:58:28, 84:70:03) is an unrelated company and is not included.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "oui": "00:25:DF"
+      },
+      {
+        "manuf_data_prefix": "4D03"
+      },
+      {
+        "service_uuid16": "FE6B"
+      },
+      {
+        "service_uuid16": "FE6C"
+      },
+      {
+        "service_uuid16": "FC81"
+      }
+    ]
+  }
+}

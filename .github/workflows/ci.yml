@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request cancels the run it replaces.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # ----------------------------------------------------------------------
+  # Does this change touch anything but docs? Lint runs either way (it
+  # carries the secret scan); the build and the SBOM scan only for code.
+  # ----------------------------------------------------------------------
+  changes:
+    name: what changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0   # can't tell: build
+          fi
+          if git diff --name-only "$BASE" "$GITHUB_SHA" | grep -qvE '\.md$|^docs/|^LICENSE$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ----------------------------------------------------------------------
+  # Fast lint pass: formatting, secrets, basic static analysis.
+  # Mirrors (and is a superset of) what pre-commit runs locally.
+  # ----------------------------------------------------------------------
+  lint:
+    name: lint & static analysis
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks-action lists the PR's commits
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install linters
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format clang-tidy cppcheck
+          pip install pre-commit
+
+      - name: Run pre-commit (all files)
+        run: pre-commit run --all-files --show-diff-on-failure
+
+      - name: Classifier host tests (signature catalogue)
+        run: tests/host/run.sh
+
+      - name: gitleaks (full history)
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ----------------------------------------------------------------------
+  # Full build + deeper static analysis via PlatformIO.
+  # Catches real compile errors against ESP-IDF headers.
+  # ----------------------------------------------------------------------
+  build:
+    name: pio build & check
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        run: pip install -U platformio
+
+      - name: Build firmware
+        run: pio run
+
+      - name: Static analysis (pio check)
+        run: pio check --severity=medium --severity=high --fail-on-defect=high
+
+  # ----------------------------------------------------------------------
+  # Supply chain: build an SBOM, then check it against public vulnerability
+  # databases (Grype). Works on a private repository, unlike GitHub's
+  # dependency review. It covers what the SBOM lists: GitHub Actions and
+  # Python tooling. The firmware's own dependencies (ESP-IDF via the pinned
+  # PlatformIO platform) are watched by platform-watch.yml instead.
+  # ----------------------------------------------------------------------
+  sbom:
+    name: SBOM & vulnerability scan
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: fish-n-chips.cdx.json
+          upload-artifact: true
+          upload-artifact-retention: 14
+          artifact-name: fish-n-chips-sbom
+
+      - name: Scan the SBOM for known vulnerabilities
+        uses: anchore/scan-action@v7
+        with:
+          sbom: fish-n-chips.cdx.json
+          fail-build: true
+          severity-cutoff: medium
+          output-format: table

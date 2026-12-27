@@ -1,0 +1,26 @@
+{
+  "category": "gopro",
+  "label": "GoPro",
+  "about": "A GoPro action camera, switched on or recently used.",
+  "icon": "camera",
+  "severity": "info",
+  "priority": 10,
+  "sources": [
+    "https://gopro.github.io/OpenGoPro/docs/ble/protocol/ble_setup (advert carries 0xFEA6 in the incomplete 16-bit list and manufacturer data 0x02F2)",
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — 0xFEA6 / 0xFEA5 GoPro; company id 0x02F2 GoPro, Inc."
+  ],
+  "notes": "GoPro action camera (advertises while on and for 8 h after sleeping, once paired). The 'GoPro XXXX' name is in the scan response, which this passive scanner doesn't request.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_uuid16": "FEA6",
+        "confidence": "high"
+      },
+      {
+        "manuf_data_prefix": "F202",
+        "confidence": "high"
+      }
+    ]
+  }
+}

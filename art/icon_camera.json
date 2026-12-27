@@ -1,0 +1,23 @@
+{
+  "name": "icon_camera",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "C": "cyan",
+    "G": "gray",
+    "W": "white"
+  },
+  "frames": [
+    [
+      "........",
+      ".WW.....",
+      "WWWWWWWW",
+      "WWWGGWWW",
+      "WWGCCGWW",
+      "WWWGGWWW",
+      "WWWWWWWW",
+      "........"
+    ]
+  ]
+}

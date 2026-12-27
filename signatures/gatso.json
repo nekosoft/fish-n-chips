@@ -1,0 +1,23 @@
+{
+  "category": "gatso",
+  "label": "Gatso",
+  "about": "Sensys Gatso traffic enforcement: a speed, red-light or average-speed camera.",
+  "icon": "flock",
+  "severity": "alert",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 'Gatsometer' and 'Sensys Traffic AB'"
+  ],
+  "notes": "Sensys Gatso (Dutch-Swedish) runs the Dutch national average-speed enforcement (started January 2026). Roadside units are usually cellular. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:18:29"
+      },
+      {
+        "oui": "00:22:9F"
+      }
+    ]
+  }
+}

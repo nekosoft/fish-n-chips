@@ -1,0 +1,52 @@
+name: Semgrep
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
+  schedule:
+    - cron: '0 7 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+# A newer push to the same pull request cancels the run it replaces.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  semgrep:
+    name: Semgrep SAST
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v7
+
+      # Rulesets:
+      #   p/c                — community C ruleset
+      #   p/security-audit   — general security audit
+      #   p/secrets          — secret detection as a second layer behind gitleaks
+      - name: Semgrep scan (SARIF)
+        run: semgrep scan --config=p/c --config=p/security-audit --config=p/secrets --sarif --output=semgrep.sarif
+
+      - name: Upload SARIF as workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: semgrep-sarif
+          path: semgrep.sarif
+          retention-days: 14
+
+      # Code Scanning upload needs GitHub Advanced Security on private repos;
+      # we soft-fail so findings remain visible via the uploaded artifact.
+      - name: Upload SARIF to Code Scanning (soft-fail without GHAS)
+        if: always()
+        continue-on-error: true
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: semgrep.sarif

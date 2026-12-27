@@ -1,0 +1,21 @@
+{
+  "category": "google_findmy",
+  "label": "Google tag",
+  "about": "A tracker on Google's Find Hub network, in its normal mode.",
+  "icon": "findmy",
+  "severity": "info",
+  "priority": 10,
+  "tracker": true,
+  "sources": [
+    "https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn"
+  ],
+  "notes": "Find Hub Network tracker, normal mode (frame 0x40). Distinct from Eddystone frames on 0xFEAA (0x00/0x10/0x20/0x30). Only the 160-bit variant fits a legacy advert, which is what the classic ESP32 sees.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_data_prefix": "FEAA40"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "category": "google_fastpair",
+  "label": "Fast Pair",
+  "about": "Earbuds or headphones offering Google Fast Pair. Context only.",
+  "icon": "findmy",
+  "severity": "info",
+  "priority": -10,
+  "sources": [
+    "https://developers.google.com/nearby/fast-pair/specifications/service/provider"
+  ],
+  "notes": "Google Fast Pair service data: every Fast Pair earbud/headphone matches. Context only, lowest priority.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_uuid16": "FE2C",
+        "confidence": "low"
+      }
+    ]
+  }
+}

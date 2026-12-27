@@ -1,0 +1,91 @@
+site_name: fish-n-chips
+site_description: A pocket surveillance and tracker detector for the LilyGo T-Display v1.1 and T-Display S3
+repo_url: https://github.com/nekosoft/fish-n-chips
+repo_name: nekosoft/fish-n-chips
+edit_uri: ""
+
+# Preview:  uvx --with-requirements docs/requirements.txt mkdocs serve
+# Build:    uvx --with-requirements docs/requirements.txt mkdocs build --strict
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      accent: pink
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      accent: pink
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Overview: index.md
+  - Using it:
+      - Features: features.md
+      - Limits: limits.md
+      - UI navigation review: ui-navigation.md
+      - Build and flash: build.md
+  - How it works:
+      - Architecture: architecture.md
+      - Hardware: hardware.md
+      - Developing: developing.md
+  - Signatures:
+      - Catalogue: signatures/catalogue.md
+      - Signature schema: signatures/schema.md
+      - Sprite and icon schema: art-schema.md
+  - Project:
+      - Roadmap: roadmap.md
+      - Detector review: detector-review.md
+      - Research and history: plan-surveillance-detector.md
+      - Changelog: changelog.md
+
+# Several pages include files that live outside docs/ (README sections,
+# CHANGELOG.md, tools/*/schema.md) so there is one source for each.
+# The catalogue page is generated from signatures/*.json at build time.
+hooks:
+  - tools/docs/hooks.py
+
+watch:
+  - README.md
+  - CHANGELOG.md
+  - signatures
+  - tools/sigs/schema.md
+  - tools/art/schema.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.magiclink
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+exclude_docs: |
+  requirements.txt

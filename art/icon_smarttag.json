@@ -1,0 +1,23 @@
+{
+  "name": "icon_smarttag",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "G": "gray",
+    "K": "black",
+    "W": "white"
+  },
+  "frames": [
+    [
+      ".....GG.",
+      "....G..G",
+      ".WWWWGG.",
+      "WWWWWWW.",
+      "WWWKWWW.",
+      "WWWWWWW.",
+      "WWWWWWW.",
+      ".WWWWW.."
+    ]
+  ]
+}

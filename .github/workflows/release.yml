@@ -1,0 +1,61 @@
+name: Release images
+
+# On a version tag, build both boards from a fresh checkout and attach one
+# ready-to-flash image per board to the GitHub release (created if it
+# doesn't exist yet). release_images.py stops unless every image says the
+# tag's version, so a stale build can't be released.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build images for, e.g. v0.1.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0 # git describe needs the tags
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.platformio/.cache
+            ~/.platformio/packages
+            ~/.platformio/platforms
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-${{ runner.os }}-
+
+      - name: Install PlatformIO
+        run: pip install -U platformio
+
+      - name: Build both boards
+        run: pio run
+
+      - name: Merge the images
+        run: python3 tools/pio/release_images.py dist --expect "$TAG"
+
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 ||
+            gh release create "$TAG" --verify-tag --title "fish-n-chips ${TAG#v}" \
+              --notes "See the [changelog](https://github.com/${{ github.repository }}/blob/$TAG/CHANGELOG.md). Flashing instructions are in the README."
+          gh release upload "$TAG" dist/* --clobber

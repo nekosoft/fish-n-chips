@@ -1,0 +1,23 @@
+{
+  "name": "icon_car",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "C": "cyan",
+    "G": "gray",
+    "W": "white"
+  },
+  "frames": [
+    [
+      "........",
+      "..WWWW..",
+      ".WCWWCW.",
+      "WWWWWWWW",
+      "WWWWWWWW",
+      ".GG..GG.",
+      "........",
+      "........"
+    ]
+  ]
+}

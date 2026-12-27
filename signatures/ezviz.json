@@ -1,0 +1,67 @@
+{
+  "category": "ezviz",
+  "label": "EZVIZ",
+  "about": "An EZVIZ camera (Hikvision's home brand), in setup mode or by its address prefix.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "https://support.ezviz.com/product/ty1/27602 (setup AP 'EZVIZ_' + device serial)",
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — 15 blocks 'Hangzhou Ezviz Software'"
+  ],
+  "notes": "EZVIZ (Hikvision's consumer brand) cameras: setup-mode AP, or OUI when the camera's own Wi-Fi is seen.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "ssid_prefix": "EZVIZ_",
+        "confidence": "high"
+      },
+      {
+        "oui": "0C:A6:4C"
+      },
+      {
+        "oui": "20:BB:BC"
+      },
+      {
+        "oui": "34:C6:DD"
+      },
+      {
+        "oui": "38:F2:5D"
+      },
+      {
+        "oui": "54:D6:0D"
+      },
+      {
+        "oui": "58:8F:CF"
+      },
+      {
+        "oui": "64:24:4D"
+      },
+      {
+        "oui": "64:F2:FB"
+      },
+      {
+        "oui": "78:A6:A0"
+      },
+      {
+        "oui": "78:C1:AE"
+      },
+      {
+        "oui": "94:EC:13"
+      },
+      {
+        "oui": "AC:1C:26"
+      },
+      {
+        "oui": "EC:97:E0"
+      },
+      {
+        "oui": "F4:70:18"
+      },
+      {
+        "oui": "FC:24:22"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "category": "apple_findmy",
+  "label": "Apple FM",
+  "about": "An Apple device taking part in Find My, near its owner. Very common: phones, AirPods, tags.",
+  "icon": "airtag",
+  "severity": "info",
+  "priority": 0,
+  "sources": [
+    "Heinrich et al., PoPETs 2021",
+    "https://github.com/seemoo-lab/AirGuard (SECONDARY)"
+  ],
+  "notes": "Any Apple Find My advertiser near its owner (0x12 with the short 0x02 payload) or otherwise not caught by airtag. Very common: info, low.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "manuf_data_prefix": "4C0012",
+        "confidence": "low"
+      }
+    ]
+  }
+}

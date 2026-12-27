@@ -1,0 +1,22 @@
+{
+  "name": "icon_airtag",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "G": "gray",
+    "W": "white"
+  },
+  "frames": [
+    [
+      "..WWWW..",
+      ".WWWWWW.",
+      "WWWGGWWW",
+      "WWGWWGWW",
+      "WWGWWGWW",
+      "WWWGGWWW",
+      ".WWWWWW.",
+      "..WWWW.."
+    ]
+  ]
+}

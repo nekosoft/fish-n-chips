@@ -1,0 +1,33 @@
+{
+  "category": "meta_glasses",
+  "label": "Meta glass",
+  "about": "Possibly Ray-Ban or Oakley Meta camera glasses. Other Meta devices can look the same.",
+  "icon": "glasses",
+  "severity": "alert",
+  "priority": 5,
+  "sources": [
+    "https://bitbucket.org/bluetooth-SIG/public (assigned_numbers: company_identifiers.yaml / member_uuids.yaml / sdo_uuids.yaml) — company ids 0x01AB Meta Platforms, Inc., 0x058E Meta Platforms Technologies, LLC, 0x0D53 Luxottica Group S.p.A; member UUID 0xFD5F Meta Platforms Technologies",
+    "https://github.com/yjeanrenaud/yj_nearbyglasses (AGPL-3.0; SECONDARY, facts only)"
+  ],
+  "notes": "Possible camera glasses (Ray-Ban / Oakley Meta). Meta's company ids are shared by every Meta device including Quest headsets, so those are low; Luxottica's id is glasses-specific but not confirmed on air, so medium. MACs are randomised, so no OUI rule. No public over-the-air capture of the glasses was found.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "manuf_data_prefix": "530D"
+      },
+      {
+        "manuf_data_prefix": "AB01",
+        "confidence": "low"
+      },
+      {
+        "manuf_data_prefix": "8E05",
+        "confidence": "low"
+      },
+      {
+        "service_uuid16": "FD5F",
+        "confidence": "low"
+      }
+    ]
+  }
+}

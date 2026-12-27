@@ -1,0 +1,45 @@
+{
+  "category": "motorola",
+  "label": "Motorola",
+  "about": "Motorola Solutions equipment: a police radio or body camera, or an ordinary two-way radio.",
+  "icon": "bodycam",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv — Motorola Solutions (incl. Motorola Solutions Malaysia)"
+  ],
+  "notes": "Motorola Solutions OUIs: police radios, VB400/V300 body cams, but also commercial two-way radios and much else. Low.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "00:04:7D",
+        "confidence": "low"
+      },
+      {
+        "oui": "00:18:85",
+        "confidence": "low"
+      },
+      {
+        "oui": "00:1F:92",
+        "confidence": "low"
+      },
+      {
+        "oui": "4C:CC:34",
+        "confidence": "low"
+      },
+      {
+        "oui": "10:74:6F",
+        "confidence": "low"
+      },
+      {
+        "oui": "9C:86:2B",
+        "confidence": "low"
+      },
+      {
+        "oui": "B8:E2:8C",
+        "confidence": "low"
+      }
+    ]
+  }
+}

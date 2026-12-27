@@ -1,0 +1,22 @@
+{
+  "category": "airtag",
+  "label": "Apple away",
+  "about": "Apple Find My device away from its owner: an AirTag, or an offline iPhone, Mac or AirPods.",
+  "icon": "airtag",
+  "severity": "info",
+  "priority": 15,
+  "tracker": true,
+  "sources": [
+    "Heinrich et al., 'Who Can Find My Devices?', PoPETs 2021 (arxiv.org/abs/2103.02282) §3: separated / offline devices send the full-key Offline Finding advert",
+    "https://github.com/seemoo-lab/openhaystack and https://github.com/seemoo-lab/AirGuard (Apache-2.0; SECONDARY): type 0x12, length 0x19, status, key"
+  ],
+  "notes": "Find My Offline Finding advert with the full public key (type 0x12, length 0x19): sent by AirTags and third-party Find My accessories once separated from their owner, but also by the owner's offline iPhones/Macs/AirPods, hence medium. The status byte that follows encodes the device kind in bits 4-5 (AirGuard: 1 = AirTag, 2 = Find My accessory, 0 = Apple device, 3 = AirPods); a byte prefix can't mask bits, so that refinement needs a future 'manuf_data_mask' rule. Severity info (was warn): one sighting of a separated tag is common (parked cars, luggage, lost items) and means little on its own; it raises an alert when it keeps coming with you (the 'following' detector, which still watches it).",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "manuf_data_prefix": "4C001219"
+      }
+    ]
+  }
+}

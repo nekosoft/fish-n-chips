@@ -1,0 +1,22 @@
+{
+  "category": "google_away",
+  "label": "G-tag away",
+  "about": "A Google Find Hub tracker separated from its owner. Alerts if it stays with you.",
+  "icon": "findmy",
+  "severity": "info",
+  "priority": 15,
+  "tracker": true,
+  "sources": [
+    "https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn (frame 0x41 = unwanted-tracking-protection mode, which the spec maps to DULT's separated state)"
+  ],
+  "notes": "Find Hub Network (formerly Find My Device Network) tracker in unwanted-tracking-protection mode, i.e. separated from its owner; its address then rotates only once per 24 h. Frame byte 0x41 is cleartext. Severity info (was warn): one sighting of a separated tag is common (parked cars, luggage, lost items) and means little on its own; it raises an alert when it keeps coming with you (the 'following' detector, which still watches it).",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      {
+        "service_data_prefix": "FEAA41",
+        "confidence": "high"
+      }
+    ]
+  }
+}

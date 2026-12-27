@@ -1,0 +1,20 @@
+{
+  "name": "bobber",
+  "width": 7,
+  "height": 9,
+  "scale": 4,
+  "palette": {"R": "red", "W": "white", "G": "gray"},
+  "frames": [
+    [
+      "...G...",
+      "..RRR..",
+      ".RRWRR.",
+      "RRRRRRR",
+      "WWWWWWW",
+      ".WWWWW.",
+      "..WWW..",
+      "...G...",
+      "...G..."
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "icon_drone",
+  "width": 8,
+  "height": 8,
+  "scale": 2,
+  "palette": {
+    "G": "gray",
+    "W": "white"
+  },
+  "frames": [
+    [
+      "WW....WW",
+      ".W.WW.W.",
+      "..WWWW..",
+      "..WGGW..",
+      "..WWWW..",
+      ".W....W.",
+      "WW....WW",
+      "........"
+    ]
+  ]
+}

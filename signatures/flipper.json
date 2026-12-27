@@ -1,0 +1,27 @@
+{
+  "category": "flipper",
+  "label": "Flipper",
+  "about": "A Flipper Zero, a hobbyist radio multi-tool. Usually harmless; can send fake pairing popups.",
+  "icon": "hacktool",
+  "severity": "warn",
+  "priority": 20,
+  "sources": [
+    "https://github.com/flipperdevices/flipperzero-firmware (targets/f7/ble_glue/profiles/serial_profile.c: service UUID 0x3080 | body colour; targets/f7/furi_hal/furi_hal_version.c: 'Flipper <name>' local name, ST 0x0080E1 address prefix)",
+    "https://bitbucket.org/bluetooth-SIG/public (company id 0x0E29 Flipper Devices Inc.)",
+    "IEEE MA-L 0C:FA:22 Flipper Devices Inc (via Wireshark manuf)",
+    "Wall-of-Flippers utils/wof_cache.py — colour mapping 3081/3082/3083 (SECONDARY, GPL; facts only)"
+  ],
+  "notes": "Flipper Zero multi-tool. 0x3081 black, 0x3082 white, 0x3083 transparent. Stock firmware's BLE is on when its mobile app link is enabled. A Flipper nearby is usually a hobbyist; BLE-spam detection (bursts of Apple/Samsung/Swift Pair popups from rotating addresses) is behavioural and lives in the classifier logic, not here. 80:E1:26/27 is the ST prefix Flipper puts in its address; other STM32WB devices may share it, so low.",
+  "match": {
+    "radio": "ble",
+    "any_of": [
+      { "service_uuid16": "3081", "confidence": "high" },
+      { "service_uuid16": "3082", "confidence": "high" },
+      { "service_uuid16": "3083", "confidence": "high" },
+      { "name_prefix": "Flipper " },
+      { "oui": "0C:FA:22" },
+      { "oui": "80:E1:26", "confidence": "low" },
+      { "oui": "80:E1:27", "confidence": "low" }
+    ]
+  }
+}

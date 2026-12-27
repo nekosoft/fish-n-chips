@@ -1,0 +1,20 @@
+{
+  "category": "avigilon",
+  "label": "Avigilon",
+  "about": "Avigilon equipment (Motorola Solutions): a security camera or door access system.",
+  "icon": "camera",
+  "severity": "warn",
+  "priority": 0,
+  "sources": [
+    "IEEE MA-L registry https://standards-oui.ieee.org/oui/oui.csv (read via Wireshark's mirror https://www.wireshark.org/download/automated/data/manuf, 2026-12-26) \u2014 1 block 'Avigilon Alta'"
+  ],
+  "notes": "Avigilon Alta is Motorola Solutions' cloud video and access-control line (formerly Openpath), so this also matches door readers. Older Avigilon cameras may use other prefixes. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.",
+  "match": {
+    "radio": "wifi",
+    "any_of": [
+      {
+        "oui": "70:1A:D5"
+      }
+    ]
+  }
+}

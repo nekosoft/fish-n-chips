@@ -1,0 +1,18 @@
+{
+  "name": "hook",
+  "width": 5,
+  "height": 7,
+  "scale": 4,
+  "palette": {"G": "gray", "W": "white"},
+  "frames": [
+    [
+      "...W.",
+      "...G.",
+      "...G.",
+      "G..G.",
+      "GG.G.",
+      ".GGG.",
+      "....."
+    ]
+  ]
+}
