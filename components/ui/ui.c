@@ -2624,30 +2624,31 @@ static void set_enter(void)
     s_set_about = false;
 }
 
-/* One centred line, at scale 2 if it fits, else 1. Returns the next y. */
+/* One centred line, at scale 2 if it fits (and the screen is tall enough
+ * for every line at 2: the S3), else 1. Returns the next y. */
 static int about_line(int y, const char *txt, uint16_t fg)
 {
-    uint8_t sc = FONT_CELL_W * 2 * (int)strlen(txt) <= content_w() - 8 ? 2 : 1;
+    bool tall = content_h() >= 140;
+    uint8_t sc = tall && FONT_CELL_W * 2 * (int)strlen(txt) <= content_w() - 8 ? 2 : 1;
     display_blit_text((content_w() - FONT_CELL_W * sc * (int)strlen(txt)) / 2, y, txt, fg, COLOR_BLACK, sc);
-    return y + FONT_CELL_H * sc + 6;
+    return y + FONT_CELL_H * sc + 4;
 }
 
-/* About: what this is, which version, who made it. */
+/* About: what this is, which version, who made it, the licence and where
+ * the source is. */
 static void set_draw_about(void)
 {
     char ver[48];
     snprintf(ver, sizeof(ver), "version %s", esp_app_get_description()->version);
     display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
-    int y = content_y0() + 8;
+    int y = content_y0() + 6;
     y = about_line(y, "fish-n-chips", COLOR_CYAN);
     y = about_line(y, ver, COLOR_WHITE);
-    y = about_line(y + 4, "by " FNC_AUTHOR, COLOR_HOT_PINK);
+    y = about_line(y, "by " FNC_AUTHOR, COLOR_HOT_PINK);
     y = about_line(y, "aka " FNC_AUTHOR_NICK, COLOR_LAVENDER);
-    y += 4;
-    display_blit_text((content_w() - FONT_CELL_W * 16) / 2, y, "GPL-3.0-or-later", COLOR_GRAY, COLOR_BLACK, 1);
-    y += FONT_CELL_H + 4;
-    display_blit_text((content_w() - FONT_CELL_W * 32) / 2, y, "github.com/nekosoft/fish-n-chips", COLOR_GRAY,
-                      COLOR_BLACK, 1);
+    y = about_line(y, "GPL-3.0-or-later", COLOR_WHITE);
+    y = about_line(y, "github.com/nekosoft/", COLOR_MINT);
+    about_line(y, "fish-n-chips", COLOR_MINT);
     draw_status("hold bottom: back", COLOR_DKGRAY);
     draw_bar(bar_index(SCR_SETTINGS));
     display_flush();
