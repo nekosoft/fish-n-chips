@@ -205,9 +205,12 @@ refuses images that don't say the tag's version.
 
 ## Signatures
 
+Every signature, the devices it matches and the identifiers it uses are
+listed in [`signatures/README.md`](signatures/README.md).
+
 One JSON file per category in `signatures/`, compiled to C by
-`tools/sigs/compile.py` (schema in `tools/sigs/schema.md`). Every signature
-lists its sources and caveats. Icons are 8×8 sprites in `art/icon_*.json`
+`tools/sigs/compile.py` (schema in `tools/sigs/schema.md`), which also
+rewrites that list. Every signature lists its sources and caveats. Icons are 8×8 sprites in `art/icon_*.json`
 (`tools/art/compile.py`; previews in `build/art-preview/`).
 
 Design notes, research findings and the roadmap: `docs/plan-surveillance-detector.md`.

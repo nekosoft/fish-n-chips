@@ -2,7 +2,7 @@
 """Compile JSON signature files into a C lookup table.
 
 Reads  signatures/*.json
-Writes components/classifier/sigs.gen.{h,c}
+Writes components/classifier/sigs.gen.{h,c} and signatures/README.md
 
 Schema is specified in tools/sigs/schema.md. The compiler fails loudly
 on any violation of that schema — unknown fields, duplicate categories,
@@ -28,6 +28,8 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+import catalogue  # tools/sigs/catalogue.py: the signatures/README.md page
 
 CATEGORY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 HEX_RE = re.compile(r"^[0-9A-Fa-f]+$")
@@ -383,6 +385,7 @@ def main() -> int:
             [clang_format, "-i", str(out_dir / "sigs.gen.h"), str(out_dir / "sigs.gen.c")],
             check=True,
         )
+    catalogue.main()
     order = [f"{s['category']}({s.get('priority', 0)})" for s in by_priority]
     print(f"[sigs] compiled {len(sigs)} signature(s), match order: {order}")
     return 0

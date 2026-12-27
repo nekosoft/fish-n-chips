@@ -258,11 +258,10 @@ CI is described under [Build and flash](build.md#continuous-integration).
 ```
 src/main.c              boot sequence
 components/             the ten components above
-signatures/             51 signature JSON files
+signatures/             51 signature JSON files, and README.md listing them
 art/                    sprites and 8x8 icons
-tools/sigs/             signature compiler and schema
+tools/sigs/             signature compiler, catalogue generator and schema
 tools/art/              sprite compiler and schema
-tools/docs/             hook that generates the catalogue page
 tests/host/             host tests
 docs/                   this site
 platformio.ini          the two build environments

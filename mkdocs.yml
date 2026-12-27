@@ -54,10 +54,8 @@ nav:
       - Changelog: changelog.md
 
 # Several pages include files that live outside docs/ (README sections,
-# CHANGELOG.md, tools/*/schema.md) so there is one source for each.
-# The catalogue page is generated from signatures/*.json at build time.
-hooks:
-  - tools/docs/hooks.py
+# CHANGELOG.md, tools/*/schema.md, signatures/README.md) so there is one
+# source for each.
 
 watch:
   - README.md

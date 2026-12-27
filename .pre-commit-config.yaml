@@ -38,6 +38,16 @@ repos:
     hooks:
       - id: gitleaks
 
+  # --- Generated files --------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: signature-catalogue
+        name: signatures/README.md matches signatures/*.json
+        language: system
+        entry: python3 tools/sigs/catalogue.py
+        pass_filenames: false
+        files: '^(signatures/|tools/sigs/catalogue\.py$)'
+
   # --- C static analysis (lightweight; deeper checks run in CI) --------------
   - repo: local
     hooks:
