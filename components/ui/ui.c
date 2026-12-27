@@ -2608,10 +2608,12 @@ enum {
     SET_PROMISC_RID,
 #endif
     SET_IGNORED,
+    SET_ABOUT,
     SET_COUNT
 };
 
 static bool s_set_confirm_rid;
+static bool s_set_about;    /* the About page is showing */
 static int s_set_row;       /* the row SETTINGS reopens on: the last one you were on */
 static int s_set_row_h = 1; /* for touch hit-testing */
 
@@ -2619,6 +2621,36 @@ static void set_enter(void)
 {
     s_list_sel = s_set_row;
     s_set_confirm_rid = false;
+    s_set_about = false;
+}
+
+/* One centred line, at scale 2 if it fits, else 1. Returns the next y. */
+static int about_line(int y, const char *txt, uint16_t fg)
+{
+    uint8_t sc = FONT_CELL_W * 2 * (int)strlen(txt) <= content_w() - 8 ? 2 : 1;
+    display_blit_text((content_w() - FONT_CELL_W * sc * (int)strlen(txt)) / 2, y, txt, fg, COLOR_BLACK, sc);
+    return y + FONT_CELL_H * sc + 6;
+}
+
+/* About: what this is, which version, who made it. */
+static void set_draw_about(void)
+{
+    char ver[48];
+    snprintf(ver, sizeof(ver), "version %s", esp_app_get_description()->version);
+    display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
+    int y = content_y0() + 8;
+    y = about_line(y, "fish-n-chips", COLOR_CYAN);
+    y = about_line(y, ver, COLOR_WHITE);
+    y = about_line(y + 4, "by " FNC_AUTHOR, COLOR_HOT_PINK);
+    y = about_line(y, "aka " FNC_AUTHOR_NICK, COLOR_LAVENDER);
+    y += 4;
+    display_blit_text((content_w() - FONT_CELL_W * 16) / 2, y, "GPL-3.0-or-later", COLOR_GRAY, COLOR_BLACK, 1);
+    y += FONT_CELL_H + 4;
+    display_blit_text((content_w() - FONT_CELL_W * 32) / 2, y, "github.com/nekosoft/fish-n-chips", COLOR_GRAY,
+                      COLOR_BLACK, 1);
+    draw_status("hold bottom: back", COLOR_DKGRAY);
+    draw_bar(bar_index(SCR_SETTINGS));
+    display_flush();
 }
 
 static void set_draw_notice(void)
@@ -2649,6 +2681,10 @@ static void set_tick(void)
         set_draw_notice();
         return;
     }
+    if (s_set_about) {
+        set_draw_about();
+        return;
+    }
     const settings_t *st = settings_get();
     char rows[SET_COUNT][40];
     uint16_t to = SETTINGS_TIMEOUTS_S[st->screen_timeout];
@@ -2668,6 +2704,7 @@ static void set_tick(void)
     snprintf(rows[SET_PROMISC_RID], sizeof(rows[0]), "Drone WiFi RID %6s", st->promisc_rid ? "ON" : "off");
 #endif
     snprintf(rows[SET_IGNORED], sizeof(rows[0]), "Ignored (%u) >", (unsigned)settings_mine_count());
+    snprintf(rows[SET_ABOUT], sizeof(rows[0]), "About >");
 
     if (s_list_sel >= SET_COUNT || s_list_sel < 0)
         s_list_sel = 0;
@@ -2687,20 +2724,13 @@ static void set_tick(void)
         char line[48];
         snprintf(line, sizeof(line), "%.*s", content_w() / (FONT_CELL_W * sc) - 1, rows[i]);
         /* Rows that do something (rather than hold a value) are cyan. */
-        bool action = i == SET_STAKEOUT || i == SET_TOUR || i == SET_IGNORED;
+        bool action = i == SET_STAKEOUT || i == SET_TOUR || i == SET_IGNORED || i == SET_ABOUT;
         uint16_t fg = action && i != s_list_sel ? COLOR_CYAN : COLOR_WHITE;
         display_blit_text(4, y + (row_h - FONT_CELL_H * sc) / 2, line, fg, bg, sc);
     }
-    char credit[64];
-    const char *ver = esp_app_get_description()->version;
-    snprintf(credit, sizeof(credit), "%s  by " FNC_AUTHOR " (" FNC_AUTHOR_NICK ")", ver);
-    if (FONT_CELL_W * (int)strlen(credit) > content_w() - 8) /* narrow screen or a long dev version */
-        snprintf(credit, sizeof(credit), "%s  by " FNC_AUTHOR_NICK, ver);
-    display_blit_text(content_w() - FONT_CELL_W * (int)strlen(credit) - 4, DISPLAY_H - FONT_CELL_H - 4, credit,
-                      COLOR_GRAY, COLOR_BLACK, 1);
-    draw_status(s_list_sel == SET_STAKEOUT || s_list_sel == SET_TOUR ? "hold top: start"
-                : s_list_sel == SET_IGNORED                          ? "hold top: open"
-                                                                     : "hold top: change",
+    draw_status(s_list_sel == SET_STAKEOUT || s_list_sel == SET_TOUR   ? "hold top: start"
+                : s_list_sel == SET_IGNORED || s_list_sel == SET_ABOUT ? "hold top: open"
+                                                                       : "hold top: change",
                 COLOR_DKGRAY);
     draw_bar(bar_index(SCR_SETTINGS));
     display_flush();
@@ -2708,6 +2738,11 @@ static void set_tick(void)
 
 static void set_input(const input_event_t *ev)
 {
+    if (s_set_about) { /* a tap anywhere or hold top closes it; hold bottom is back */
+        if (is_tap(ev) || (ev->evt == BTN_EVT_LONG && ev->id == BTN_UP))
+            s_set_about = false;
+        return;
+    }
     if (s_set_confirm_rid) { /* hold top / ENABLE = enable; hold bottom is back (cancel) */
         if (ev->touch ? is_tap(ev) && ev->x >= content_w() / 2 : ev->evt == BTN_EVT_LONG && ev->id == BTN_UP)
             settings_set_promisc_rid(true);
@@ -2758,6 +2793,9 @@ static void set_input(const input_event_t *ev)
 #endif
     case SET_IGNORED:
         screen_switch(SCR_IGNORED);
+        break;
+    case SET_ABOUT:
+        s_set_about = true;
         break;
     }
 }
@@ -3608,6 +3646,8 @@ static void go_back(void)
         detail_back();
     else if (s_current == SCR_SETTINGS && s_set_confirm_rid)
         s_set_confirm_rid = false;
+    else if (s_current == SCR_SETTINGS && s_set_about)
+        s_set_about = false;
     else if (s_current == SCR_IGNORED && s_ign.confirm)
         s_ign.confirm = false;
     else if (s_current == SCR_IGNORED)
@@ -3672,6 +3712,7 @@ static void route_input(const input_event_t *ev)
     if (item >= 0) {
         if (is_tap(ev)) {
             s_set_confirm_rid = false;
+            s_set_about = false;
             open_bar_item(item);
         }
         return;

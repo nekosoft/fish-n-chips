@@ -7,6 +7,13 @@ work they belonged to.
 
 ## Unreleased
 
+### About (2026-12-27)
+
+Changed
+- The version and author credit at the foot of SETTINGS covered the last
+  row. It's gone; a new **About >** row opens a page with the firmware's
+  name, version, author, licence and source.
+
 ## 0.1.3 (2026-12-27)
 
 The radios start off.

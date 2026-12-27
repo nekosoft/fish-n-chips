@@ -59,7 +59,8 @@ from anywhere.
   **Radios** (off to start: see below), and **Ignored (n) >**:
   a list of everything you've told it to ignore (network names, then
   devices, named by what they were), to stop ignoring one at a time or
-  clear them all, in case something was ignored by accident.
+  clear them all, in case something was ignored by accident. Last,
+  **About >** shows the firmware's name, version and author.
 
 **Surveillance mode** is for leaving it running on the battery all day.
 Start it from SETTINGS. The screen goes dim: a bobber floats on a night-time
