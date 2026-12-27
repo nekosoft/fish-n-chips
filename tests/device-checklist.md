@@ -116,8 +116,12 @@ board boots to the fish.
 ## SETTINGS
 
 - [ ] 19. The status bar says "hold top: change" ("hold top: start" on
-  "Start surveillance >", "hold top: open" on "Ignored (n) >"); all four
-  rows fit, and those two action rows are cyan.
+  "Start surveillance >", "hold top: open" on "Ignored (n) >" and
+  "About >"); all seven rows fit with nothing drawn over them, and the
+  action rows are cyan.
+- [ ] 19b. "About >" shows fish-n-chips, the version (as on the splash),
+  "by Yianna Paris", "aka punk_fairybread", the licence and the repo. A
+  tap or hold bottom goes back to SETTINGS.
 - [ ] 20. Taps move between rows and change nothing. There is no Upside down
   row any more.
 - [ ] 20b. Ignore a device from its detail screen, then open SETTINGS →

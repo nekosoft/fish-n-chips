@@ -27,10 +27,12 @@ The rest of this page comes from the README.
 | Row | Choices | Default | Notes |
 |---|---|---|---|
 | Screen timeout | 30 s / 1 min / 5 min / never | 1 min | Backlight only: scanning continues. |
-| Character | cat / fish | cat | Who lives on the home screen. Takes effect immediately. |
+| Character | fish / cat | fish | Who lives on the home screen. Takes effect immediately. |
 | Start surveillance > | — | — | Opens surveillance mode: dim screen, lights up on a catch. Hold bottom to exit. |
 | (Drone WiFi RID) | on / off | off | Hidden until Wi-Fi Remote ID capture exists (roadmap milestone 4); build with `-DFNC_DRONE_WIFI_RID` to show it and its legal notice. |
 | Take the tour > | — | — | A guided demo over the real screens: press the button it asks for and it really happens (the frame moves, SNIFF opens, back goes back). Shows what quiet / amber / red mean, where surveillance mode is, then you choose the fish or the cat and feed it. Hold bottom to leave. |
+| Radios | on / off | off | Wi-Fi and Bluetooth listening. Off, the board is a pet only and detects nothing. Changing it restarts the board. |
 | Ignored (n) > | — | — | Opens the list of ignored network names and devices: stop ignoring one (hold top, confirm) or Clear all. |
+| About > | — | — | The firmware's name, version and author, its licence and where the source is. A tap or hold bottom closes it. |
 
 Settings and the ignore list are kept on the board and survive a power cycle.
