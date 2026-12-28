@@ -80,8 +80,8 @@ range), **ALERT** (only what is raising an alert now) and **SET** (settings).
 | Signature catalogue | 51 signatures. Three have been seen against real devices; the rest are checked against documentation. |
 | Behaviour alerts | Following, BLE spam and Evil twin are built and host-tested. |
 | Drone Remote ID over Wi-Fi | Not built. The setting exists but does nothing yet. |
-| Sighting log | Not built. |
-| Releases | None tagged yet. |
+| Sighting log | Not built: nothing is logged, and sightings are gone at power-off. Planned, and off by default when it comes ([roadmap](roadmap.md#6-sighting-log)). |
+| Releases | Published on GitHub with a ready-to-flash image for each board: see the [latest release](https://github.com/nekosoft/fish-n-chips/releases/latest). |
 
 ## Credits
 
