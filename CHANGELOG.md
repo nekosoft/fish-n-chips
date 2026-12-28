@@ -7,6 +7,25 @@ work they belonged to.
 
 ## Unreleased
 
+### Bigger text on the T-Display v1.1 (2026-12-28)
+
+Changed (T-Display v1.1 only; the S3 is unchanged)
+- Text the S3 shows at 1x is 2x on the v1.1's smaller screen: the
+  start-up screen, SETTINGS, About, the line under "All quiet" and "Radios
+  off", popups, the detail screen's severity and button strip, the
+  ignore questions, and the line on a surveillance catch.
+- SETTINGS rows have shorter labels (Timeout, Surveillance >) and scroll,
+  five at a time, with a scroll bar.
+- The yes/no questions fill the screen, with "hold top: yes" in the
+  status bar.
+
+Fixed (T-Display v1.1)
+- The "No alerts right now" popup and the ignore questions ran off the
+  screen; the detail screen's three button labels overlapped; the tour's
+  step counter and the catch screen's signal line overlapped other text;
+  a long tour task ran off the panel. In SETTINGS the tour's panel no
+  longer covers the row it is talking about.
+
 ### Signature list in the repo (2026-12-27)
 
 Added

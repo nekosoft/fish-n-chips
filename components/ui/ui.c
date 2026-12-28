@@ -261,6 +261,15 @@ static bool is_tap(const input_event_t *ev)
 #define STATUS_H  19 /* 2x text */
 #define STATUS_SC 2
 
+/* The v1.1's screen (240x135) is smaller than the S3's and its pixels are
+ * finer, so text the S3 draws at 1x is drawn at 2x there, in layouts that
+ * make room for it. Everything keyed on SMALL_SCREEN leaves the S3 as it was. */
+#define SMALL_SCREEN (DISPLAY_W < 300)
+
+static int draw_wrapped_on(int x, int y, const char *text, int cols, int max_lines, uint16_t fg, uint16_t bg,
+                           uint8_t sc);
+static int wrapped_lines(const char *text, int cols);
+
 static const sprite_t *const s_bar_icons[] = {&nav_sniff_sprite, &nav_alert_sprite, &nav_set_sprite, &nav_feed_sprite};
 /* The last item isn't a screen: it feeds the fish (HOME stands in for it here). */
 static const screen_id_t s_bar_target[] = {SCR_SNIFF, SCR_ALERT, SCR_SETTINGS, SCR_HOME};
@@ -821,6 +830,19 @@ static void draw_popup(void)
     if (esp_timer_get_time() >= s_popup_until)
         return;
     int cw = content_w(), tw = FONT_CELL_W * 2 * (int)strlen(s_popup[0]);
+    if (SMALL_SCREEN) { /* both lines at 2x, wrapped */
+        int w = cw - 8, cols = (w - 16) / (FONT_CELL_W * 2), lh = (FONT_CELL_H + 1) * 2;
+        int tl = wrapped_lines(s_popup[0], cols), ll = wrapped_lines(s_popup[1], cols);
+        int max = (content_h() - 12) / lh;
+        if (tl + ll > max)
+            ll = max - tl;
+        int h = (tl + ll) * lh + 10, x = 4, y = content_y0() + (content_h() - h) / 2;
+        display_fill_rect(x - 2, y - 2, w + 4, h + 4, COLOR_WHITE);
+        display_fill_rect(x, y, w, h, COLOR_NAVY);
+        int ny = draw_wrapped_on(x + 8, y + 5, s_popup[0], cols, tl, COLOR_WHITE, COLOR_NAVY, 2);
+        draw_wrapped_on(x + 8, ny, s_popup[1], cols, ll, COLOR_LAVENDER, COLOR_NAVY, 2);
+        return;
+    }
     int lw = FONT_CELL_W * (int)strlen(s_popup[1]);
     int w = (tw > lw ? tw : lw) + 16, h = FONT_CELL_H * 3 + 18;
     if (w > cw - 8)
@@ -1681,7 +1703,25 @@ static void list_tick(bool sniff)
         display_blit_text(x, y + 1, line, fg, bg, sc);
     }
 
-    if (n == 0 && settings_get()->radios_off) {
+    if (SMALL_SCREEN && n == 0 && !sniff) { /* the same words at 2x, wrapped */
+        bool off = settings_get()->radios_off;
+        int y = content_y0() + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
+        display_blit_text(8, y, off ? "Radios off" : "All quiet", COLOR_WHITE, COLOR_BLACK, 2);
+        y += FONT_CELL_H * 2 + 8;
+        char line[64];
+        unsigned t = s_seen.tags;
+        if (off)
+            snprintf(line, sizeof(line), "Turn them on in SETTINGS.");
+        else if (t)
+            snprintf(line, sizeof(line), "%u tracker%s nearby, none following you (in SNIFF)", t, t == 1 ? "" : "s");
+        else
+            snprintf(line, sizeof(line), "Nothing is raising an alert.");
+        draw_wrapped_on(8, y, line, wcols, (DISPLAY_H - y) / ((FONT_CELL_H + 1) * 2), COLOR_GRAY, COLOR_BLACK, 2);
+    } else if (SMALL_SCREEN && n == 0 && settings_get()->radios_off) {
+        int y = content_y0() + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
+        display_blit_text(8, y, "Radios off", COLOR_WHITE, COLOR_BLACK, 2);
+        draw_wrapped_on(8, y + FONT_CELL_H * 2 + 8, "Turn them on in SETTINGS.", wcols, 3, COLOR_GRAY, COLOR_BLACK, 2);
+    } else if (n == 0 && settings_get()->radios_off) {
         display_blit_text(8, content_y0() + 10, "Radios off", COLOR_WHITE, COLOR_BLACK, 2);
         display_blit_text(8, content_y0() + 10 + FONT_CELL_H * 2 + 8, "Turn them on in SETTINGS.", COLOR_GRAY,
                           COLOR_BLACK, 1);
@@ -1851,7 +1891,7 @@ static struct {
     wifi_scan_entry_t wifi;
 } s_det;
 
-#define DET_STRIP_H (FONT_CELL_H + 8)
+#define DET_STRIP_H (SMALL_SCREEN ? FONT_CELL_H * 2 + 4 : FONT_CELL_H + 8)
 
 enum { DET_PAGE_INFO, DET_PAGE_PACKET, DET_PAGE_DRONE, DET_PAGE_TWIN };
 
@@ -1982,6 +2022,20 @@ static int draw_wrapped_on(int x, int y, const char *text, int cols, int max_lin
             text++;
     }
     return y;
+}
+
+/* v1.1: a yes/no question at 2x over everything below the status bar: the
+ * question, then what it means, both wrapped. There's no room for answer
+ * buttons (and no touch), so the caller's status bar says "hold top: yes";
+ * hold bottom is no, as it is back everywhere. */
+static void small_question(const char *q, const char *sub)
+{
+    int x = 4, y = content_y0() + 2, w = content_w() - 8, h = DISPLAY_H - y - 2;
+    int cols = (w - 12) / (FONT_CELL_W * 2), lh = (FONT_CELL_H + 1) * 2;
+    display_fill_rect(x - 2, y - 2, w + 4, h + 4, COLOR_WHITE);
+    display_fill_rect(x, y, w, h, COLOR_NAVY);
+    int ny = draw_wrapped_on(x + 6, y + 4, q, cols, 2, COLOR_WHITE, COLOR_NAVY, 2);
+    draw_wrapped_on(x + 6, ny + 2, sub, cols, (y + h - ny - 2) / lh, COLOR_LAVENDER, COLOR_NAVY, 2);
 }
 
 /* Signal strength in words. Rough on purpose: walls, bodies and antennas
@@ -2425,11 +2479,13 @@ static void detail_tick(void)
         display_blit_text(4 + 16 + 4, y0 + 2, name, COLOR_WHITE, COLOR_BLACK, 2);
         bool ign = settings_ssid_ignored(s_det.ssid);
         const char *w = ign ? "IGNORED" : s_det.strong ? "ALERT" : "INFO";
-        display_blit_text(content_w() - FONT_CELL_W * (int)strlen(w) - 6, y0 + 6, w,
+        uint8_t wsc =
+            SMALL_SCREEN && 24 + FONT_CELL_W * 2 * (int)(strlen(name) + strlen(w)) + 14 <= content_w() ? 2 : 1;
+        display_blit_text(content_w() - FONT_CELL_W * wsc * (int)strlen(w) - 6, wsc == 2 ? y0 + 2 : y0 + 6, w,
                           ign            ? COLOR_GRAY
                           : s_det.strong ? COLOR_RED
                                          : COLOR_MED_PURPLE,
-                          COLOR_BLACK, 1);
+                          COLOR_BLACK, wsc);
     }
     bool wifi = s_det.radio == 'W';
     uint16_t cat = wifi ? s_det.wifi.category : s_det.ble.category;
@@ -2447,7 +2503,10 @@ static void detail_tick(void)
     if (cat != SIG_CAT_NONE && !s_det.twin) {
         static const char *const sev[] = {"INFO", "WARN", "ALERT"};
         const char *w = sev[sig_severities[cat] > 2 ? 2 : sig_severities[cat]];
-        display_blit_text(content_w() - FONT_CELL_W * (int)strlen(w) - 6, y0 + 6, w, sev_color(cat), COLOR_BLACK, 1);
+        uint8_t wsc =
+            SMALL_SCREEN && 24 + FONT_CELL_W * 2 * (int)(strlen(label) + strlen(w)) + 14 <= content_w() ? 2 : 1;
+        display_blit_text(content_w() - FONT_CELL_W * wsc * (int)strlen(w) - 6, wsc == 2 ? y0 + 2 : y0 + 6, w,
+                          sev_color(cat), COLOR_BLACK, wsc);
     }
 
     /* The page, as lines, from the scroll position. */
@@ -2489,15 +2548,35 @@ static void detail_tick(void)
         snprintf(l0, sizeof(l0), "bot:%s", detail_page_name(detail_next_page(s_det.page)));
     snprintf(l1, sizeof(l1), "hold top:%s", mine ? "UNIGNORE" : "IGNORE");
     const char *labels[3] = {l0, l1, "hold bot:BACK"};
+    if (SMALL_SCREEN) {
+        snprintf(l0, sizeof(l0), "%s",
+                 more         ? "more"
+                 : s_det.twin ? "top"
+                              : detail_page_name(detail_next_page(s_det.page)));
+        snprintf(l1, sizeof(l1), "%s", mine ? "UNIGNORE" : "IGNORE");
+        int hw = content_w() / 2;
+        for (int i = 0; i < 2; i++) {
+            int x = i * hw, w = i == 1 ? content_w() - x : hw, tw = FONT_CELL_W * 2 * (int)strlen(labels[i]);
+            display_fill_rect(x + 1, strip_y, w - 2, DET_STRIP_H, COLOR_MED_PURPLE);
+            display_blit_text(x + (w - tw) / 2, strip_y + 2, labels[i], COLOR_WHITE, COLOR_MED_PURPLE, 2);
+        }
+    }
     int bw = content_w() / 3;
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 3 && !SMALL_SCREEN; i++) {
         int x = i * bw, w = i == 2 ? content_w() - x : bw;
         display_fill_rect(x + 1, strip_y, w - 2, DET_STRIP_H, COLOR_MED_PURPLE);
         int tw = FONT_CELL_W * (int)strlen(labels[i]);
         display_blit_text(x + (w - tw) / 2, strip_y + 4, labels[i], COLOR_WHITE, COLOR_MED_PURPLE, 1);
     }
 
-    if (s_det.confirm) { /* the ignore question, over the page */
+    if (s_det.confirm && SMALL_SCREEN) {
+        small_question(mine         ? "Stop ignoring it?"
+                       : s_det.twin ? "Ignore this network?"
+                                    : "Ignore this device?",
+                       mine         ? "It can raise alerts again."
+                       : s_det.twin ? "Its name won't raise twin alerts."
+                                    : "It won't raise alerts or follow alarms.");
+    } else if (s_det.confirm) { /* the ignore question, over the page */
         int bw2 = content_w() - 24, bh = FONT_CELL_H * 6 + 16, bx = 12, by = y0 + (strip_y - y0 - bh) / 2;
         display_fill_rect(bx - 2, by - 2, bw2 + 4, bh + 4, COLOR_WHITE);
         display_fill_rect(bx, by, bw2, bh, COLOR_NAVY);
@@ -2518,7 +2597,8 @@ static void detail_tick(void)
                           COLOR_RED, 1);
     }
 
-    draw_status(s_det.twin                     ? (s_det.has_twin ? "EVIL TWIN?" : "WI-FI NEWS")
+    draw_status(SMALL_SCREEN && s_det.confirm  ? "hold top: yes"
+                : s_det.twin                   ? (s_det.has_twin ? "EVIL TWIN?" : "WI-FI NEWS")
                 : s_det.page == DET_PAGE_INFO  ? "WHAT IS THIS?"
                 : s_det.page == DET_PAGE_DRONE ? "DRONE REMOTE ID"
                                                : "WHAT IT SENT",
@@ -2616,6 +2696,8 @@ static bool s_set_confirm_rid;
 static bool s_set_about;    /* the About page is showing */
 static int s_set_row;       /* the row SETTINGS reopens on: the last one you were on */
 static int s_set_row_h = 1; /* for touch hit-testing */
+static int s_set_top;       /* first row shown, where they don't all fit (v1.1) */
+static bool s_tour_active;  /* (defined with the tour, below) */
 
 static void set_enter(void)
 {
@@ -2625,10 +2707,11 @@ static void set_enter(void)
 }
 
 /* One centred line, at scale 2 if it fits (and the screen is tall enough
- * for every line at 2: the S3), else 1. Returns the next y. */
+ * for every line at 2: the S3; the v1.1 lays its page out to fit), else 1.
+ * Returns the next y. */
 static int about_line(int y, const char *txt, uint16_t fg)
 {
-    bool tall = content_h() >= 140;
+    bool tall = SMALL_SCREEN || content_h() >= 140;
     uint8_t sc = tall && FONT_CELL_W * 2 * (int)strlen(txt) <= content_w() - 8 ? 2 : 1;
     display_blit_text((content_w() - FONT_CELL_W * sc * (int)strlen(txt)) / 2, y, txt, fg, COLOR_BLACK, sc);
     return y + FONT_CELL_H * sc + 4;
@@ -2641,14 +2724,20 @@ static void set_draw_about(void)
     char ver[48];
     snprintf(ver, sizeof(ver), "version %s", esp_app_get_description()->version);
     display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
-    int y = content_y0() + 6;
+    int y = content_y0() + (SMALL_SCREEN ? 4 : 6);
     y = about_line(y, "fish-n-chips", COLOR_CYAN);
     y = about_line(y, ver, COLOR_WHITE);
     y = about_line(y, "by " FNC_AUTHOR, COLOR_HOT_PINK);
-    y = about_line(y, "aka " FNC_AUTHOR_NICK, COLOR_LAVENDER);
-    y = about_line(y, "GPL-3.0-or-later", COLOR_WHITE);
-    y = about_line(y, "github.com/nekosoft/", COLOR_MINT);
-    about_line(y, "fish-n-chips", COLOR_MINT);
+    if (SMALL_SCREEN) { /* the nickname without "aka" fits at 2x; the address on one line */
+        y = about_line(y, FNC_AUTHOR_NICK, COLOR_LAVENDER);
+        y = about_line(y, "GPL-3.0-or-later", COLOR_WHITE);
+        about_line(y, "github.com/nekosoft/fish-n-chips", COLOR_MINT);
+    } else {
+        y = about_line(y, "aka " FNC_AUTHOR_NICK, COLOR_LAVENDER);
+        y = about_line(y, "GPL-3.0-or-later", COLOR_WHITE);
+        y = about_line(y, "github.com/nekosoft/", COLOR_MINT);
+        about_line(y, "fish-n-chips", COLOR_MINT);
+    }
     draw_status("hold bottom: back", COLOR_DKGRAY);
     draw_bar(bar_index(SCR_SETTINGS));
     display_flush();
@@ -2696,13 +2785,17 @@ static void set_tick(void)
         snprintf(to_txt, sizeof(to_txt), "%us", (unsigned)to);
     else
         snprintf(to_txt, sizeof(to_txt), "%um", (unsigned)(to / 60));
-    snprintf(rows[SET_TIMEOUT], sizeof(rows[0]), "Screen timeout %6s", to_txt);
-    snprintf(rows[SET_CHARACTER], sizeof(rows[0]), "Character      %6s", SETTINGS_CHARACTER_NAMES[st->character]);
-    snprintf(rows[SET_STAKEOUT], sizeof(rows[0]), "Start surveillance >");
+    /* Label, padded, then the value: 15 + 6 chars, or 10 + 6 on the v1.1 so
+     * its rows fit at 2x. */
+    const int lw = SMALL_SCREEN ? 10 : 15;
+    snprintf(rows[SET_TIMEOUT], sizeof(rows[0]), "%-*s%6s", lw, SMALL_SCREEN ? "Timeout" : "Screen timeout", to_txt);
+    snprintf(rows[SET_CHARACTER], sizeof(rows[0]), "%-*s%6s", lw, "Character", SETTINGS_CHARACTER_NAMES[st->character]);
+    snprintf(rows[SET_STAKEOUT], sizeof(rows[0]), "%s", SMALL_SCREEN ? "Surveillance >" : "Start surveillance >");
     snprintf(rows[SET_TOUR], sizeof(rows[0]), "Take the tour >");
-    snprintf(rows[SET_RADIOS], sizeof(rows[0]), "Radios         %6s", st->radios_off ? "off" : "on");
+    snprintf(rows[SET_RADIOS], sizeof(rows[0]), "%-*s%6s", lw, "Radios", st->radios_off ? "off" : "on");
 #ifdef FNC_DRONE_WIFI_RID
-    snprintf(rows[SET_PROMISC_RID], sizeof(rows[0]), "Drone WiFi RID %6s", st->promisc_rid ? "ON" : "off");
+    snprintf(rows[SET_PROMISC_RID], sizeof(rows[0]), "%-*s%6s", lw, SMALL_SCREEN ? "Drone RID" : "Drone WiFi RID",
+             st->promisc_rid ? "ON" : "off");
 #endif
     snprintf(rows[SET_IGNORED], sizeof(rows[0]), "Ignored (%u) >", (unsigned)settings_mine_count());
     snprintf(rows[SET_ABOUT], sizeof(rows[0]), "About >");
@@ -2711,15 +2804,25 @@ static void set_tick(void)
         s_list_sel = 0;
     s_set_row = s_list_sel;
     /* Rows are 21 chars + margin: scale 2 where 22 cols fit beside the rail
-     * (S3: 23), else scale 1 (v1.1 at scale 2 would cut off the value). */
-    const uint8_t sc = content_w() / (FONT_CELL_W * 2) >= 22 ? 2 : 1;
-    int row_h = FONT_CELL_H * sc + 8;
-    if (row_h * SET_COUNT > content_h() - 4) /* squeeze rows that don't fit */
+     * (S3: 23). The v1.1's rows are 16 chars, at 2x too, and scroll. */
+    const uint8_t sc = SMALL_SCREEN || content_w() / (FONT_CELL_W * 2) >= 22 ? 2 : 1;
+    int row_h = SMALL_SCREEN ? FONT_CELL_H * sc + 6 : FONT_CELL_H * sc + 8;
+    int shown = SET_COUNT;
+    if (SMALL_SCREEN) { /* a window of rows that keeps the selected one in view */
+        shown = (content_h() - 4) / row_h;
+        if (s_tour_active) /* the tour's panel sits below: keep the row it talks about on top */
+            s_set_top = s_list_sel;
+        if (s_list_sel < s_set_top)
+            s_set_top = s_list_sel;
+        if (s_list_sel >= s_set_top + shown)
+            s_set_top = s_list_sel - shown + 1;
+    } else if (row_h * SET_COUNT > content_h() - 4) { /* squeeze rows that don't fit */
         row_h = (content_h() - 4) / SET_COUNT;
+    }
     s_set_row_h = row_h;
     display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
-    for (int i = 0; i < SET_COUNT; i++) {
-        int y = content_y0() + 4 + i * row_h;
+    for (int i = s_set_top; i < s_set_top + shown && i < SET_COUNT; i++) {
+        int y = content_y0() + 4 + (i - s_set_top) * row_h;
         uint16_t bg = i == s_list_sel ? COLOR_BLUE : COLOR_BLACK;
         display_fill_rect(0, y, content_w(), row_h, bg);
         char line[48];
@@ -2728,6 +2831,11 @@ static void set_tick(void)
         bool action = i == SET_STAKEOUT || i == SET_TOUR || i == SET_IGNORED || i == SET_ABOUT;
         uint16_t fg = action && i != s_list_sel ? COLOR_CYAN : COLOR_WHITE;
         display_blit_text(4, y + (row_h - FONT_CELL_H * sc) / 2, line, fg, bg, sc);
+    }
+    if (shown < SET_COUNT) { /* scroll bar down the right-hand edge */
+        int track = shown * row_h, x = content_w() - 4, y = content_y0() + 4;
+        display_fill_rect(x, y, 3, track, COLOR_DKGRAY);
+        display_fill_rect(x, y + track * s_set_top / SET_COUNT, 3, track * shown / SET_COUNT, COLOR_WHITE);
     }
     draw_status(s_list_sel == SET_STAKEOUT || s_list_sel == SET_TOUR   ? "hold top: start"
                 : s_list_sel == SET_IGNORED || s_list_sel == SET_ABOUT ? "hold top: open"
@@ -2754,7 +2862,7 @@ static void set_input(const input_event_t *ev)
     if (ev->touch) { /* tap a row: select it and change it */
         if (!is_tap(ev))
             return;
-        int i = (ev->y - content_y0() - 4) / s_set_row_h;
+        int i = s_set_top + (ev->y - content_y0() - 4) / s_set_row_h;
         if (ev->y < content_y0() + 4 || i >= SET_COUNT)
             return;
         s_list_sel = i;
@@ -3182,7 +3290,7 @@ static void stake_draw_catch(uint32_t now)
     display_blit_text(rx + iw + 6, y + (iw - FONT_CELL_H * lsc) / 2, label, COLOR_WHITE, COLOR_NAVY, lsc);
     y += iw + 8;
 
-    uint8_t tsc = rw / (FONT_CELL_W * 2) >= 16 ? 2 : 1;
+    uint8_t tsc = SMALL_SCREEN || rw / (FONT_CELL_W * 2) >= 16 ? 2 : 1;
     int strip_y = DISPLAY_H - FONT_CELL_H * 2 - 3; /* the bottom strip: how to put it away */
     int lines = (strip_y - 2 - y) / ((FONT_CELL_H + 1) * tsc);
     draw_wrapped_on(rx, y, s_stake.flavour, rw / (FONT_CELL_W * tsc), lines, COLOR_LT_PINK, COLOR_NAVY, tsc);
@@ -3194,6 +3302,17 @@ static void stake_draw_catch(uint32_t now)
     else
         snprintf(foot, sizeof(foot), "%d dBm, %s ago", c->rssi, age);
     display_blit_text(4, strip_y, "tap: put away", COLOR_YELLOW, COLOR_NAVY, 2);
+    if (SMALL_SCREEN) { /* shorter, so it doesn't run into "tap: put away"; left out if it still won't fit */
+        if (c->beh && c->kind != BEH_ALERT_FOLLOWING)
+            snprintf(foot, sizeof(foot), "%s ago", age);
+        else
+            snprintf(foot, sizeof(foot), "%ddBm %s", c->rssi, age);
+        int room = DISPLAY_W - (4 + FONT_CELL_W * 2 * 13) - 8;
+        if (FONT_CELL_W * (int)strlen(foot) <= room)
+            display_blit_text(DISPLAY_W - FONT_CELL_W * (int)strlen(foot) - 4, strip_y + FONT_CELL_H, foot, COLOR_GRAY,
+                              COLOR_NAVY, 1);
+        return;
+    }
     display_blit_text(DISPLAY_W - FONT_CELL_W * (int)strlen(foot) - 4, strip_y + FONT_CELL_H, foot, COLOR_GRAY,
                       COLOR_NAVY, 1);
 }
@@ -3331,7 +3450,14 @@ static void ign_tick(void)
         display_blit_text(x, y + 2, text, i == 0 && i != s_ign.sel ? COLOR_CYAN : COLOR_WHITE, bg, sc);
     }
 
-    if (s_ign.confirm && n) { /* "stop ignoring?" over the list */
+    if (s_ign.confirm && n && SMALL_SCREEN) {
+        char q[32];
+        if (s_ign.sel == 0)
+            snprintf(q, sizeof(q), "Forget all %d?", n - 1);
+        else
+            snprintf(q, sizeof(q), "Stop ignoring it?");
+        small_question(q, s_ign.sel == 0 ? "They can all raise alerts again." : "It can raise alerts again.");
+    } else if (s_ign.confirm && n) { /* "stop ignoring?" over the list */
         int bw = content_w() - 24, bh = FONT_CELL_H * 6 + 16, bx = 12;
         int by = content_y0() + (content_h() - bh) / 2;
         display_fill_rect(bx - 2, by - 2, bw + 4, bh + 4, COLOR_WHITE);
@@ -3356,7 +3482,11 @@ static void ign_tick(void)
         display_blit_text(bx + half + 4 + (half - 8 - FONT_CELL_W * (int)strlen(yes)) / 2, yb + 5, yes, COLOR_WHITE,
                           COLOR_RED, 1);
     }
-    draw_status(!n ? "hold bottom: back" : s_ign.sel == 0 ? "hold top: clear all" : "hold top: unignore", COLOR_DKGRAY);
+    draw_status(!n                              ? "hold bottom: back"
+                : SMALL_SCREEN && s_ign.confirm ? "hold top: yes"
+                : s_ign.sel == 0                ? "hold top: clear all"
+                                                : "hold top: unignore",
+                COLOR_DKGRAY);
     draw_bar(bar_index(SCR_SETTINGS));
     display_flush();
 }
@@ -3516,6 +3646,42 @@ static int wrapped_lines(const char *text, int cols)
     return lines;
 }
 
+/* tour_draw() on the v1.1: the step's text and task both wrap at 2x, and
+ * the counter has a line of its own. The panel may cover the status bar;
+ * a step too long for 2x even then (the SNIFF one) is drawn at 1x. */
+static void tour_draw_small(const char *text)
+{
+    const char *task = s_tour[s_tour_step].task;
+    uint8_t sc = 2;
+    int cols, tl, kl, ph, py;
+    for (;;) {
+        int lh = (FONT_CELL_H + 1) * sc;
+        cols = (content_w() - 16) / (FONT_CELL_W * sc);
+        tl = wrapped_lines(text, cols);
+        kl = wrapped_lines(task, cols);
+        ph = (tl + kl) * lh + FONT_CELL_H + 14;
+        py = s_current == SCR_SETTINGS ? DISPLAY_H - ph - 2 : content_y0() + 2;
+        if (py + ph > DISPLAY_H - 1)
+            py = DISPLAY_H - 1 - ph;
+        /* In SETTINGS, never over the selected row (set_tick() puts it on top). */
+        int min_py = s_current == SCR_SETTINGS ? content_y0() + 4 + s_set_row_h : 2;
+        if (py >= min_py || sc == 1)
+            break;
+        sc = 1;
+    }
+    display_fill_rect(2, py, content_w() - 4, ph, COLOR_WHITE);
+    display_fill_rect(4, py + 2, content_w() - 8, ph - 4, COLOR_NAVY);
+    int y = draw_wrapped_on(8, py + 5, text, cols, tl, COLOR_WHITE, COLOR_NAVY, sc);
+    draw_wrapped_on(8, y, task, cols, kl, COLOR_YELLOW, COLOR_NAVY, sc);
+    char n[32];
+    if (s_tour[s_tour_step].wait == TW_HOLD_DOWN)
+        snprintf(n, sizeof(n), "%d/%d", s_tour_step + 1, TOUR_N);
+    else
+        snprintf(n, sizeof(n), "hold BOTTOM: exit  %d/%d", s_tour_step + 1, TOUR_N);
+    display_blit_text(content_w() - 8 - FONT_CELL_W * (int)strlen(n), py + ph - FONT_CELL_H - 5, n, COLOR_GRAY,
+                      COLOR_NAVY, 1);
+}
+
 /* The panel, over the top of whatever screen is up (from draw_popup()). */
 static void tour_draw(void)
 {
@@ -3531,6 +3697,10 @@ static void tour_draw(void)
         snprintf(text, sizeof(text), "%s", s_tour[s_tour_step].text);
     int lines = wrapped_lines(text, cols), ph = (lines + 1) * lh + 10;
     int py = s_current == SCR_SETTINGS ? DISPLAY_H - ph - 2 : y0 + 2; /* in SETTINGS: below the rows */
+    if (SMALL_SCREEN) {
+        tour_draw_small(text);
+        return;
+    }
     display_fill_rect(2, py, content_w() - 4, ph, COLOR_WHITE);
     display_fill_rect(4, py + 2, content_w() - 8, ph - 4, COLOR_NAVY);
     int y = draw_wrapped_on(8, py + 5, text, cols, lines, COLOR_WHITE, COLOR_NAVY, sc);
@@ -3722,17 +3892,27 @@ static void route_input(const input_event_t *ev)
         s_screens[s_current].on_input(ev);
 }
 
-static void ui_task(void *arg)
+/* The start-up screen: the name, who made it and the version. */
+static void draw_splash(void)
 {
-    (void)arg;
-    battery_init();
-
     display_clear(COLOR_BLACK);
     static const char title[] = "fish-n-chips";
     static const char by[] = "by " FNC_AUTHOR_NICK;
     static const char name[] = FNC_AUTHOR;
     char sub[48]; /* the release, from `git describe` at build time */
     snprintf(sub, sizeof(sub), "%s  booting...", esp_app_get_description()->version);
+    if (SMALL_SCREEN) { /* every line at 2x where it fits, evenly spaced */
+        const char *lines[] = {title, by, name, sub};
+        const uint16_t fg[] = {COLOR_CYAN, COLOR_HOT_PINK, COLOR_LAVENDER, COLOR_GRAY};
+        int lh = FONT_CELL_H * 2 + 8, y = (DISPLAY_H - 4 * lh + 8) / 2;
+        for (int i = 0; i < 4; i++, y += lh) {
+            uint8_t sc = FONT_CELL_W * 2 * (int)strlen(lines[i]) <= DISPLAY_W - 8 ? 2 : 1;
+            display_blit_text((DISPLAY_W - FONT_CELL_W * sc * (int)strlen(lines[i])) / 2,
+                              y + (sc == 1 ? FONT_CELL_H / 2 : 0), lines[i], fg[i], COLOR_BLACK, sc);
+        }
+        display_flush();
+        return;
+    }
     int ty = DISPLAY_H / 2 - FONT_CELL_H * 4;
     display_blit_text((DISPLAY_W - FONT_CELL_W * 2 * (int)(sizeof(title) - 1)) / 2, ty, title, COLOR_CYAN, COLOR_BLACK,
                       2);
@@ -3742,6 +3922,14 @@ static void ui_task(void *arg)
                       COLOR_BLACK, 1);
     display_blit_text((DISPLAY_W - FONT_CELL_W * (int)strlen(sub)) / 2, ty + 72, sub, COLOR_GRAY, COLOR_BLACK, 1);
     display_flush();
+}
+
+static void ui_task(void *arg)
+{
+    (void)arg;
+    battery_init();
+
+    draw_splash();
     vTaskDelay(pdMS_TO_TICKS(1500)); /* long enough to read who made it */
 
     if (settings_get()->stakeout)
