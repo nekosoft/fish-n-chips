@@ -16,11 +16,15 @@ At a glance:
 | Two boards | Touch-first on the S3; the two buttons reach everything on both. |
 
 Which devices it recognises is in the [catalogue](signatures/catalogue.md).
-The rest of this page comes from the README.
+On the docs site, the README's screen and controls sections follow.
 
---8<-- "README.md:screen"
+<!-- include "README.md:screen" -->
+*What's on each screen is in the [README](../README.md#whats-on-screen).*
+<!-- /include -->
 
---8<-- "README.md:controls"
+<!-- include "README.md:controls" -->
+*The controls are in the [README](../README.md#controls).*
+<!-- /include -->
 
 ## Settings
 

@@ -1,6 +1,8 @@
 # Limits
 
---8<-- "README.md:limits"
+<!-- include "README.md:limits" -->
+*What it can't see is in the [README](../README.md#what-it-cant-see).*
+<!-- /include -->
 
 ## Other things to know
 

@@ -18,8 +18,15 @@ Added
 
 Changed
 - The docs site's Signature catalogue and Signature details include
-  those files instead of building their own; the `tools/docs/hooks.py`
-  MkDocs hook is gone.
+  those files instead of building their own.
+- Pages in `docs/` that show a file from elsewhere (changelog, schemas,
+  README sections, the catalogue) now read on GitHub as a link to that
+  file, instead of a bare `--8<--` line. `tools/docs/hooks.py` expands
+  them when the site is built.
+
+Fixed
+- The architecture diagram renders on GitHub again: its dotted
+  compile-step arrows used a label syntax GitHub's Mermaid rejects.
 
 ## 0.1.4 (2026-12-27)
 

@@ -1,7 +1,5 @@
---8<-- "signatures/README.md"
+<!-- include "signatures/README.md" -->
+# Signature catalogue
 
----
-
-*This page is generated into
-[`signatures/README.md`](https://github.com/nekosoft/fish-n-chips/blob/main/signatures/README.md)
-from `signatures/*.json`; read it there on GitHub.*
+*The catalogue is in [`signatures/README.md`](../../signatures/README.md).*
+<!-- /include -->

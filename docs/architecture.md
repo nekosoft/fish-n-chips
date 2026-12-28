@@ -30,12 +30,13 @@ flowchart LR
     IN[input<br/>buttons + touch] -->|event queue| UI
     UI --> DSP[display<br/>framebuffer]
 
-    SIGS[(signatures/*.json)] -. tools/sigs/compile.py .-> CLS
-    ART[(art/*.json)] -. tools/art/compile.py .-> UI
+    SIGS[("signatures/*.json")] -.->|"tools/sigs/compile.py"| CLS
+    ART[("art/*.json")] -.->|"tools/art/compile.py"| UI
 ```
 
-Detection never depends on what is on screen. The scanner task keeps both
-radios going from boot, and the UI only reads the results.
+Detection never depends on what is on screen. Once the radios are on in
+SETTINGS (they start off), the scanner task keeps both going, and the UI
+only reads the results.
 
 ## Components
 

@@ -65,6 +65,11 @@ watch:
   - tools/sigs/schema.md
   - tools/art/schema.md
 
+# Pages that show a file from elsewhere wrap a pointer in an include block,
+# expanded at build time (see tools/docs/hooks.py).
+hooks:
+  - tools/docs/hooks.py
+
 markdown_extensions:
   - admonition
   - attr_list

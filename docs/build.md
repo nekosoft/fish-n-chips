@@ -1,6 +1,8 @@
 # Build and flash
 
---8<-- "README.md:build"
+<!-- include "README.md:build" -->
+*How to build, flash and test is in the [README](../README.md#build-flash-test).*
+<!-- /include -->
 
 ## Notes
 
@@ -62,7 +64,8 @@ uvx --with-requirements docs/requirements.txt mkdocs build --strict # output in 
 ```
 
 Pages live in `docs/`. Several include files from elsewhere in the repo so
-there is one source for each:
+there is one source for each. On GitHub such a page shows a link to the
+file; `tools/docs/hooks.py` swaps in its content when the site is built:
 
 | Page | Source |
 |---|---|
