@@ -1,5 +1,21 @@
 # fish-n-chips
 
+<div align="center">
+
+**[Flash it from your browser](https://ludahex.nl/projects/fish_chips_workshop/flash/)** ·
+[How to use it](https://ludahex.nl/projects/fish_chips_workshop/guide/) ·
+[Download](https://github.com/nekosoft/fish-n-chips/releases/latest)
+
+[What's on screen](#whats-on-screen) ·
+[Controls](#controls) ·
+[What it can't see](#what-it-cant-see) ·
+[Signatures](signatures/README.md) ·
+[Build, flash, test](#build-flash-test) ·
+[Changelog](CHANGELOG.md) ·
+[Docs](docs/index.md)
+
+</div>
+
 A pocket surveillance and tracker detector for two LilyGo boards:
 
 | Board | Chip | Screen | Build env |
@@ -12,9 +28,6 @@ trackers, cameras, body cams, drones and attack tools from a catalogue of
 public identifiers (Bluetooth SIG numbers, IEEE OUIs, vendor docs). Both
 scans are passive: it sends nothing over the air, so it can't be followed
 by its own radio. The radios start off: turn them on in SETTINGS.
-
-**Signatures:** every device it recognises, and what it matches on, is
-listed in the [signature catalogue](signatures/README.md).
 
 <!-- --8<-- [start:screen] -->
 ## What's on screen
