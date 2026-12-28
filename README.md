@@ -2,6 +2,7 @@
 
 <div align="center">
 
+**[Project site](https://ludahex.nl/projects/fish_chips_workshop/)** ·
 **[Flash it from your browser](https://ludahex.nl/projects/fish_chips_workshop/flash/)** ·
 [How to use it](https://ludahex.nl/projects/fish_chips_workshop/guide/) ·
 [Download](https://github.com/nekosoft/fish-n-chips/releases/latest)
