@@ -21,6 +21,8 @@ range), **ALERT** (only what is raising an alert now) and **SET** (settings).
 
 ## Quick links
 
+[Project site on ludahex.nl: flash it from your browser, how to use it →](https://ludahex.nl/projects/fish_chips_workshop/){ .md-button .md-button--primary }
+
 <div class="grid cards" markdown>
 
 - **[Features](features.md)**
