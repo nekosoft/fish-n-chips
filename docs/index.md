@@ -11,10 +11,11 @@ cams, drones and attack tools from a catalogue of public identifiers.
 
 ## The idea in one screen
 
-Home is a cat wandering a night market (or, if you prefer, a fish in a
-bowl). While nothing new is around, it
-walks. When something noteworthy appears it stops with a `?`; when something
-serious appears, or a tracker has been following you, it trembles with a `!`.
+Home is a fish in its bowl (or, if you prefer, a cat wandering a night
+market). While nothing new is around, it swims. When something noteworthy
+appears it hovers with a `?`; when something serious appears, or a tracker
+has been following you, it darts back and forth with a `!` (the cat stops
+and trembles instead).
 Three more screens sit behind the icons on the right: **SNIFF** (everything in
 range), **ALERT** (only what is raising an alert now) and **SET** (settings).
 
@@ -24,7 +25,7 @@ range), **ALERT** (only what is raising an alert now) and **SET** (settings).
 
 - **[Features](features.md)**
 
-    The four screens, what the cat means, behaviour alerts, ignoring devices,
+    The four screens, what the fish or cat means, behaviour alerts, ignoring devices,
     and the controls on each board.
 
 - **[Limits](limits.md)**

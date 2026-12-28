@@ -139,7 +139,7 @@ Behaviour alerts:
 <!-- --8<-- [start:controls] -->
 ## Controls
 
-**Touch (S3):** tap an icon on the right to go there; tap the cat (or fish) to pet it (a heart pops up). In ALERT / SNIFF, tap a row to
+**Touch (S3):** tap an icon on the right to go there; tap the fish (or cat) to pet it (a heart pops up). In ALERT / SNIFF, tap a row to
 select it (tapping near the top or bottom scrolls), tap it again to open its
 detail screen, or long-press it to ignore that device. On the detail screen,
 tap PACKET / INFO, IGNORE or BACK. In Settings, tap a row to change it.
