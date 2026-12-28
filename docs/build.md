@@ -22,6 +22,7 @@ Both are compiled to C and the generated files are committed:
 ```sh
 python3 tools/sigs/compile.py    # signatures/*.json -> components/classifier/sigs.gen.{h,c}, signatures/README.md
 python3 tools/art/compile.py     # art/*.json        -> components/ui/art.gen.{h,c}
+python3 tools/art/banner.py      # art/fish.json     -> docs/img/banner.svg (README title)
 tests/host/run.sh                # classifier (91), behaviour (35), Remote ID decoder (62)
 ```
 

@@ -1,4 +1,4 @@
-# fish-n-chips
+<h1 align="center"><img src="docs/img/banner.svg" width="960" alt="fish-n-chips: passive tracker and surveillance detector"></h1>
 
 <div align="center">
 
