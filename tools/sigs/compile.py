@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import catalogue  # tools/sigs/catalogue.py: the signatures/README.md page
+import catalogue  # tools/sigs/catalogue.py: signatures/README.md and details.md
 
 CATEGORY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 HEX_RE = re.compile(r"^[0-9A-Fa-f]+$")

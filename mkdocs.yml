@@ -45,6 +45,7 @@ nav:
       - Developing: developing.md
   - Signatures:
       - Catalogue: signatures/catalogue.md
+      - Details: signatures/details.md
       - Signature schema: signatures/schema.md
       - Sprite and icon schema: art-schema.md
   - Project:

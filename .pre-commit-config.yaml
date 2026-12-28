@@ -42,7 +42,7 @@ repos:
   - repo: local
     hooks:
       - id: signature-catalogue
-        name: signatures/README.md matches signatures/*.json
+        name: signature catalogue pages match signatures/*.json
         language: system
         entry: python3 tools/sigs/catalogue.py
         pass_filenames: false

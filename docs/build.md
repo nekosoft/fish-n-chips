@@ -68,6 +68,7 @@ there is one source for each:
 |---|---|
 | Features, Limits, Build and flash | marked sections of `README.md` |
 | Signature catalogue | `signatures/README.md`, generated from `signatures/*.json` by `tools/sigs/catalogue.py` |
+| Signature details | `signatures/details.md`, generated the same way |
 | Signature schema | `tools/sigs/schema.md` |
 | Sprite and icon schema | `tools/art/schema.md` |
 | Changelog | `CHANGELOG.md` |

@@ -10,14 +10,16 @@ work they belonged to.
 ### Signature list in the repo (2026-12-27)
 
 Added
-- `signatures/README.md` lists every signature, the devices it matches
-  and every identifier it uses, so the list can be read on GitHub as well
-  as on the docs site. `tools/sigs/compile.py` rewrites it, and a
+- `signatures/README.md` lists every signature and the devices it
+  matches, and `signatures/details.md` every identifier it uses, with
+  notes and sources, so the list can be read on GitHub as well as on the
+  docs site. `tools/sigs/compile.py` rewrites it, and a
   pre-commit hook fails if it's out of date.
 
 Changed
-- The docs site's Signature catalogue includes that file instead of
-  building its own; the `tools/docs/hooks.py` MkDocs hook is gone.
+- The docs site's Signature catalogue and Signature details include
+  those files instead of building their own; the `tools/docs/hooks.py`
+  MkDocs hook is gone.
 
 ## 0.1.4 (2026-12-27)
 
