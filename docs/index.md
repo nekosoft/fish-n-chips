@@ -9,7 +9,7 @@ cams, drones and attack tools from a catalogue of public identifiers.
 | **T-Display v1.1** | ESP32 | 1.14″ 240×135 | two buttons | `tdisplay` |
 | **T-Display S3** | ESP32-S3 | 1.9″ 320×170 | two buttons + optional touch | `tdisplay_s3` |
 
-## The idea in one screen
+## Meet your new friend
 
 Home is a fish in its bowl (or, if you prefer, a cat wandering a night
 market). While nothing new is around, it swims. When something noteworthy
@@ -19,60 +19,25 @@ and trembles instead).
 Three more screens sit behind the icons on the right: **SNIFF** (everything in
 range), **ALERT** (only what is raising an alert now) and **SET** (settings).
 
-## Where to go
+## Quick links
 
 <div class="grid cards" markdown>
 
 - **[Features](features.md)**
-
-    The four screens, what the fish or cat means, behaviour alerts, ignoring devices,
-    and the controls on each board.
-
 - **[Limits](limits.md)**
-
-    What it cannot see. No hit is not an all-clear.
-
 - **[Architecture](architecture.md)**
-
-    Components, tasks, how an advert becomes a row on screen, and the two
-    code generators.
-
 - **[Developing](developing.md)**
-
-    Where things live in the code, recipes for extending it, and good
-    places to help.
-
 - **[Hardware](hardware.md)**
-
-    The two boards, pins, memory and flash layout.
-
 - **[Signature catalogue](signatures/catalogue.md)**
-
-    Every device it recognises, how it is matched, with notes and sources.
-
 - **[Build and flash](build.md)**
-
-    PlatformIO commands, host tests, and previewing this site.
-
 - **[Roadmap](roadmap.md)**
-
-    Eight milestones, what the S3 can do, and what needs other hardware.
-
 - **[Detector review](detector-review.md)**
-
-    How the detectors compare with SquachWatch, and what was found lacking.
-
 - **[Research and history](plan-surveillance-detector.md)**
-
-    The original phase plan, the identifier research and the reasoning.
-
 - **[Changelog](changelog.md)**
-
-    What changed and when.
 
 </div>
 
-## State of the project
+## Current state of the project
 
 | Area | State |
 |---|---|
@@ -86,7 +51,8 @@ range), **ALERT** (only what is raising an alert now) and **SET** (settings).
 ## Credits
 
 Inspired by [SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)
-(architecture only: no code copied). Identifier research draws on the
-Bluetooth SIG and IEEE registries, Google's FMDN spec, the IETF DULT draft,
+(architecture only: no code copied) and other fun projects like Pwnagotchi. 
+Identifier research started with my own research of various devices and also 
+references Bluetooth SIG and IEEE registries, Google's FMDN spec, the IETF DULT draft,
 opendroneid, SEEMOO's AirGuard / OpenHaystack research, and community
-projects such as DeFlock, flock-you and Wall-of-Flippers (facts only).
+projects such as DeFlock, flock-you and Wall-of-Flippers.
