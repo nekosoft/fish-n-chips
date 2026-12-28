@@ -13,6 +13,9 @@ public identifiers (Bluetooth SIG numbers, IEEE OUIs, vendor docs). Both
 scans are passive: it sends nothing over the air, so it can't be followed
 by its own radio. The radios start off: turn them on in SETTINGS.
 
+**Signatures:** every device it recognises, and what it matches on, is
+listed in the [signature catalogue](signatures/README.md).
+
 <!-- --8<-- [start:screen] -->
 ## What's on screen
 
@@ -210,8 +213,9 @@ listed in [`signatures/README.md`](signatures/README.md).
 
 One JSON file per category in `signatures/`, compiled to C by
 `tools/sigs/compile.py` (schema in `tools/sigs/schema.md`), which also
-rewrites that list. Every signature lists its sources and caveats. Icons are 8×8 sprites in `art/icon_*.json`
-(`tools/art/compile.py`; previews in `build/art-preview/`).
+rewrites that list. Every signature lists its sources and caveats. Icons
+are 8×8 sprites in `art/icon_*.json` (`tools/art/compile.py`; previews in
+`build/art-preview/`).
 
 Design notes, research findings and the roadmap: `docs/plan-surveillance-detector.md`.
 What changed and when: `CHANGELOG.md`.
