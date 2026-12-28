@@ -41,6 +41,12 @@ repos:
   # --- C static analysis (lightweight; deeper checks run in CI) --------------
   - repo: local
     hooks:
+      - id: signature-catalogue
+        name: signature catalogue is up to date
+        language: system
+        entry: python3 tools/docs/hooks.py --check
+        pass_filenames: false
+        files: '^(signatures/.*\.json|tools/docs/hooks\.py|docs/signatures/catalogue\.md)$'
       - id: cppcheck
         name: cppcheck (C static analysis)
         language: system

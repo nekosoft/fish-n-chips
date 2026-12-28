@@ -20,6 +20,7 @@ Both are compiled to C and the generated files are committed:
 ```sh
 python3 tools/sigs/compile.py    # signatures/*.json -> components/classifier/sigs.gen.{h,c}
 python3 tools/art/compile.py     # art/*.json        -> components/ui/art.gen.{h,c}
+python3 tools/docs/hooks.py      # signatures/*.json -> docs/signatures/catalogue.md
 tests/host/run.sh                # classifier (91), behaviour (35), Remote ID decoder (62)
 ```
 
@@ -67,7 +68,7 @@ there is one source for each:
 | Page | Source |
 |---|---|
 | Features, Limits, Build and flash | marked sections of `README.md` |
-| Signature catalogue | generated from `signatures/*.json` by `tools/docs/hooks.py` |
+| Signature catalogue | generated from `signatures/*.json` by `tools/docs/hooks.py` and committed, so it reads on GitHub too |
 | Signature schema | `tools/sigs/schema.md` |
 | Sprite and icon schema | `tools/art/schema.md` |
 | Changelog | `CHANGELOG.md` |

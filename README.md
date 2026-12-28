@@ -8,10 +8,11 @@ A pocket surveillance and tracker detector for two LilyGo boards:
 | **T-Display S3** | ESP32-S3 | 1.9″ 320×170, two buttons + optional touch | `tdisplay_s3` |
 
 It listens passively to Bluetooth LE and 2.4 GHz Wi-Fi and recognises
-trackers, cameras, body cams, drones and attack tools from a catalogue of
-public identifiers (Bluetooth SIG numbers, IEEE OUIs, vendor docs). Both
-scans are passive: it sends nothing over the air, so it can't be followed
-by its own radio. The radios start off: turn them on in SETTINGS.
+trackers, cameras, body cams, drones and attack tools from a
+[catalogue](docs/signatures/catalogue.md) of public identifiers (Bluetooth
+SIG numbers, IEEE OUIs, vendor docs). Both scans are passive: it sends
+nothing over the air, so it can't be followed by its own radio. The radios
+start off: turn them on in SETTINGS.
 
 <!-- --8<-- [start:screen] -->
 ## What's on screen
