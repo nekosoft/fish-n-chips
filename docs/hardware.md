@@ -15,6 +15,8 @@ pins live next to their driver in `components/display/`.
 | USB | CH9102 serial (`/dev/cu.wchusbserial*`) | native USB Serial/JTAG (`/dev/cu.usbmodem*`) |
 | Flash | 4 MB | 16 MB |
 | PSRAM | none | 8 MB octal (enabled, not used yet) |
+| Wi-Fi | Wi-Fi 4 (802.11 b/g/n), 2.4 GHz only | Wi-Fi 4 (802.11 b/g/n), 2.4 GHz only |
+| Bluetooth | 4.2, Classic and LE (fish-n-chips listens to LE only) | 5, LE only |
 | BLE 5 extended advertising | chip can't receive it | enabled, with the long-range coded PHY (`CONFIG_BT_NIMBLE_EXT_ADV` in `sdkconfig.defaults.esp32s3`) |
 | Run on hardware since the two-board split | **no** | yes |
 
@@ -52,6 +54,10 @@ with `-DBOARD_UPSIDE_DOWN=0`.
 There is no OTA partition: firmware is updated over USB.
 
 ## Radios
+
+Both chips are Wi-Fi 4 (802.11 b/g/n) on 2.4 GHz only: no 5 GHz or 6 GHz.
+Newer Wi-Fi 5, 6 and 7 routers and cameras are still heard when they also
+run a 2.4 GHz radio, as most do; ones that use only 5 or 6 GHz are not.
 
 Both chips have one 2.4 GHz radio shared between Wi-Fi and Bluetooth LE;
 ESP-IDF's coexistence layer time-slices it. That is why the Wi-Fi scan uses
