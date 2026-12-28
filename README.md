@@ -173,7 +173,7 @@ and so does a new alert. In surveillance mode it stays dim instead.
 No hit is not an all-clear:
 
 - **Classic Bluetooth** devices, which includes most documented card skimmers (HC-05/HC-06).
-- **5 GHz-only Wi-Fi** (the ESP32 radios are 2.4 GHz) and Wi-Fi **clients**: the Wi-Fi scan sees access points.
+- **5 GHz- and 6 GHz-only Wi-Fi**: both boards are Wi-Fi 4 (802.11 b/g/n), 2.4 GHz only. Newer routers and cameras are heard when they also use 2.4 GHz, as most do. Nor Wi-Fi **clients**: the Wi-Fi scan sees access points.
 - **Passive** sensors: Wi-Fi/BLE trackers that only listen, and wired or cellular cameras and ANPR.
 - **IMSI catchers, TETRA, sub-GHz**: different radios entirely.
 - **BLE 5 extended advertising and long-range mode** on the T-Display v1.1: its Bluetooth 4.2 radio can't receive them. The S3 can. Some drones only send Remote ID this way.

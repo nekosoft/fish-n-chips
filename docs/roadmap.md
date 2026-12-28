@@ -167,7 +167,7 @@ different chip or an add-on board.
 
 | Out of reach | Why | What would do it |
 |---|---|---|
-| 5 GHz and 6 GHz Wi-Fi | The radio is 2.4 GHz only. Many cameras and most modern routers also use 5 GHz. | An ESP32-C5 board (dual-band) |
+| 5 GHz and 6 GHz Wi-Fi | The radio is Wi-Fi 4 (802.11 b/g/n), 2.4 GHz only. Many cameras and most modern routers also use 5 GHz; ones that use only 5 or 6 GHz are invisible. | An ESP32-C5 board (dual-band) |
 | Classic Bluetooth, including most documented card skimmers (HC-05, HC-06) | The S3 has Bluetooth LE only. | The original ESP32 (the T-Display v1.1 has one, with a different Bluetooth stack), or a dual-mode module |
 | Zigbee, Thread, Matter over Thread | No 802.15.4 radio. | ESP32-C6 or ESP32-H2 |
 | Sub-GHz: car key fobs, weather stations, alarm sensors, LoRa and Meshtastic, smart meters | Wrong band. | A CC1101 or SX1262 module |
