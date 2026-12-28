@@ -11,50 +11,50 @@ The format is in `tools/sigs/schema.md`. After changing a signature, run `python
 
 Shown in ALERT in red while nearby: surveillance and police kit, camera glasses, drones.
 
-| On screen | Devices | Radio | Tracker | Identifiers |
-|---|---|---|---|---|
-| [Arvoo](#arvoo) | An Arvoo number-plate recognition (ANPR) camera, from a Dutch maker. | Wi-Fi |  | 1 address prefix (OUI) |
-| [Axon](#axon) | Axon police equipment: body camera, TASER, or a Signal trigger that starts cameras recording. | Bluetooth LE |  | 1 address prefix (OUI), 1 manufacturer data pattern, 3 service UUIDs |
-| [Axon](#axon_wifi) | Axon police equipment with Wi-Fi: a body-camera dock or an in-car camera system. | Wi-Fi |  | 1 address prefix (OUI) |
-| [Body cam](#bodycam) | A police body or in-car camera maker (WatchGuard, Zepcam, Digital Ally), by address prefix. | Bluetooth LE |  | 3 address prefixes (OUI) |
-| [Body cam](#bodycam_wifi) | A police body or in-car camera maker (WatchGuard, Zepcam, Digital Ally), seen on Wi-Fi. | Wi-Fi |  | 3 address prefixes (OUI) |
-| [Drone RID](#drone_rid) | A drone broadcasting Remote ID, the digital licence plate required in the US and EU. | Bluetooth LE |  | 1 service data pattern |
-| [Flock batt](#flock_ble) | The battery pack of a Flock licence-plate camera. The camera is close by. | Bluetooth LE |  | 1 name prefix, 1 name pattern, 1 address prefix (OUI) |
-| [Flock cam](#flock) | A Flock Safety licence-plate camera: it photographs passing cars and logs their plates. | Wi-Fi |  | 1 address prefix (OUI), 1 network name pattern, 1 network name prefix |
-| [Gatso](#gatso) | Sensys Gatso traffic enforcement: a speed, red-light or average-speed camera. | Wi-Fi |  | 2 address prefixes (OUI) |
-| [Genetec](#genetec) | Genetec equipment: AutoVu number-plate readers or a city video-management system. | Wi-Fi |  | 2 address prefixes (OUI) |
-| [Jenoptik](#jenoptik) | Jenoptik equipment: possibly a speed, red-light or number-plate camera; Jenoptik also makes optics. | Wi-Fi |  | 2 address prefixes (OUI) |
-| [Meta glass](#meta_glasses) | Possibly Ray-Ban or Oakley Meta camera glasses. Other Meta devices can look the same. | Bluetooth LE |  | 3 manufacturer data patterns, 1 service UUID |
-| [Pineapple](#pineapple) | A WiFi Pineapple, a tool for faking Wi-Fi networks, still on its factory network name. | Wi-Fi |  | 2 network name patterns, 1 address prefix (OUI) |
-| [Q-Free](#qfree) | Q-Free equipment: road tolling, parking or number-plate recognition gear. | Wi-Fi |  | 2 address prefixes (OUI) |
-| [Spectacles](#spectacles) | Possibly Snap Spectacles camera glasses. Not confirmed against a real pair. | Bluetooth LE |  | 1 name prefix, 1 manufacturer data pattern, 1 service UUID |
+| On screen | Devices | Radio | Identifiers |
+|---|---|---|---|
+| [Arvoo](#arvoo) | An Arvoo number-plate recognition (ANPR) camera, from a Dutch maker. | Wi-Fi | 1 address prefix (OUI) |
+| [Axon](#axon) | Axon police equipment: body camera, TASER, or a Signal trigger that starts cameras recording. | Bluetooth LE | 1 address prefix (OUI), 1 manufacturer data pattern, 3 service UUIDs |
+| [Axon](#axon_wifi) | Axon police equipment with Wi-Fi: a body-camera dock or an in-car camera system. | Wi-Fi | 1 address prefix (OUI) |
+| [Body cam](#bodycam) | A police body or in-car camera maker (WatchGuard, Zepcam, Digital Ally), by address prefix. | Bluetooth LE | 3 address prefixes (OUI) |
+| [Body cam](#bodycam_wifi) | A police body or in-car camera maker (WatchGuard, Zepcam, Digital Ally), seen on Wi-Fi. | Wi-Fi | 3 address prefixes (OUI) |
+| [Drone RID](#drone_rid) | A drone broadcasting Remote ID, the digital licence plate required in the US and EU. | Bluetooth LE | 1 service data pattern |
+| [Flock batt](#flock_ble) | The battery pack of a Flock licence-plate camera. The camera is close by. | Bluetooth LE | 1 name prefix, 1 name pattern, 1 address prefix (OUI) |
+| [Flock cam](#flock) | A Flock Safety licence-plate camera: it photographs passing cars and logs their plates. | Wi-Fi | 1 address prefix (OUI), 1 network name pattern, 1 network name prefix |
+| [Gatso](#gatso) | Sensys Gatso traffic enforcement: a speed, red-light or average-speed camera. | Wi-Fi | 2 address prefixes (OUI) |
+| [Genetec](#genetec) | Genetec equipment: AutoVu number-plate readers or a city video-management system. | Wi-Fi | 2 address prefixes (OUI) |
+| [Jenoptik](#jenoptik) | Jenoptik equipment: possibly a speed, red-light or number-plate camera; Jenoptik also makes optics. | Wi-Fi | 2 address prefixes (OUI) |
+| [Meta glass](#meta_glasses) | Possibly Ray-Ban or Oakley Meta camera glasses. Other Meta devices can look the same. | Bluetooth LE | 3 manufacturer data patterns, 1 service UUID |
+| [Pineapple](#pineapple) | A WiFi Pineapple, a tool for faking Wi-Fi networks, still on its factory network name. | Wi-Fi | 2 network name patterns, 1 address prefix (OUI) |
+| [Q-Free](#qfree) | Q-Free equipment: road tolling, parking or number-plate recognition gear. | Wi-Fi | 2 address prefixes (OUI) |
+| [Spectacles](#spectacles) | Possibly Snap Spectacles camera glasses. Not confirmed against a real pair. | Bluetooth LE | 1 name prefix, 1 manufacturer data pattern, 1 service UUID |
 
 ## Medium alert (20)
 
 Shown in ALERT in amber while nearby: things that might record you but are ordinary.
 
-| On screen | Devices | Radio | Tracker | Identifiers |
-|---|---|---|---|---|
-| [Avigilon](#avigilon) | Avigilon equipment (Motorola Solutions): a security camera or door access system. | Wi-Fi |  | 1 address prefix (OUI) |
-| [Axis](#axis) | An Axis network camera, door station or recorder, by its address prefix. | Wi-Fi |  | 4 address prefixes (OUI) |
-| [BLE serial](#ble_serial) | A cheap Bluetooth-to-serial board. Harmless in gadgets; suspicious inside a fuel pump or ATM. | Bluetooth LE |  | 3 name patterns, 2 service UUIDs |
-| [Bosch cam](#bosch_cctv) | Bosch security equipment: a camera, alarm panel or public-address system. | Wi-Fi |  | 2 address prefixes (OUI) |
-| [Dahua](#dahua) | Dahua equipment: a camera, recorder or intercom, recognised by its address prefix. | Wi-Fi |  | 33 address prefixes (OUI), 1 network name prefix |
-| [Dallmeier](#dallmeier) | A Dallmeier camera or recorder, from the German maker of city and stadium CCTV. | Wi-Fi |  | 1 address prefix (OUI) |
-| [EZVIZ](#ezviz) | An EZVIZ camera (Hikvision's home brand), in setup mode or by its address prefix. | Wi-Fi |  | 1 network name prefix, 15 address prefixes (OUI) |
-| [Flipper](#flipper) | A Flipper Zero, a hobbyist radio multi-tool. Usually harmless; can send fake pairing popups. | Bluetooth LE |  | 3 service UUIDs, 1 name prefix, 3 address prefixes (OUI) |
-| [Hanwha](#hanwha) | A Hanwha Vision (formerly Samsung Techwin, Wisenet) security camera or recorder. | Wi-Fi |  | 3 address prefixes (OUI) |
-| [Hikvision](#hikvision) | Hikvision equipment: a camera, recorder or intercom, recognised by its address prefix. | Wi-Fi |  | 86 address prefixes (OUI) |
-| [Mobotix](#mobotix) | A Mobotix camera or door station, from the German maker of security cameras. | Wi-Fi |  | 1 address prefix (OUI) |
-| [Motorola](#motorola_ble) | Motorola Solutions equipment: a police radio or body camera, or an ordinary two-way radio. | Bluetooth LE |  | 7 address prefixes (OUI) |
-| [Motorola](#motorola) | Motorola Solutions equipment: a police radio or body camera, or an ordinary two-way radio. | Wi-Fi |  | 7 address prefixes (OUI) |
-| [Nest](#nest) | A Google Nest device: a camera or doorbell, but also a thermostat or smoke alarm. | Wi-Fi |  | 2 address prefixes (OUI) |
-| [Reolink](#reolink) | A Reolink camera, recognised by its address prefix. | Wi-Fi |  | 1 address prefix (OUI) |
-| [Ring](#ring) | A Ring doorbell or camera, usually seen while it is being set up. | Wi-Fi |  | 2 network name prefixes, 13 address prefixes (OUI) |
-| [Tapo cam](#tapo) | A TP-Link Tapo camera in setup mode. | Wi-Fi |  | 1 network name prefix |
-| [Uniview](#uniview) | A Uniview (UNV) security camera or recorder, a large Chinese CCTV maker sold across Europe. | Wi-Fi |  | 5 address prefixes (OUI) |
-| [Verkada](#verkada) | A Verkada cloud-managed security camera, sensor or door controller. | Wi-Fi |  | 1 address prefix (OUI) |
-| [Wyze](#wyze) | A Wyze device: a camera, but also a plug, lock or bulb, so a weak hint. | Wi-Fi |  | 5 address prefixes (OUI) |
+| On screen | Devices | Radio | Identifiers |
+|---|---|---|---|
+| [Avigilon](#avigilon) | Avigilon equipment (Motorola Solutions): a security camera or door access system. | Wi-Fi | 1 address prefix (OUI) |
+| [Axis](#axis) | An Axis network camera, door station or recorder, by its address prefix. | Wi-Fi | 4 address prefixes (OUI) |
+| [BLE serial](#ble_serial) | A cheap Bluetooth-to-serial board. Harmless in gadgets; suspicious inside a fuel pump or ATM. | Bluetooth LE | 3 name patterns, 2 service UUIDs |
+| [Bosch cam](#bosch_cctv) | Bosch security equipment: a camera, alarm panel or public-address system. | Wi-Fi | 2 address prefixes (OUI) |
+| [Dahua](#dahua) | Dahua equipment: a camera, recorder or intercom, recognised by its address prefix. | Wi-Fi | 33 address prefixes (OUI), 1 network name prefix |
+| [Dallmeier](#dallmeier) | A Dallmeier camera or recorder, from the German maker of city and stadium CCTV. | Wi-Fi | 1 address prefix (OUI) |
+| [EZVIZ](#ezviz) | An EZVIZ camera (Hikvision's home brand), in setup mode or by its address prefix. | Wi-Fi | 1 network name prefix, 15 address prefixes (OUI) |
+| [Flipper](#flipper) | A Flipper Zero, a hobbyist radio multi-tool. Usually harmless; can send fake pairing popups. | Bluetooth LE | 3 service UUIDs, 1 name prefix, 3 address prefixes (OUI) |
+| [Hanwha](#hanwha) | A Hanwha Vision (formerly Samsung Techwin, Wisenet) security camera or recorder. | Wi-Fi | 3 address prefixes (OUI) |
+| [Hikvision](#hikvision) | Hikvision equipment: a camera, recorder or intercom, recognised by its address prefix. | Wi-Fi | 86 address prefixes (OUI) |
+| [Mobotix](#mobotix) | A Mobotix camera or door station, from the German maker of security cameras. | Wi-Fi | 1 address prefix (OUI) |
+| [Motorola](#motorola_ble) | Motorola Solutions equipment: a police radio or body camera, or an ordinary two-way radio. | Bluetooth LE | 7 address prefixes (OUI) |
+| [Motorola](#motorola) | Motorola Solutions equipment: a police radio or body camera, or an ordinary two-way radio. | Wi-Fi | 7 address prefixes (OUI) |
+| [Nest](#nest) | A Google Nest device: a camera or doorbell, but also a thermostat or smoke alarm. | Wi-Fi | 2 address prefixes (OUI) |
+| [Reolink](#reolink) | A Reolink camera, recognised by its address prefix. | Wi-Fi | 1 address prefix (OUI) |
+| [Ring](#ring) | A Ring doorbell or camera, usually seen while it is being set up. | Wi-Fi | 2 network name prefixes, 13 address prefixes (OUI) |
+| [Tapo cam](#tapo) | A TP-Link Tapo camera in setup mode. | Wi-Fi | 1 network name prefix |
+| [Uniview](#uniview) | A Uniview (UNV) security camera or recorder, a large Chinese CCTV maker sold across Europe. | Wi-Fi | 5 address prefixes (OUI) |
+| [Verkada](#verkada) | A Verkada cloud-managed security camera, sensor or door controller. | Wi-Fi | 1 address prefix (OUI) |
+| [Wyze](#wyze) | A Wyze device: a camera, but also a plug, lock or bulb, so a weak hint. | Wi-Fi | 5 address prefixes (OUI) |
 
 ## Info (16)
 
@@ -87,11 +87,13 @@ Listed in SNIFF only. Trackers among them alert through the Following detector.
 
 **Apple Find My device away from its owner: an AirTag, or an offline iPhone, Mac or AirPods.**
 
-`airtag.json` · severity **info** · priority 15 · tracker · icon `airtag`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `airtag.json` | Info | 15 | yes | `airtag` |
 
-Matched by:
-
-- manufacturer data starting `4C001219`
+| Matched by | Value | Confidence |
+|---|---|---|
+| manufacturer data starting | `4C001219` | medium |
 
 Find My Offline Finding advert with the full public key (type 0x12, length 0x19): sent by AirTags and third-party Find My accessories once separated from their owner, but also by the owner's offline iPhones/Macs/AirPods, hence medium. The status byte that follows encodes the device kind in bits 4-5 (AirGuard: 1 = AirTag, 2 = Find My accessory, 0 = Apple device, 3 = AirPods); a byte prefix can't mask bits, so that refinement needs a future 'manuf_data_mask' rule. Severity info (was warn): one sighting of a separated tag is common (parked cars, luggage, lost items) and means little on its own; it raises an alert when it keeps coming with you (the 'following' detector, which still watches it).
 
@@ -106,11 +108,13 @@ Sources:
 
 **An Apple device taking part in Find My, near its owner. Very common: phones, AirPods, tags.**
 
-`apple_findmy.json` · severity **info** · priority 0 · icon `airtag`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `apple_findmy.json` | Info | 0 | no | `airtag` |
 
-Matched by:
-
-- manufacturer data starting `4C0012` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| manufacturer data starting | `4C0012` | low |
 
 Any Apple Find My advertiser near its owner (0x12 with the short 0x02 payload) or otherwise not caught by airtag. Very common: info, low.
 
@@ -125,11 +129,13 @@ Sources:
 
 **An Arvoo number-plate recognition (ANPR) camera, from a Dutch maker.**
 
-`arvoo.json` · severity **alert** · priority 0 · icon `flock`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `arvoo.json` | High alert | 0 | no | `flock` |
 
-Matched by:
-
-- address prefix (OUI) `00:1E:22`
+| Matched by | Value | Confidence |
+|---|---|---|
+| address prefix (OUI) | `00:1E:22` | medium |
 
 Arvoo (Harmelen, Netherlands) makes fixed and mobile ANPR cameras. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -143,11 +149,13 @@ Sources:
 
 **Avigilon equipment (Motorola Solutions): a security camera or door access system.**
 
-`avigilon.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `avigilon.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- address prefix (OUI) `70:1A:D5`
+| Matched by | Value | Confidence |
+|---|---|---|
+| address prefix (OUI) | `70:1A:D5` | medium |
 
 Avigilon Alta is Motorola Solutions' cloud video and access-control line (formerly Openpath), so this also matches door readers. Older Avigilon cameras may use other prefixes. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -161,11 +169,13 @@ Sources:
 
 **An Axis network camera, door station or recorder, by its address prefix.**
 
-`axis.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `axis.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- 4 address prefixes (OUI): `00:40:8C`, `AC:CC:8E`, `B8:A4:4F`, `E8:27:25`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 4 address prefixes (OUI) | `00:40:8C`, `AC:CC:8E`, `B8:A4:4F`, `E8:27:25` | medium |
 
 Axis (Sweden) makes professional IP cameras, common in German and Dutch businesses and public spaces. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -179,15 +189,17 @@ Sources:
 
 **Axon police equipment: body camera, TASER, or a Signal trigger that starts cameras recording.**
 
-`axon.json` · severity **alert** · priority 15 · icon `bodycam`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `axon.json` | High alert | 15 | no | `bodycam` |
 
-Matched by:
-
-- manufacturer data starting `4D03`
-- service UUID `FE6B`
-- service UUID `FE6C`
-- service UUID `FC81`
-- address prefix (OUI) `00:25:DF`
+| Matched by | Value | Confidence |
+|---|---|---|
+| manufacturer data starting | `4D03` | medium |
+| service UUID | `FE6B` | medium |
+| service UUID | `FE6C` | medium |
+| service UUID | `FC81` | medium |
+| address prefix (OUI) | `00:25:DF` | medium |
 
 Axon (formerly TASER) body cams, Signal devices (holster / lightbar triggers that start nearby body cams recording) and TASERs. Registrations are primary; exactly which product advertises which id is unverified, so all medium. 'Axon Networks' (00:58:28, 84:70:03) is an unrelated company and is not included.
 
@@ -203,11 +215,13 @@ Sources:
 
 **Axon police equipment with Wi-Fi: a body-camera dock or an in-car camera system.**
 
-`axon_wifi.json` · severity **alert** · priority 15 · icon `bodycam`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `axon_wifi.json` | High alert | 15 | no | `bodycam` |
 
-Matched by:
-
-- address prefix (OUI) `00:25:DF`
+| Matched by | Value | Confidence |
+|---|---|---|
+| address prefix (OUI) | `00:25:DF` | medium |
 
 Axon equipment with Wi-Fi (body cam docks, in-car Fleet systems) by OUI.
 
@@ -221,14 +235,16 @@ Sources:
 
 **A cheap Bluetooth-to-serial board. Harmless in gadgets; suspicious inside a fuel pump or ATM.**
 
-`ble_serial.json` · severity **warn** · priority -5 · icon `skimmer`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `ble_serial.json` | Medium alert | -5 | no | `skimmer` |
 
-Matched by:
-
-- name matching `^HMSoft$` **and** service UUID `FFE0` (high confidence)
-- name matching `^HMSoft$`
-- name matching `^(CC41-A|MLT-BT05|BT05|JDY-08)$` (low confidence)
-- service UUID `FFE0` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| all of these | name matching `^HMSoft$` **and** service UUID `FFE0` | high |
+| name matching | `^HMSoft$` | medium |
+| name matching | `^(CC41-A\|MLT-BT05\|BT05\|JDY-08)$` | low |
+| service UUID | `FFE0` | low |
 
 Generic BLE-to-serial modules (HM-10 and clones). Documented gas-pump skimmers mostly use CLASSIC Bluetooth modules (HC-05/HC-06), which this BLE-only scanner cannot see — so absence of a hit is not an all-clear. A BLE serial board is only interesting in context (at a fuel pump, ATM or card terminal). FFE0 alone is used by many cheap gadgets (LED strips, scales, OBD dongles): low. Clone names CC41-A / MLT-BT05 / BT05 / JDY-08 are only attested in hobby forums: low.
 
@@ -243,11 +259,13 @@ Sources:
 
 **A police body or in-car camera maker (WatchGuard, Zepcam, Digital Ally), by address prefix.**
 
-`bodycam.json` · severity **alert** · priority 10 · icon `bodycam`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `bodycam.json` | High alert | 10 | no | `bodycam` |
 
-Matched by:
-
-- 3 address prefixes (OUI): `00:1D:96`, `00:23:BD`, `48:46:8D`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 3 address prefixes (OUI) | `00:1D:96`, `00:23:BD`, `48:46:8D` | medium |
 
 Police body / in-car camera vendors by OUI: WatchGuard Video (Motorola), Zepcam (NL), Digital Ally. Not to be confused with WatchGuard Technologies (firewalls, 00:01:21 / 00:90:7F). Reveal Media (UK) has no MA-L block; MA-M/MA-S not checked.
 
@@ -261,11 +279,13 @@ Sources:
 
 **A police body or in-car camera maker (WatchGuard, Zepcam, Digital Ally), seen on Wi-Fi.**
 
-`bodycam_wifi.json` · severity **alert** · priority 10 · icon `bodycam`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `bodycam_wifi.json` | High alert | 10 | no | `bodycam` |
 
-Matched by:
-
-- 3 address prefixes (OUI): `00:1D:96`, `00:23:BD`, `48:46:8D`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 3 address prefixes (OUI) | `00:1D:96`, `00:23:BD`, `48:46:8D` | medium |
 
 Same vendors as bodycam, on Wi-Fi.
 
@@ -279,11 +299,13 @@ Sources:
 
 **Bosch security equipment: a camera, alarm panel or public-address system.**
 
-`bosch_cctv.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `bosch_cctv.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- 2 address prefixes (OUI): `00:01:31`, `00:04:63`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 2 address prefixes (OUI) | `00:01:31`, `00:04:63` | medium |
 
 Only the Bosch Security Systems blocks: Robert Bosch GmbH's other blocks are cars, tools, smart home and medical, and are deliberately not matched. Bosch is a leading video-surveillance maker in Germany. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -297,15 +319,17 @@ Sources:
 
 **A Chipolo tracker on Chipolo's own network. Newer models show up as Apple or Google tags.**
 
-`chipolo.json` · severity **info** · priority 10 · tracker · icon `chipolo`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `chipolo.json` | Info | 10 | yes | `chipolo` |
 
-Matched by:
-
-- service UUID `FE33` (high confidence)
-- service UUID `FE65`
-- manufacturer data starting `C308`
-- name starting `CHIPOLO` (low confidence)
-- name starting `Chipolo` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| service UUID | `FE33` | high |
+| service UUID | `FE65` | medium |
+| manufacturer data starting | `C308` | medium |
+| name starting | `CHIPOLO` | low |
+| name starting | `Chipolo` | low |
 
 Chipolo's own-network trackers. Newer Chipolo ONE Spot / Point models run on Apple / Google networks and are caught there. Removed the old 0A06 rule: company id 0x060A is IQAir AG, not Chipolo. Advertised name is unverified: low.
 
@@ -320,12 +344,14 @@ Sources:
 
 **Dahua equipment: a camera, recorder or intercom, recognised by its address prefix.**
 
-`dahua.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `dahua.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- network name starting `Imou_` (low confidence)
-- 33 address prefixes (OUI): `08:ED:ED`, `14:A7:8B`, `20:2C:05`, `24:52:6A`, `30:DD:AA`, `38:AF:29`, `3C:E3:6B`, `3C:EF:8C`, `40:7A:A4`, `4C:11:BF`, `4C:99:E8`, `5C:F5:1A`, `64:FD:29`, `6C:1C:71`, `74:C9:29`, `8C:E9:B4`, `90:02:A9`, `98:F9:CC`, `9C:14:63`, `A0:BD:1D`, `A8:CA:87`, `B4:4C:3B`, `BC:32:5F`, `C0:39:5A`, `C4:AA:C4`, `D4:43:0E`, `E0:2E:FE`, `E0:50:8B`, `E4:24:6C`, `F4:B1:C2`, `F8:CE:07`, `FC:5F:49`, `FC:B6:9D`
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name starting | `Imou_` | low |
+| 33 address prefixes (OUI) | `08:ED:ED`, `14:A7:8B`, `20:2C:05`, `24:52:6A`, `30:DD:AA`, `38:AF:29`, `3C:E3:6B`, `3C:EF:8C`, `40:7A:A4`, `4C:11:BF`, `4C:99:E8`, `5C:F5:1A`, `64:FD:29`, `6C:1C:71`, `74:C9:29`, `8C:E9:B4`, `90:02:A9`, `98:F9:CC`, `9C:14:63`, `A0:BD:1D`, `A8:CA:87`, `B4:4C:3B`, `BC:32:5F`, `C0:39:5A`, `C4:AA:C4`, `D4:43:0E`, `E0:2E:FE`, `E0:50:8B`, `E4:24:6C`, `F4:B1:C2`, `F8:CE:07`, `FC:5F:49`, `FC:B6:9D` | medium |
 
 Dahua equipment by OUI (cameras, NVRs, intercoms), plus Imou (Dahua's consumer brand) setup AP at low confidence: no vendor document found for that SSID.
 
@@ -340,11 +366,13 @@ Sources:
 
 **A Dallmeier camera or recorder, from the German maker of city and stadium CCTV.**
 
-`dallmeier.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `dallmeier.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- address prefix (OUI) `00:0B:02`
+| Matched by | Value | Confidence |
+|---|---|---|
+| address prefix (OUI) | `00:0B:02` | medium |
 
 Dallmeier (Regensburg, Germany) supplies city-centre, stadium and casino video systems. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -358,15 +386,17 @@ Sources:
 
 **A dashcam's own Wi-Fi hotspot, by its factory name. It records the road around it.**
 
-`dashcam.json` · severity **info** · priority 5 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `dashcam.json` | Info | 5 | no | `camera` |
 
-Matched by:
-
-- network name matching `^70mai_`
-- network name matching `^VIOFO[-_]`
-- network name matching `^BlackVue[0-9]`
-- network name starting `NEXTBASE`
-- network name matching `^A26[0-9]_` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name matching | `^70mai_` | medium |
+| network name matching | `^VIOFO[-_]` | medium |
+| network name matching | `^BlackVue[0-9]` | medium |
+| network name starting | `NEXTBASE` | medium |
+| network name matching | `^A26[0-9]_` | low |
 
 Dashcam Wi-Fi access points, default names from vendor manuals; owners can rename some. BlackVue DR900S is 5 GHz-only (invisible to the ESP32). Garmin and newer Nextbase models have no documented AP SSID. A26x pattern is short: low.
 
@@ -383,11 +413,13 @@ Sources:
 
 **A drone broadcasting Remote ID, the digital licence plate required in the US and EU.**
 
-`drone_rid.json` · severity **alert** · priority 20 · icon `drone`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `drone_rid.json` | High alert | 20 | no | `drone` |
 
-Matched by:
-
-- service data starting `FFFA0D` (high confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| service data starting | `FFFA0D` | high |
 
 Drone broadcasting Remote ID over BT4 legacy advertising: service data 0xFFFA, application code 0x0D, then message counter and one 25-byte message. Mandatory for most drones in the US and EU. Drones that only send BT5 long-range (extended advertising) or Wi-Fi Remote ID are not visible here; Wi-Fi beacon / NAN Remote ID (vendor IE FA:0B:BC type 0x0D) and France's 'signalement électronique' beacon (vendor IE 6A:5C:35, type 0x01) need promiscuous mode (Phase 6).
 
@@ -403,11 +435,13 @@ Sources:
 
 **A tracker using the cross-vendor anti-stalking standard (DULT), near its owner or not.**
 
-`dult.json` · severity **info** · priority 12 · tracker · icon `findmy`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `dult.json` | Info | 12 | yes | `findmy` |
 
-Matched by:
-
-- service data starting `FCB2`
+| Matched by | Value | Confidence |
+|---|---|---|
+| service data starting | `FCB2` | medium |
 
 A tracker speaking the IETF DULT anti-stalking protocol (any vendor). Payload is network id (registry still TODO in the draft) then a byte whose LSB is the near-owner bit (0 = separated). Without a bit mask the separated state can't be singled out, so this matches near-owner too: info.
 
@@ -423,12 +457,14 @@ Sources:
 
 **An EZVIZ camera (Hikvision's home brand), in setup mode or by its address prefix.**
 
-`ezviz.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `ezviz.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- network name starting `EZVIZ_` (high confidence)
-- 15 address prefixes (OUI): `0C:A6:4C`, `20:BB:BC`, `34:C6:DD`, `38:F2:5D`, `54:D6:0D`, `58:8F:CF`, `64:24:4D`, `64:F2:FB`, `78:A6:A0`, `78:C1:AE`, `94:EC:13`, `AC:1C:26`, `EC:97:E0`, `F4:70:18`, `FC:24:22`
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name starting | `EZVIZ_` | high |
+| 15 address prefixes (OUI) | `0C:A6:4C`, `20:BB:BC`, `34:C6:DD`, `38:F2:5D`, `54:D6:0D`, `58:8F:CF`, `64:24:4D`, `64:F2:FB`, `78:A6:A0`, `78:C1:AE`, `94:EC:13`, `AC:1C:26`, `EC:97:E0`, `F4:70:18`, `FC:24:22` | medium |
 
 EZVIZ (Hikvision's consumer brand) cameras: setup-mode AP, or OUI when the camera's own Wi-Fi is seen.
 
@@ -443,11 +479,13 @@ Sources:
 
 **Earbuds or headphones offering Google Fast Pair. Context only.**
 
-`google_fastpair.json` · severity **info** · priority -10 · icon `findmy`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `google_fastpair.json` | Info | -10 | no | `findmy` |
 
-Matched by:
-
-- service UUID `FE2C` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| service UUID | `FE2C` | low |
 
 Google Fast Pair service data: every Fast Pair earbud/headphone matches. Context only, lowest priority.
 
@@ -461,17 +499,18 @@ Sources:
 
 **A Flipper Zero, a hobbyist radio multi-tool. Usually harmless; can send fake pairing popups.**
 
-`flipper.json` · severity **warn** · priority 20 · icon `hacktool`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `flipper.json` | Medium alert | 20 | no | `hacktool` |
 
-Matched by:
-
-- service UUID `3081` (high confidence)
-- service UUID `3082` (high confidence)
-- service UUID `3083` (high confidence)
-- name starting `Flipper `
-- address prefix (OUI) `80:E1:26` (low confidence)
-- address prefix (OUI) `80:E1:27` (low confidence)
-- address prefix (OUI) `0C:FA:22`
+| Matched by | Value | Confidence |
+|---|---|---|
+| service UUID | `3081` | high |
+| service UUID | `3082` | high |
+| service UUID | `3083` | high |
+| name starting | `Flipper ` | medium |
+| address prefix (OUI) | `0C:FA:22` | medium |
+| 2 address prefixes (OUI) | `80:E1:26`, `80:E1:27` | low |
 
 Flipper Zero multi-tool. 0x3081 black, 0x3082 white, 0x3083 transparent. Stock firmware's BLE is on when its mobile app link is enabled. A Flipper nearby is usually a hobbyist; BLE-spam detection (bursts of Apple/Samsung/Swift Pair popups from rotating addresses) is behavioural and lives in the classifier logic, not here. 80:E1:26/27 is the ST prefix Flipper puts in its address; other STM32WB devices may share it, so low.
 
@@ -488,13 +527,15 @@ Sources:
 
 **The battery pack of a Flock licence-plate camera. The camera is close by.**
 
-`flock_ble.json` · severity **alert** · priority 10 · icon `flock`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `flock_ble.json` | High alert | 10 | no | `flock` |
 
-Matched by:
-
-- name starting `FS Ext Battery`
-- name matching `^Penguin-[0-9]{10}$` (low confidence)
-- address prefix (OUI) `B4:1E:52` (high confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| name starting | `FS Ext Battery` | medium |
+| name matching | `^Penguin-[0-9]{10}$` | low |
+| address prefix (OUI) | `B4:1E:52` | high |
 
 Flock camera's external battery pack ('FS Ext Battery'; reportedly also 'Penguin-NNNNNNNNNN', single source). Raven gunshot-sensor UUIDs (0x3100-0x3500) are GATT services not shown in adverts, so not used.
 
@@ -509,13 +550,15 @@ Sources:
 
 **A Flock Safety licence-plate camera: it photographs passing cars and logs their plates.**
 
-`flock.json` · severity **alert** · priority 10 · icon `flock`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `flock.json` | High alert | 10 | no | `flock` |
 
-Matched by:
-
-- address prefix (OUI) `B4:1E:52` (high confidence)
-- network name matching `^Flock-[A-Za-z0-9]{6}$`
-- network name starting `Flock Camera` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name matching | `^Flock-[A-Za-z0-9]{6}$` | medium |
+| network name starting | `Flock Camera` | low |
+| address prefix (OUI) | `B4:1E:52` | high |
 
 Flock Safety ALPR camera. B4:1E:52 is Flock's only registered OUI, but many units transmit from module-vendor or locally-administered addresses. The 'Flock-XXXXXX' SoftAP comes from a single firmware-derived source and may be switched off on current firmware. Replaced the old 'FlockAP-' and '^FLOCK…' rules, which had no source. Community OUI lists (Liteon, Silicon Labs, Espressif...) are generic module vendors and are deliberately not used.
 
@@ -531,11 +574,13 @@ Sources:
 
 **A Google Find Hub tracker separated from its owner. Alerts if it stays with you.**
 
-`google_away.json` · severity **info** · priority 15 · tracker · icon `findmy`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `google_away.json` | Info | 15 | yes | `findmy` |
 
-Matched by:
-
-- service data starting `FEAA41` (high confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| service data starting | `FEAA41` | high |
 
 Find Hub Network (formerly Find My Device Network) tracker in unwanted-tracking-protection mode, i.e. separated from its owner; its address then rotates only once per 24 h. Frame byte 0x41 is cleartext. Severity info (was warn): one sighting of a separated tag is common (parked cars, luggage, lost items) and means little on its own; it raises an alert when it keeps coming with you (the 'following' detector, which still watches it).
 
@@ -549,11 +594,13 @@ Sources:
 
 **Sensys Gatso traffic enforcement: a speed, red-light or average-speed camera.**
 
-`gatso.json` · severity **alert** · priority 0 · icon `flock`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `gatso.json` | High alert | 0 | no | `flock` |
 
-Matched by:
-
-- 2 address prefixes (OUI): `00:18:29`, `00:22:9F`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 2 address prefixes (OUI) | `00:18:29`, `00:22:9F` | medium |
 
 Sensys Gatso (Dutch-Swedish) runs the Dutch national average-speed enforcement (started January 2026). Roadside units are usually cellular. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -567,11 +614,13 @@ Sources:
 
 **Genetec equipment: AutoVu number-plate readers or a city video-management system.**
 
-`genetec.json` · severity **alert** · priority 0 · icon `flock`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `genetec.json` | High alert | 0 | no | `flock` |
 
-Matched by:
-
-- 2 address prefixes (OUI): `00:BF:15`, `0C:BF:15`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 2 address prefixes (OUI) | `00:BF:15`, `0C:BF:15` | medium |
 
 Genetec Inc. (Canada) makes AutoVu ANPR used by police and parking enforcement, and Security Center video systems. 'GENETEC Corporation' (00:0A:B1) is an unrelated Japanese company and is not matched. Fixed ANPR is usually wired or cellular. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -585,11 +634,13 @@ Sources:
 
 **A tracker on Google's Find Hub network, in its normal mode.**
 
-`google_findmy.json` · severity **info** · priority 10 · tracker · icon `findmy`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `google_findmy.json` | Info | 10 | yes | `findmy` |
 
-Matched by:
-
-- service data starting `FEAA40`
+| Matched by | Value | Confidence |
+|---|---|---|
+| service data starting | `FEAA40` | medium |
 
 Find Hub Network tracker, normal mode (frame 0x40). Distinct from Eddystone frames on 0xFEAA (0x00/0x10/0x20/0x30). Only the 160-bit variant fits a legacy advert, which is what the classic ESP32 sees.
 
@@ -603,12 +654,14 @@ Sources:
 
 **A GoPro action camera, switched on or recently used.**
 
-`gopro.json` · severity **info** · priority 10 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `gopro.json` | Info | 10 | no | `camera` |
 
-Matched by:
-
-- service UUID `FEA6` (high confidence)
-- manufacturer data starting `F202` (high confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| service UUID | `FEA6` | high |
+| manufacturer data starting | `F202` | high |
 
 GoPro action camera (advertises while on and for 8 h after sleeping, once paired). The 'GoPro XXXX' name is in the scan response, which this passive scanner doesn't request.
 
@@ -623,11 +676,13 @@ Sources:
 
 **A GoPro's own Wi-Fi hotspot: the camera is on.**
 
-`gopro_wifi.json` · severity **info** · priority 10 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `gopro_wifi.json` | Info | 10 | no | `camera` |
 
-Matched by:
-
-- network name matching `^GP[0-9]{8}$`
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name matching | `^GP[0-9]{8}$` | medium |
 
 GoPro's own Wi-Fi access point (recent models). Older HERO3/4-era SSIDs were user-set.
 
@@ -641,11 +696,13 @@ Sources:
 
 **A Hanwha Vision (formerly Samsung Techwin, Wisenet) security camera or recorder.**
 
-`hanwha.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `hanwha.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- 3 address prefixes (OUI): `00:09:18`, `44:B4:23`, `E4:30:22`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 3 address prefixes (OUI) | `00:09:18`, `44:B4:23`, `E4:30:22` | medium |
 
 Hanwha NxMD's block is another Hanwha company and is not matched. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -659,11 +716,13 @@ Sources:
 
 **Hikvision equipment: a camera, recorder or intercom, recognised by its address prefix.**
 
-`hikvision.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `hikvision.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- 86 address prefixes (OUI): `00:BC:99`, `04:03:12`, `04:EE:CD`, `08:3B:C1`, `08:54:11`, `08:A1:89`, `08:CC:81`, `0C:75:D2`, `10:12:FB`, `18:68:CB`, `18:80:25`, `24:0F:9B`, `24:28:FD`, `24:32:AE`, `24:48:45`, `24:B1:05`, `28:57:BE`, `2C:A5:9C`, `34:09:62`, `3C:1B:F8`, `40:AC:BF`, `40:B5:70`, `44:19:B6`, `44:47:CC`, `44:A6:42`, `48:78:5B`, `4C:1F:86`, `4C:62:DF`, `4C:BD:8F`, `4C:F5:DC`, `50:E5:38`, `54:8C:81`, `54:C4:15`, `58:03:FB`, `58:50:ED`, `5C:34:5B`, `64:DB:8B`, `68:6D:BC`, `74:3F:C2`, `80:48:9F`, `80:7C:62`, `80:BE:AF`, `80:F5:AE`, `84:94:59`, `84:9A:40`, `88:DE:39`, `8C:22:D2`, `8C:E7:48`, `94:E1:AC`, `98:8B:0A`, `98:9D:E5`, `98:DF:82`, `98:F1:12`, `A0:FF:0C`, `A4:14:37`, `A4:29:02`, `A4:4B:D9`, `A4:A4:59`, `A4:D5:C2`, `AC:B9:2F`, `AC:CB:51`, `B0:FF:0D`, `B4:A3:82`, `BC:29:78`, `BC:5E:33`, `BC:9B:5E`, `BC:AD:28`, `BC:BA:C2`, `C0:51:7E`, `C0:56:E3`, `C0:6D:ED`, `C4:2F:90`, `C8:A7:02`, `CC:13:F3`, `D4:E8:53`, `DC:07:F8`, `DC:D2:6A`, `E0:BA:AD`, `E0:CA:3C`, `E0:DF:13`, `E4:D5:8B`, `E8:A0:ED`, `EC:A9:71`, `EC:C8:9C`, `F8:4D:FC`, `FC:9F:FD`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 86 address prefixes (OUI) | `00:BC:99`, `04:03:12`, `04:EE:CD`, `08:3B:C1`, `08:54:11`, `08:A1:89`, `08:CC:81`, `0C:75:D2`, `10:12:FB`, `18:68:CB`, `18:80:25`, `24:0F:9B`, `24:28:FD`, `24:32:AE`, `24:48:45`, `24:B1:05`, `28:57:BE`, `2C:A5:9C`, `34:09:62`, `3C:1B:F8`, `40:AC:BF`, `40:B5:70`, `44:19:B6`, `44:47:CC`, `44:A6:42`, `48:78:5B`, `4C:1F:86`, `4C:62:DF`, `4C:BD:8F`, `4C:F5:DC`, `50:E5:38`, `54:8C:81`, `54:C4:15`, `58:03:FB`, `58:50:ED`, `5C:34:5B`, `64:DB:8B`, `68:6D:BC`, `74:3F:C2`, `80:48:9F`, `80:7C:62`, `80:BE:AF`, `80:F5:AE`, `84:94:59`, `84:9A:40`, `88:DE:39`, `8C:22:D2`, `8C:E7:48`, `94:E1:AC`, `98:8B:0A`, `98:9D:E5`, `98:DF:82`, `98:F1:12`, `A0:FF:0C`, `A4:14:37`, `A4:29:02`, `A4:4B:D9`, `A4:A4:59`, `A4:D5:C2`, `AC:B9:2F`, `AC:CB:51`, `B0:FF:0D`, `B4:A3:82`, `BC:29:78`, `BC:5E:33`, `BC:9B:5E`, `BC:AD:28`, `BC:BA:C2`, `C0:51:7E`, `C0:56:E3`, `C0:6D:ED`, `C4:2F:90`, `C8:A7:02`, `CC:13:F3`, `D4:E8:53`, `DC:07:F8`, `DC:D2:6A`, `E0:BA:AD`, `E0:CA:3C`, `E0:DF:13`, `E4:D5:8B`, `E8:A0:ED`, `EC:A9:71`, `EC:C8:9C`, `F8:4D:FC`, `FC:9F:FD` | medium |
 
 Hikvision equipment by OUI: cameras, but also NVRs, intercoms and access panels. Removed from UK government sites and the European Parliament over security concerns; warn, not alert. Wi-Fi cameras that use a third-party Wi-Fi module's MAC won't match. Hikvision's BLE company id 0x0E25 is not used (unverified on air).
 
@@ -677,12 +736,13 @@ Sources:
 
 **Jenoptik equipment: possibly a speed, red-light or number-plate camera; Jenoptik also makes optics.**
 
-`jenoptik.json` · severity **alert** · priority 0 · icon `flock`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `jenoptik.json` | High alert | 0 | no | `flock` |
 
-Matched by:
-
-- address prefix (OUI) `00:04:4C` (low confidence)
-- address prefix (OUI) `48:E3:C3` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| 2 address prefixes (OUI) | `00:04:4C`, `48:E3:C3` | low |
 
 Jenoptik (Jena, Germany) sells ANPR and traffic enforcement to police, but these blocks are the group's and its defence arm's, not its traffic unit's, so low confidence. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -696,18 +756,13 @@ Sources:
 
 **A vehicle LTE router: police cars, but also buses, delivery vans and kiosks. Context only.**
 
-`fleet_modem.json` · severity **info** · priority -5 · icon `car`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `fleet_modem.json` | Info | -5 | no | `car` |
 
-Matched by:
-
-- address prefix (OUI) `00:30:44` (low confidence)
-- address prefix (OUI) `00:E0:1C` (low confidence)
-- address prefix (OUI) `00:A0:D5` (low confidence)
-- address prefix (OUI) `28:A3:31` (low confidence)
-- address prefix (OUI) `50:13:9D` (low confidence)
-- address prefix (OUI) `64:CE:6E` (low confidence)
-- address prefix (OUI) `84:DB:2F` (low confidence)
-- address prefix (OUI) `CC:93:4A` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| 8 address prefixes (OUI) | `00:30:44`, `00:A0:D5`, `00:E0:1C`, `28:A3:31`, `50:13:9D`, `64:CE:6E`, `84:DB:2F`, `CC:93:4A` | low |
 
 Vehicle / mobile LTE routers common in police cars, but equally in buses, delivery fleets and kiosks. Context only.
 
@@ -721,14 +776,16 @@ Sources:
 
 **Possibly Ray-Ban or Oakley Meta camera glasses. Other Meta devices can look the same.**
 
-`meta_glasses.json` · severity **alert** · priority 5 · icon `glasses`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `meta_glasses.json` | High alert | 5 | no | `glasses` |
 
-Matched by:
-
-- manufacturer data starting `530D`
-- manufacturer data starting `AB01` (low confidence)
-- manufacturer data starting `8E05` (low confidence)
-- service UUID `FD5F` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| manufacturer data starting | `530D` | medium |
+| manufacturer data starting | `AB01` | low |
+| manufacturer data starting | `8E05` | low |
+| service UUID | `FD5F` | low |
 
 Possible camera glasses (Ray-Ban / Oakley Meta). Meta's company ids are shared by every Meta device including Quest headsets, so those are low; Luxottica's id is glasses-specific but not confirmed on air, so medium. MACs are randomised, so no OUI rule. No public over-the-air capture of the glasses was found.
 
@@ -743,11 +800,13 @@ Sources:
 
 **A Mobotix camera or door station, from the German maker of security cameras.**
 
-`mobotix.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `mobotix.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- address prefix (OUI) `00:03:C5`
+| Matched by | Value | Confidence |
+|---|---|---|
+| address prefix (OUI) | `00:03:C5` | medium |
 
 Mobotix (Langmeil, Germany) reports about 4% of the German market. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -761,17 +820,13 @@ Sources:
 
 **Motorola Solutions equipment: a police radio or body camera, or an ordinary two-way radio.**
 
-`motorola_ble.json` · severity **warn** · priority 0 · icon `bodycam`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `motorola_ble.json` | Medium alert | 0 | no | `bodycam` |
 
-Matched by:
-
-- address prefix (OUI) `00:04:7D` (low confidence)
-- address prefix (OUI) `00:18:85` (low confidence)
-- address prefix (OUI) `00:1F:92` (low confidence)
-- address prefix (OUI) `4C:CC:34` (low confidence)
-- address prefix (OUI) `10:74:6F` (low confidence)
-- address prefix (OUI) `9C:86:2B` (low confidence)
-- address prefix (OUI) `B8:E2:8C` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| 7 address prefixes (OUI) | `00:04:7D`, `00:18:85`, `00:1F:92`, `10:74:6F`, `4C:CC:34`, `9C:86:2B`, `B8:E2:8C` | low |
 
 As motorola, on BLE (VB400 has BLE 4.2 for holster / beacon triggers; what it advertises is unverified).
 
@@ -785,17 +840,13 @@ Sources:
 
 **Motorola Solutions equipment: a police radio or body camera, or an ordinary two-way radio.**
 
-`motorola.json` · severity **warn** · priority 0 · icon `bodycam`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `motorola.json` | Medium alert | 0 | no | `bodycam` |
 
-Matched by:
-
-- address prefix (OUI) `00:04:7D` (low confidence)
-- address prefix (OUI) `00:18:85` (low confidence)
-- address prefix (OUI) `00:1F:92` (low confidence)
-- address prefix (OUI) `4C:CC:34` (low confidence)
-- address prefix (OUI) `10:74:6F` (low confidence)
-- address prefix (OUI) `9C:86:2B` (low confidence)
-- address prefix (OUI) `B8:E2:8C` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| 7 address prefixes (OUI) | `00:04:7D`, `00:18:85`, `00:1F:92`, `10:74:6F`, `4C:CC:34`, `9C:86:2B`, `B8:E2:8C` | low |
 
 Motorola Solutions OUIs: police radios, VB400/V300 body cams, but also commercial two-way radios and much else. Low.
 
@@ -809,11 +860,13 @@ Sources:
 
 **A Google Nest device: a camera or doorbell, but also a thermostat or smoke alarm.**
 
-`nest.json` · severity **warn** · priority 5 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `nest.json` | Medium alert | 5 | no | `camera` |
 
-Matched by:
-
-- 2 address prefixes (OUI): `18:B4:30`, `64:16:66`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 2 address prefixes (OUI) | `18:B4:30`, `64:16:66` | medium |
 
 Google Nest devices by Nest Labs OUI (cameras, but also thermostats and Protects). Removed the old 'NEST-' / 'Nest-' / 'Google-Nest' SSIDs: no source documents a camera setup AP. Newer Google-made Nest devices may use Google OUIs instead and won't match.
 
@@ -828,11 +881,13 @@ Sources:
 
 **An older Pebblebee tracker. Newer ones show up as Apple or Google tags.**
 
-`pebblebee.json` · severity **info** · priority 5 · tracker · icon `findmy`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `pebblebee.json` | Info | 5 | yes | `findmy` |
 
-Matched by:
-
-- service UUID `FA25` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| service UUID | `FA25` | low |
 
 Older Pebblebee trackers. 0xFA25 is not in the SIG member-UUID list (squatted, not assigned), so collisions are possible: low. Find My / Find Hub Pebblebees are caught by those signatures.
 
@@ -846,13 +901,15 @@ Sources:
 
 **A WiFi Pineapple, a tool for faking Wi-Fi networks, still on its factory network name.**
 
-`pineapple.json` · severity **alert** · priority 10 · icon `hacktool`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `pineapple.json` | High alert | 10 | no | `hacktool` |
 
-Matched by:
-
-- network name matching `^Pineapple_[0-9A-Fa-f]{4}$` (high confidence)
-- network name matching `^[Pp]ineapple_?[0-9A-Fa-f]{4}$`
-- address prefix (OUI) `00:13:37` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name matching | `^Pineapple_[0-9A-Fa-f]{4}$` | high |
+| network name matching | `^[Pp]ineapple_?[0-9A-Fa-f]{4}$` | medium |
+| address prefix (OUI) | `00:13:37` | low |
 
 Hak5 WiFi Pineapple rogue-AP / evil-twin tool. The setup SSID only exists before the owner configures it; afterwards SSIDs are arbitrary (that's the point of the device), so this only catches unconfigured / factory-reset units. 00:13:37 is registered to another company and was squatted by older Pineapples: low confidence. Hak5 holds no OUI.
 
@@ -868,12 +925,13 @@ Sources:
 
 **Q-Free equipment: road tolling, parking or number-plate recognition gear.**
 
-`qfree.json` · severity **alert** · priority 0 · icon `flock`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `qfree.json` | High alert | 0 | no | `flock` |
 
-Matched by:
-
-- address prefix (OUI) `00:12:8E` (low confidence)
-- address prefix (OUI) `64:55:63` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| 2 address prefixes (OUI) | `00:12:8E`, `64:55:63` | low |
 
 Q-Free (Norway) does tolling and traffic; its Dutch unit makes the Intrada ANPR engine. Mostly not cameras, so low confidence. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -887,11 +945,13 @@ Sources:
 
 **A Reolink camera, recognised by its address prefix.**
 
-`reolink.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `reolink.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- address prefix (OUI) `EC:71:DB`
+| Matched by | Value | Confidence |
+|---|---|---|
+| address prefix (OUI) | `EC:71:DB` | medium |
 
 Reolink cameras by OUI; many Reolink Wi-Fi models use a module vendor's MAC and won't match. No setup AP (cameras join the phone's hotspot).
 
@@ -905,13 +965,15 @@ Sources:
 
 **A Ring doorbell or camera, usually seen while it is being set up.**
 
-`ring.json` · severity **warn** · priority 5 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `ring.json` | Medium alert | 5 | no | `camera` |
 
-Matched by:
-
-- network name starting `Ring-` (low confidence)
-- network name starting `Ring Setup` (high confidence)
-- 13 address prefixes (OUI): `00:B4:63`, `18:7F:88`, `24:2B:D6`, `34:3E:A4`, `50:E4:67`, `54:E0:19`, `5C:47:5E`, `64:9A:63`, `90:48:6C`, `9C:76:13`, `AC:9F:C3`, `C4:DB:AD`, `CC:3B:FB`
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name starting | `Ring-` | low |
+| network name starting | `Ring Setup` | high |
+| 13 address prefixes (OUI) | `00:B4:63`, `18:7F:88`, `24:2B:D6`, `34:3E:A4`, `50:E4:67`, `54:E0:19`, `5C:47:5E`, `64:9A:63`, `90:48:6C`, `9C:76:13`, `AC:9F:C3`, `C4:DB:AD`, `CC:3B:FB` | medium |
 
 Ring doorbells / cameras. Setup APs only exist during setup; the Ring OUIs match a Ring device's own radio any time it's seen (but Ring devices join the home Wi-Fi as clients, so an AP scan mostly sees setup APs). 'Ring-' alone can also be someone's network name: low. Severity warn: home cameras, not targeted surveillance.
 
@@ -926,12 +988,14 @@ Sources:
 
 **A Samsung SmartTag long separated from its owner. Alerts if it stays with you.**
 
-`smarttag_away.json` · severity **info** · priority 15 · tracker · icon `smarttag`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `smarttag_away.json` | Info | 15 | yes | `smarttag` |
 
-Matched by:
-
-- service data starting `FD5A13`
-- service data starting `FD5A1B`
+| Matched by | Value | Confidence |
+|---|---|---|
+| service data starting | `FD5A13` | medium |
+| service data starting | `FD5A1B` | medium |
 
 SmartTag in 'overmature offline' state (separated from its owner for a long time), version 1, adv type 0 or 1. Byte layout is from AirGuard; the paper's figure was ambiguous, so medium. Severity info (was warn): one sighting of a separated tag is common (parked cars, luggage, lost items) and means little on its own; it raises an alert when it keeps coming with you (the 'following' detector, which still watches it).
 
@@ -947,12 +1011,14 @@ Sources:
 
 **A Samsung SmartTag: registered and in normal use, or not yet set up.**
 
-`smarttag.json` · severity **info** · priority 10 · tracker · icon `smarttag`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `smarttag.json` | Info | 10 | yes | `smarttag` |
 
-Matched by:
-
-- service UUID `FD5A` (high confidence)
-- service UUID `FD59`
+| Matched by | Value | Confidence |
+|---|---|---|
+| service UUID | `FD5A` | high |
+| service UUID | `FD59` | medium |
 
 Registered SmartTags send 20 bytes of service data under 0xFD5A; unregistered / onboarding SmartTags use 0xFD59. Samsung company id 0x0075 is deliberately NOT used (matches every Samsung device). 0xFD69 (Galaxy phones in Lost Mode) is not included.
 
@@ -967,13 +1033,15 @@ Sources:
 
 **Possibly Snap Spectacles camera glasses. Not confirmed against a real pair.**
 
-`spectacles.json` · severity **alert** · priority 5 · icon `glasses`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `spectacles.json` | High alert | 5 | no | `glasses` |
 
-Matched by:
-
-- name starting `Spectacles`
-- manufacturer data starting `C203` (low confidence)
-- service UUID `FE45` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| name starting | `Spectacles` | medium |
+| manufacturer data starting | `C203` | low |
+| service UUID | `FE45` | low |
 
 Snap Spectacles camera glasses. Registrations confirmed; not confirmed on air, and Snap's ids could appear on other Snap hardware: low. The name prefix is from a hobby project (unverified).
 
@@ -987,11 +1055,13 @@ Sources:
 
 **A TP-Link Tapo camera in setup mode.**
 
-`tapo.json` · severity **warn** · priority 5 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `tapo.json` | Medium alert | 5 | no | `camera` |
 
-Matched by:
-
-- network name starting `Tapo_Cam_` (high confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| network name starting | `Tapo_Cam_` | high |
 
 TP-Link Tapo camera in setup mode (only while being set up or after a reset). TP-Link's OUIs cover routers and plugs too, so not used.
 
@@ -1005,11 +1075,13 @@ Sources:
 
 **A Tesla with phone-key Bluetooth. Teslas can record around them; this shows presence only.**
 
-`tesla.json` · severity **info** · priority 5 · icon `car`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `tesla.json` | Info | 5 | no | `car` |
 
-Matched by:
-
-- name matching `^S[0-9a-fA-F]{16}[CDPR]$`
+| Matched by | Value | Confidence |
+|---|---|---|
+| name matching | `^S[0-9a-fA-F]{16}[CDPR]$` | medium |
 
 A Tesla with phone-key BLE nearby. Teslas can record their surroundings (Sentry Mode, dashcam), which EU data protection authorities have flagged — but this only proves a Tesla is present, not that it is recording. Suffix meaning (centre/driver/passenger/rear) is unconfirmed. Company id / FE96 / FE97 are registered to Tesla but not confirmed in vehicle adverts, so not used.
 
@@ -1025,13 +1097,15 @@ Sources:
 
 **A Tile Bluetooth tracker, activated and advertising.**
 
-`tile.json` · severity **info** · priority 10 · tracker · icon `tile`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `tile.json` | Info | 10 | yes | `tile` |
 
-Matched by:
-
-- service UUID `FEED` (high confidence)
-- service UUID `FEEC` (low confidence)
-- service UUID `FD84` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| service UUID | `FEED` | high |
+| service UUID | `FEEC` | low |
+| service UUID | `FD84` | low |
 
 Activated Tiles advertise 0xFEED. 0xFEEC is the unactivated / shipping state and 0xFD84's use is unknown, so both low.
 
@@ -1046,11 +1120,13 @@ Sources:
 
 **A Uniview (UNV) security camera or recorder, a large Chinese CCTV maker sold across Europe.**
 
-`uniview.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `uniview.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- 5 address prefixes (OUI): `14:BA:88`, `48:EA:63`, `6C:F1:7E`, `88:26:3F`, `C4:79:05`
+| Matched by | Value | Confidence |
+|---|---|---|
+| 5 address prefixes (OUI) | `14:BA:88`, `48:EA:63`, `6C:F1:7E`, `88:26:3F`, `C4:79:05` | medium |
 
 Uniview is the third-largest Chinese CCTV maker after Hikvision and Dahua. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -1064,11 +1140,13 @@ Sources:
 
 **A Verkada cloud-managed security camera, sensor or door controller.**
 
-`verkada.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `verkada.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- address prefix (OUI) `E0:A7:00`
+| Matched by | Value | Confidence |
+|---|---|---|
+| address prefix (OUI) | `E0:A7:00` | medium |
 
 Verkada (US) sells cloud-connected cameras to businesses and schools. Professional cameras are mostly wired: they only show up when they run a Wi-Fi access point (wireless models, setup mode, mobile units). Sub-blocks (MA-M/MA-S) can't be matched by a 24-bit rule and are left out.
 
@@ -1082,15 +1160,13 @@ Sources:
 
 **A Wyze device: a camera, but also a plug, lock or bulb, so a weak hint.**
 
-`wyze.json` · severity **warn** · priority 0 · icon `camera`
+| File | Severity | Priority | Tracker | Icon |
+|---|---|---|---|---|
+| `wyze.json` | Medium alert | 0 | no | `camera` |
 
-Matched by:
-
-- address prefix (OUI) `D0:3F:27` (low confidence)
-- address prefix (OUI) `F0:C8:8B` (low confidence)
-- address prefix (OUI) `80:48:2C` (low confidence)
-- address prefix (OUI) `7C:78:B2` (low confidence)
-- address prefix (OUI) `2C:AA:8E` (low confidence)
+| Matched by | Value | Confidence |
+|---|---|---|
+| 5 address prefixes (OUI) | `2C:AA:8E`, `7C:78:B2`, `80:48:2C`, `D0:3F:27`, `F0:C8:8B` | low |
 
 Wyze devices by OUI: cameras, but also plugs, locks and bulbs, so low. No setup AP (QR / BLE setup).
 

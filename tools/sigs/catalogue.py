@@ -51,12 +51,6 @@ def _rule(rule: dict) -> str:
     return f"{RULE_TEXT[key][0]} `{rule[key]}`"
 
 
-def _alt(alt: dict) -> str:
-    text = " **and** ".join(_rule(r) for r in alt["all_of"]) if "all_of" in alt else _rule(alt)
-    conf = alt.get("confidence")
-    return f"{text} ({conf} confidence)" if conf else text
-
-
 def _summary(sig: dict) -> str:
     """Count of identifiers by kind, e.g. '86 address prefixes (OUI)'."""
     kinds: Counter[str] = Counter()
@@ -67,14 +61,24 @@ def _summary(sig: dict) -> str:
 
 
 def _matched_by(sig: dict) -> list[str]:
-    """Bullets for the detail section; plain OUIs share one line."""
-    ouis = [a["oui"] for a in sig["match"]["any_of"] if set(a) == {"oui"}]
-    lines = [f"- {_alt(a)}" for a in sig["match"]["any_of"] if set(a) != {"oui"}]
-    if len(ouis) == 1:
-        lines.append(f"- {RULE_TEXT['oui'][0]} `{ouis[0]}`")
-    elif ouis:
-        lines.append(f"- {len(ouis)} {RULE_TEXT['oui'][2]}: " + ", ".join(f"`{o}`" for o in sorted(ouis)))
-    return lines
+    """Rows of the detail table: one per rule, but plain OUIs of the same
+    confidence share a row (Hikvision alone has dozens)."""
+    rows: list[str] = []
+    ouis: dict[str, list[str]] = {}
+    for alt in sig["match"]["any_of"]:
+        conf = alt.get("confidence", "medium")
+        if set(alt) <= {"oui", "confidence"}:
+            ouis.setdefault(conf, []).append(alt["oui"])
+        elif "all_of" in alt:
+            value = " **and** ".join(_rule(r) for r in alt["all_of"])
+            rows.append(f"| all of these | {_cell(value)} | {conf} |")
+        else:
+            key = next(k for k in alt if k != "confidence")
+            rows.append(f"| {RULE_TEXT[key][0]} | `{_cell(alt[key])}` | {conf} |")
+    for conf, group in ouis.items():
+        kind = RULE_TEXT["oui"][1] if len(group) == 1 else f"{len(group)} {RULE_TEXT['oui'][2]}"
+        rows.append(f"| {kind} | " + ", ".join(f"`{o}`" for o in sorted(group)) + f" | {conf} |")
+    return ["| Matched by | Value | Confidence |", "|---|---|---|", *rows]
 
 
 def load() -> list[dict]:
@@ -108,12 +112,15 @@ def render(sigs: list[dict]) -> str:
             continue
         out.append(f"## {SEVERITY_TITLE[sev]} ({len(group)})\n")
         out.append(SEVERITY_BLURB[sev] + "\n")
-        out.append("| On screen | Devices | Radio | Tracker | Identifiers |")
-        out.append("|---|---|---|---|---|")
+        # The Tracker column only where a signature in the group is one.
+        trackers = any(s.get("tracker") for s in group)
+        out.append("| On screen | Devices | Radio |" + (" Tracker |" if trackers else "") + " Identifiers |")
+        out.append("|---|---|---|" + ("---|" if trackers else "") + "---|")
         for s in sorted(group, key=lambda s: (s["label"].lower(), s["match"]["radio"])):
+            tracker = f" {'yes' if s.get('tracker') else ''} |" if trackers else ""
             out.append(
                 f"| [{_cell(s['label'])}](#{s['category']}) | {_cell(s.get('about', ''))} | "
-                f"{RADIO[s['match']['radio']]} | {'yes' if s.get('tracker') else ''} | {_summary(s)} |"
+                f"{RADIO[s['match']['radio']]} |{tracker} {_summary(s)} |"
             )
         out.append("")
 
@@ -123,11 +130,12 @@ def render(sigs: list[dict]) -> str:
         out.append(f"### {s['label']} ({RADIO[s['match']['radio']]})\n")
         if s.get("about"):
             out.append(f"**{s['about']}**\n")
+        out.append("| File | Severity | Priority | Tracker | Icon |")
+        out.append("|---|---|---|---|---|")
         out.append(
-            f"`{s['_file']}` · severity **{s['severity']}** · priority {s.get('priority', 0)}"
-            f"{' · tracker' if s.get('tracker') else ''} · icon `{s['icon']}`\n"
+            f"| `{s['_file']}` | {SEVERITY_TITLE[s['severity']]} | {s.get('priority', 0)} | "
+            f"{'yes' if s.get('tracker') else 'no'} | `{s['icon']}` |\n"
         )
-        out.append("Matched by:\n")
         out.extend(_matched_by(s))
         out.append("")
         if s.get("notes"):
