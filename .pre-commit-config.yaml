@@ -16,6 +16,7 @@ repos:
         args: ['--fix=lf']
       - id: check-added-large-files
         args: ['--maxkb=512']
+        exclude: '^cases/.*\.stl$' # printable case models (binary STL, up to ~1.8 MB each)
       - id: check-merge-conflict
       - id: check-case-conflict
       - id: check-yaml

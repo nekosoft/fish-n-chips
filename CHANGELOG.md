@@ -5,6 +5,19 @@ What changed in fish-n-chips, newest first. The format follows
 tags (`v0.1.0`, ...); within a release, entries are grouped by the piece of
 work they belonged to.
 
+## Unreleased
+
+### 3D-printable cases (2026-12-28)
+
+Added
+- `cases/`: fishbowl keychain cases for the T-Display S3 as STL files, one
+  set for the Touch version and one for the 1.9″ non-touch version, each in
+  a bubble and a shark style, as colour parts and as one colour, with print
+  and assembly notes. Named versions (toby, yianna, jocasta) are in
+  `cases/named/`. Linked from the README.
+- Releases carry one zip per case (`fish-n-chips-case-<board>-<style>.zip`,
+  built by `tools/cases/zip_cases.py`), linked from the case READMEs.
+
 ## 0.1.5 (2026-12-28)
 
 Bigger text on the T-Display v1.1, and the signature catalogue readable on GitHub.
