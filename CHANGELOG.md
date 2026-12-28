@@ -7,6 +7,27 @@ work they belonged to.
 
 ## Unreleased
 
+### Signature list in the repo (2026-12-27)
+
+Added
+- `signatures/README.md` lists every signature and the devices it
+  matches, and `signatures/details.md` every identifier it uses, with
+  notes and sources, so the list can be read on GitHub as well as on the
+  docs site. `tools/sigs/compile.py` rewrites it, and a
+  pre-commit hook fails if it's out of date.
+
+Changed
+- The docs site's Signature catalogue and Signature details include
+  those files instead of building their own.
+- Pages in `docs/` that show a file from elsewhere (changelog, schemas,
+  README sections, the catalogue) now read on GitHub as a link to that
+  file, instead of a bare `--8<--` line. `tools/docs/hooks.py` expands
+  them when the site is built.
+
+Fixed
+- The architecture diagram renders on GitHub again: its dotted
+  compile-step arrows used a label syntax GitHub's Mermaid rejects.
+
 ## 0.1.4 (2026-12-27)
 
 About, in SETTINGS.

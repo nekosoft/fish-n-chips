@@ -45,6 +45,7 @@ nav:
       - Developing: developing.md
   - Signatures:
       - Catalogue: signatures/catalogue.md
+      - Details: signatures/details.md
       - Signature schema: signatures/schema.md
       - Sprite and icon schema: art-schema.md
   - Project:
@@ -54,10 +55,8 @@ nav:
       - Changelog: changelog.md
 
 # Several pages include files that live outside docs/ (README sections,
-# CHANGELOG.md, tools/*/schema.md) so there is one source for each.
-# The catalogue page is generated from signatures/*.json at build time.
-hooks:
-  - tools/docs/hooks.py
+# CHANGELOG.md, tools/*/schema.md, signatures/README.md) so there is one
+# source for each.
 
 watch:
   - README.md
@@ -65,6 +64,11 @@ watch:
   - signatures
   - tools/sigs/schema.md
   - tools/art/schema.md
+
+# Pages that show a file from elsewhere wrap a pointer in an include block,
+# expanded at build time (see tools/docs/hooks.py).
+hooks:
+  - tools/docs/hooks.py
 
 markdown_extensions:
   - admonition

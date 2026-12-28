@@ -30,12 +30,13 @@ flowchart LR
     IN[input<br/>buttons + touch] -->|event queue| UI
     UI --> DSP[display<br/>framebuffer]
 
-    SIGS[(signatures/*.json)] -. tools/sigs/compile.py .-> CLS
-    ART[(art/*.json)] -. tools/art/compile.py .-> UI
+    SIGS[("signatures/*.json")] -.->|"tools/sigs/compile.py"| CLS
+    ART[("art/*.json")] -.->|"tools/art/compile.py"| UI
 ```
 
-Detection never depends on what is on screen. The scanner task keeps both
-radios going from boot, and the UI only reads the results.
+Detection never depends on what is on screen. Once the radios are on in
+SETTINGS (they start off), the scanner task keeps both going, and the UI
+only reads the results.
 
 ## Components
 
@@ -258,11 +259,10 @@ CI is described under [Build and flash](build.md#continuous-integration).
 ```
 src/main.c              boot sequence
 components/             the ten components above
-signatures/             51 signature JSON files
+signatures/             51 signature JSON files, and README.md listing them
 art/                    sprites and 8x8 icons
-tools/sigs/             signature compiler and schema
+tools/sigs/             signature compiler, catalogue generator and schema
 tools/art/              sprite compiler and schema
-tools/docs/             hook that generates the catalogue page
 tests/host/             host tests
 docs/                   this site
 platformio.ini          the two build environments

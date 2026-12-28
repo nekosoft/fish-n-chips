@@ -1,6 +1,8 @@
 # Build and flash
 
---8<-- "README.md:build"
+<!-- include "README.md:build" -->
+*How to build, flash and test is in the [README](../README.md#build-flash-test).*
+<!-- /include -->
 
 ## Notes
 
@@ -18,7 +20,7 @@
 Both are compiled to C and the generated files are committed:
 
 ```sh
-python3 tools/sigs/compile.py    # signatures/*.json -> components/classifier/sigs.gen.{h,c}
+python3 tools/sigs/compile.py    # signatures/*.json -> components/classifier/sigs.gen.{h,c}, signatures/README.md
 python3 tools/art/compile.py     # art/*.json        -> components/ui/art.gen.{h,c}
 tests/host/run.sh                # classifier (91), behaviour (35), Remote ID decoder (62)
 ```
@@ -62,12 +64,14 @@ uvx --with-requirements docs/requirements.txt mkdocs build --strict # output in 
 ```
 
 Pages live in `docs/`. Several include files from elsewhere in the repo so
-there is one source for each:
+there is one source for each. On GitHub such a page shows a link to the
+file; `tools/docs/hooks.py` swaps in its content when the site is built:
 
 | Page | Source |
 |---|---|
 | Features, Limits, Build and flash | marked sections of `README.md` |
-| Signature catalogue | generated from `signatures/*.json` by `tools/docs/hooks.py` |
+| Signature catalogue | `signatures/README.md`, generated from `signatures/*.json` by `tools/sigs/catalogue.py` |
+| Signature details | `signatures/details.md`, generated the same way |
 | Signature schema | `tools/sigs/schema.md` |
 | Sprite and icon schema | `tools/art/schema.md` |
 | Changelog | `CHANGELOG.md` |
