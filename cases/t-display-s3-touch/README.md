@@ -9,6 +9,7 @@ Fit-tested on a real board.
 |---|---|
 | ![bubble](../img/touch-bubble.png) | ![shark](../img/touch-shark.png) |
 | original bubble keyring | shark-fin keyring + fin in the water |
+| [download zip](https://github.com/nekosoft/fish-n-chips/releases/latest/download/fish-n-chips-case-t-display-s3-touch-bubble.zip) | [download zip](https://github.com/nekosoft/fish-n-chips/releases/latest/download/fish-n-chips-case-t-display-s3-touch-shark.zip) |
 
 86 × 46.3 × 20.2 mm (55.8 mm tall with the bubble loop, 60.3 mm with the
 fin). Holds a LiPo up to 37 × 26 × 6 mm.

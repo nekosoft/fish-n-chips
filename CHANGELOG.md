@@ -15,6 +15,8 @@ Added
   a bubble and a shark style, as colour parts and as one colour, with print
   and assembly notes. Named versions (toby, yianna, jocasta) are in
   `cases/named/`. Linked from the README.
+- Releases carry one zip per case (`fish-n-chips-case-<board>-<style>.zip`,
+  built by `tools/cases/zip_cases.py`), linked from the case READMEs.
 
 ## 0.1.5 (2026-12-28)
 

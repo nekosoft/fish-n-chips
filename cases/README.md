@@ -16,6 +16,19 @@ nozzle, 0.2 mm layers).
 
 There's no case for the T-Display v1.1 yet.
 
+## Download
+
+One zip per case, with every STL (colour parts and one colour) and this
+guide. They're attached to each [release](https://github.com/nekosoft/fish-n-chips/releases/latest).
+
+| Board | bubble | shark |
+|---|---|---|
+| T-Display S3 Touch | [zip](https://github.com/nekosoft/fish-n-chips/releases/latest/download/fish-n-chips-case-t-display-s3-touch-bubble.zip) | [zip](https://github.com/nekosoft/fish-n-chips/releases/latest/download/fish-n-chips-case-t-display-s3-touch-shark.zip) |
+| T-Display S3 1.9″ | [zip](https://github.com/nekosoft/fish-n-chips/releases/latest/download/fish-n-chips-case-t-display-s3-1.9in-bubble.zip) | [zip](https://github.com/nekosoft/fish-n-chips/releases/latest/download/fish-n-chips-case-t-display-s3-1.9in-shark.zip) |
+
+Named versions: see [named/](named/). You can also open any folder here and
+download the STLs one by one.
+
 ## What's in a folder
 
 | File | Part | Colour |
