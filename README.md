@@ -1,5 +1,21 @@
 # fish-n-chips
 
+<div align="center">
+
+**[Flash it from your browser](https://ludahex.nl/projects/fish_chips_workshop/flash/)** ·
+[How to use it](https://ludahex.nl/projects/fish_chips_workshop/guide/) ·
+[Download](https://github.com/nekosoft/fish-n-chips/releases/latest)
+
+[What's on screen](#whats-on-screen) ·
+[Controls](#controls) ·
+[What it can't see](#what-it-cant-see) ·
+[Signatures](signatures/README.md) ·
+[Build, flash, test](#build-flash-test) ·
+[Changelog](CHANGELOG.md) ·
+[Docs](docs/index.md)
+
+</div>
+
 A pocket surveillance and tracker detector for two LilyGo boards:
 
 | Board | Chip | Screen | Build env |
@@ -12,9 +28,6 @@ trackers, cameras, body cams, drones and attack tools from a catalogue of
 public identifiers (Bluetooth SIG numbers, IEEE OUIs, vendor docs). Both
 scans are passive: it sends nothing over the air, so it can't be followed
 by its own radio. The radios start off: turn them on in SETTINGS.
-
-**Signatures:** every device it recognises, and what it matches on, is
-listed in the [signature catalogue](signatures/README.md).
 
 <!-- --8<-- [start:screen] -->
 ## What's on screen
@@ -126,7 +139,7 @@ Behaviour alerts:
 <!-- --8<-- [start:controls] -->
 ## Controls
 
-**Touch (S3):** tap an icon on the right to go there; tap the cat (or fish) to pet it (a heart pops up). In ALERT / SNIFF, tap a row to
+**Touch (S3):** tap an icon on the right to go there; tap the fish (or cat) to pet it (a heart pops up). In ALERT / SNIFF, tap a row to
 select it (tapping near the top or bottom scrolls), tap it again to open its
 detail screen, or long-press it to ignore that device. On the detail screen,
 tap PACKET / INFO, IGNORE or BACK. In Settings, tap a row to change it.
