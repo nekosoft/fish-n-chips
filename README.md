@@ -14,6 +14,11 @@
 [Changelog](CHANGELOG.md) ·
 [Docs](docs/index.md)
 
+3D-printed cases:
+[T-Display S3 Touch](cases/t-display-s3-touch/) ·
+[T-Display S3 1.9″](cases/t-display-s3-1.9in/) ·
+[Named](cases/named/)
+
 </div>
 
 A pocket surveillance and tracker detector for two LilyGo boards:
