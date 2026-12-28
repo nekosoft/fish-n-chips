@@ -51,8 +51,8 @@ range), **ALERT** (only what is raising an alert now) and **SET** (settings).
 ## Credits
 
 Inspired by [SquachWatch-CYD](https://github.com/skizzophrenic/SquachWatch-CYD)
-(architecture only: no code copied) and other fun projects like Pwnagotchi. 
-Identifier research started with my own research of various devices and also 
+(architecture only: no code copied) and other fun projects like Pwnagotchi.
+Identifier research started with my own research of various devices and also
 references Bluetooth SIG and IEEE registries, Google's FMDN spec, the IETF DULT draft,
 opendroneid, SEEMOO's AirGuard / OpenHaystack research, and community
 projects such as DeFlock, flock-you and Wall-of-Flippers.
