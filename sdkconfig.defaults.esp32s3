@@ -21,3 +21,12 @@ CONFIG_BT_NIMBLE_EXT_SCAN=y
 # We only listen: no periodic sync, one (unused) advertising instance.
 CONFIG_BT_NIMBLE_ENABLE_PERIODIC_SYNC=n
 CONFIG_BT_NIMBLE_MAX_EXT_ADV_INSTANCES=1
+
+# Internal RAM: in a busy place (200+ access points) Wi-Fi's receive
+# buffers and scan lists, with NimBLE's pools, used up the S3's internal
+# heap almost entirely (measured: under 200 bytes free), so anything that
+# allocated later (switching a radio back on) failed. They live in PSRAM
+# instead, as do other allocations over 4 KB.
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096

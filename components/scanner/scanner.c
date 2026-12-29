@@ -22,7 +22,8 @@ static TaskHandle_t s_task;
 static void scanner_task(void *arg)
 {
     (void)arg;
-    bool wifi_ready = false, ble_ready = false; /* initialised (once, never undone) */
+    bool wifi_ready = false, ble_ready = false;   /* initialised (once, never undone) */
+    bool wifi_failed = false, ble_failed = false; /* init failed: that radio stays off until a restart */
     bool wifi_on = false, ble_running = false;
     int64_t last_wifi_us = 0;
     bool first = true;
@@ -31,13 +32,17 @@ static void scanner_task(void *arg)
         uint8_t want = s_want;
 
         /* Wi-Fi first: at boot it was always initialised before Bluetooth. */
-        if ((want & WANT_WIFI) && !wifi_ready) {
-            ESP_ERROR_CHECK(wifi_scan_init());
-            wifi_ready = wifi_on = first = true;
-            ESP_LOGI(TAG, "Wi-Fi ready, free internal heap %lu (lowest %lu)",
-                     (unsigned long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
-                     (unsigned long)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
-        } else if ((want & WANT_WIFI) && !wifi_on) {
+        if ((want & WANT_WIFI) && !wifi_ready && !wifi_failed) {
+            esp_err_t err = wifi_scan_init();
+            wifi_failed = err != ESP_OK;
+            wifi_ready = wifi_on = first = !wifi_failed;
+            if (wifi_failed)
+                ESP_LOGE(TAG, "Wi-Fi failed to start (%s); off until a restart", esp_err_to_name(err));
+            else
+                ESP_LOGI(TAG, "Wi-Fi ready, free internal heap %lu (lowest %lu)",
+                         (unsigned long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                         (unsigned long)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
+        } else if ((want & WANT_WIFI) && wifi_ready && !wifi_on) {
             wifi_scan_set_enabled(true);
             wifi_on = first = true;
         } else if (!(want & WANT_WIFI) && wifi_on) {
@@ -47,16 +52,20 @@ static void scanner_task(void *arg)
         }
 
         /* BLE host init can share the controller with Wi-Fi via coexistence. */
-        if ((want & WANT_BLE) && !ble_ready) {
-            ESP_ERROR_CHECK(ble_scan_init());
-            ble_ready = true;
-            ESP_LOGI(TAG, "Bluetooth ready, free internal heap %lu (lowest %lu)",
-                     (unsigned long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
-                     (unsigned long)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
+        if ((want & WANT_BLE) && !ble_ready && !ble_failed) {
+            esp_err_t err = ble_scan_init();
+            ble_failed = err != ESP_OK;
+            ble_ready = !ble_failed;
+            if (ble_failed)
+                ESP_LOGE(TAG, "Bluetooth failed to start (%s); off until a restart", esp_err_to_name(err));
+            else
+                ESP_LOGI(TAG, "Bluetooth ready, free internal heap %lu (lowest %lu)",
+                         (unsigned long)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                         (unsigned long)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL));
         }
         /* BLE can only start once the NimBLE host has synced with the
          * controller, a moment after boot: retry until it takes. */
-        if ((want & WANT_BLE) && !ble_running) {
+        if ((want & WANT_BLE) && ble_ready && !ble_running) {
             ble_running = ble_scan_start() == ESP_OK;
             if (ble_running)
                 ESP_LOGI(TAG, "BLE observer running");
