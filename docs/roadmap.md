@@ -65,12 +65,15 @@ Done when: a Remote ID drone shows where it and its pilot are.
 
 ### 4. Raw Wi-Fi
 
-Promiscuous capture with channel hopping, behind the existing legal notice
-(the *Drone WiFi RID* setting becomes real).
+Promiscuous capture with channel hopping.
 
-- [ ] Capture management frames while hopping channels 1 to 13, sharing
-  the radio with Bluetooth.
-- [ ] Deauthentication-flood alert.
+- [x] Capture management frames while hopping channels 1 to 13, sharing
+  the radio with Bluetooth: alongside the passive scan, and with our own
+  hopper between scans when Radios is on Wi-Fi only. Behind the
+  experimental **Deauth (exp)** setting (off / on, off by default), which
+  replaced the *Drone WiFi RID* setting. Not yet tested on hardware: the log's per-channel counts
+  will say whether capture hears anything during a scan.
+- [x] Deauthentication-flood alert, experimental (thresholds still to tune on real floods).
 - [ ] Remote ID in Wi-Fi beacons and NAN frames, and the French beacon.
 - [ ] Pwnagotchi and ESP-deauther beacons.
 - [ ] Probe-request counting, as an "air activity" measure (no addresses
@@ -145,8 +148,8 @@ and Bluetooth LE.
 |---|---|---|
 | Wi-Fi access-point scan (name, address, channel, security, signal) | yes | — |
 | Wi-Fi passive scan (listen only) | no, the scan is active | milestone 4 |
-| Wi-Fi promiscuous capture: beacons, probe requests, deauth frames | no | milestone 4 |
-| Channel hopping across 1 to 13 | only inside the scan | milestone 4 |
+| Wi-Fi promiscuous capture: beacons, probe requests, deauth frames | beacons and deauth frames, when the experimental setting is on | milestone 4 (probe requests) |
+| Channel hopping across 1 to 13 | inside the scan, and our own with deauth detection on and Radios on Wi-Fi only | — |
 | BLE passive scan, legacy adverts | yes | — |
 | BLE active scan (scan responses) | no | milestone 3 |
 | BLE 5 extended advertising, 2M and long-range PHY | no (off in the build) | milestone 3 |

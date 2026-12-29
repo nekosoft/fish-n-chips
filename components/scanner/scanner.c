@@ -17,6 +17,7 @@ static const char *TAG = "scanner";
 #define WANT_BLE  0x02
 
 static volatile uint8_t s_want; /* WANT_*: written by scanner_set_radios(), read by the task */
+static volatile bool s_deauth;  /* experimental deauth detection wanted (scanner_set_deauth) */
 static TaskHandle_t s_task;
 
 static void scanner_task(void *arg)
@@ -25,6 +26,7 @@ static void scanner_task(void *arg)
     bool wifi_ready = false, ble_ready = false;   /* initialised (once, never undone) */
     bool wifi_failed = false, ble_failed = false; /* init failed: that radio stays off until a restart */
     bool wifi_on = false, ble_running = false;
+    bool capture = false, hop = false; /* what deauth detection is doing */
     int64_t last_wifi_us = 0;
     bool first = true;
 
@@ -77,11 +79,23 @@ static void scanner_task(void *arg)
             ESP_LOGI(TAG, "BLE observer stopped");
         }
 
+        /* Experimental deauth detection listens only while Wi-Fi does, and
+         * hops channels between scans when Bluetooth isn't sharing the
+         * radio (Radios on Wi-Fi only). */
+        bool want_capture = s_deauth && wifi_on, want_hop = want_capture && !(want & WANT_BLE);
+        if (want_capture != capture || want_hop != hop) {
+            capture = want_capture;
+            hop = want_hop;
+            wifi_scan_set_deauth(capture, hop);
+        }
+
         int64_t now = esp_timer_get_time();
         int64_t since = now - last_wifi_us;
         bool done = wifi_on && wifi_scan_done();
-        if (wifi_on && (first || (done && since >= (int64_t)SCANNER_WIFI_PERIOD_MS * 1000) ||
-                        since >= (int64_t)SCANNER_WIFI_STALL_MS * 1000)) {
+        /* The deauth hopper has the radio for a while after each scan. */
+        if (wifi_on &&
+            (first || (done && since >= (int64_t)SCANNER_WIFI_PERIOD_MS * 1000 && wifi_scan_hop_left_ms() == 0) ||
+             (!done && since >= (int64_t)SCANNER_WIFI_STALL_MS * 1000))) {
             if (!first && !done)
                 ESP_LOGW(TAG, "Wi-Fi scan stalled; restarting");
             wifi_scan_start();
@@ -91,6 +105,13 @@ static void scanner_task(void *arg)
         /* A change of radios wakes it early. */
         ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(ble_running ? 500 : 200));
     }
+}
+
+void scanner_set_deauth(bool on)
+{
+    s_deauth = on;
+    if (s_task)
+        xTaskNotifyGive(s_task);
 }
 
 esp_err_t scanner_set_radios(bool wifi, bool ble)

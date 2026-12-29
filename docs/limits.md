@@ -29,6 +29,16 @@
   nothing, so it hears beacons and adverts but not what a device only says
   when asked (Bluetooth scan responses, Wi-Fi probe responses to its own
   probes). See [Architecture](architecture.md#radios).
+- **Deauth detection is experimental and off by default.** It has not
+  been tested against real attacks; it can miss a flood or alert on a busy
+  network. A flood's sender can't be named either: the board sees that a network's
+  devices are being knocked off, but not who is doing it: the frames carry
+  whatever sender address the attacker chose. "Probably forged" and the
+  signal strength are the only hints. It hears 2.4 GHz only, so a flood on
+  5 GHz goes unseen. With Bluetooth on too it listens on the scan's time
+  (a few hundred ms a channel a sweep), so a short burst can be missed;
+  Radios on Wi-Fi only gives it its own channel hopping.
+  The thresholds are starting guesses, not yet tuned against real floods.
 - **Nothing is logged.** Sightings live in RAM and are gone at power-off.
   Only settings and the ignore list are stored.
 

@@ -7,6 +7,44 @@ work they belonged to.
 
 ## Unreleased
 
+### Deauth floods, experimental (2026-12-29)
+
+Added
+- **Deauth (exp)** in SETTINGS, **experimental and off by default**:
+  off / on. Off, the board doesn't capture anything and works as before.
+  On, it listens to Wi-Fi management frames while Wi-Fi scans (best
+  effort); with Radios on Wi-Fi only it also hops channels between scans,
+  so it alerts sooner. The first time it is turned on it shows a notice
+  that it is experimental, untested against real attacks, can miss floods
+  or alert on busy networks, and works best with Radios on Wi-Fi only. It
+  takes the place of the hidden Drone WiFi RID row and its notice.
+- **Deauth** behaviour alert (with the setting on): someone flooding a Wi-Fi network with
+  deauthentication or disassociation frames, which knocks its devices
+  off. A red row in ALERT (it counts towards the bell and wakes the
+  screen), a network-name row in SNIFF. DETAIL shows the network,
+  channel, frames a second, broadcast or aimed, the devices hit (address,
+  maker where a signature knows it, how many frames), "probably forged"
+  with the signal difference from the network's own beacons, its
+  security, what protects against it, and that the detector is
+  experimental. Hold the row to ignore the network name.
+- Capture is promiscuous mode, receive only, management frames only
+  (data frames are dropped by the radio). The scan and the network list
+  are as before.
+- With the setting on, the log shows, every 30 s, how many beacons, deauths and disassocs each
+  channel heard, while scanning, hopping or idle, to measure how well
+  capture works on the hardware.
+- `components/wifi_frames`: an 802.11 management-frame parser as pure C,
+  with host tests (`tests/host/test_wifi_frames.c`). The detector's host
+  tests cover a flood, a router kicking one client, roaming, a forged
+  flood and network names.
+
+Changed
+- T-Display v1.1: the ring buffer runs from flash, to make IRAM room for
+  capture.
+
+Not yet tested on hardware or against a real flood; the thresholds
+(`BEH_DEAUTH_*` in `components/behaviour/behaviour.h`) are starting
+guesses.
 ### Radio modes, switched live (2026-12-29)
 
 Changed

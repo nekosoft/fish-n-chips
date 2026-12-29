@@ -8,8 +8,12 @@
  *                   wakes it
  *   character    who lives on the home screen: the fish in its bowl (the
  *                default) or the night-market cat
- *   promisc_rid  allow promiscuous Wi-Fi capture for drone Remote ID
- *                (stored now, used by Phase 6)
+ *   deauth       experimental deauth-flood detection, off by default.
+ *                Off: no promiscuous capture at all. On: capture while
+ *                Wi-Fi listens (alongside the scans with Radios on; with a
+ *                channel hopper between scans on Wi-Fi only). Applies at
+ *                once.
+ *   deauth_seen  the experimental notice has been shown and accepted once
  *   radios       which radios listen (radios_t): off, on (both), Wi-Fi only
  *                or Bluetooth only. Off is the pet only: neither radio is
  *                started, nothing is detected and the battery lasts much
@@ -29,7 +33,8 @@
  *                doorbell. Never alert, never "following". Stored raw on the
  *                board only; they never leave it.
  *   mine_ssid    up to SETTINGS_SSID_MAX Wi-Fi network names the user chose
- *                to ignore as evil twins (a big network built from mixed hardware).
+ *                to ignore as evil twins (a big network built from mixed hardware)
+ *                or deauth floods (a network that kicks its own clients a lot).
  *                Cleared together with `mine`.
  *
  * A sighting log is planned but not built; when it is, it defaults to off.
@@ -62,7 +67,8 @@ extern const char *const SETTINGS_CHARACTER_NAMES[CHARACTER_COUNT];
 typedef struct {
     uint8_t screen_timeout; /* index into SETTINGS_TIMEOUTS_S */
     uint8_t character;      /* character_t */
-    bool promisc_rid;
+    bool deauth;
+    bool deauth_seen;
     bool stakeout;
     uint8_t radios; /* radios_t */
 } settings_t;
@@ -84,7 +90,8 @@ esp_err_t settings_cycle_screen_timeout(void);
 /* Advance to the next home-screen character (wraps). */
 esp_err_t settings_cycle_character(void);
 esp_err_t settings_set_character(character_t c);
-esp_err_t settings_set_promisc_rid(bool on);
+/* Turning it on also records that the notice has been seen. */
+esp_err_t settings_set_deauth(bool on);
 esp_err_t settings_set_stakeout(bool on);
 esp_err_t settings_set_radios(radios_t r);
 
@@ -106,7 +113,7 @@ size_t settings_mine_devices(void);
 void settings_mine_device(size_t i, uint8_t addr[6], uint16_t *cat);
 esp_err_t settings_mine_remove_device(size_t i);
 
-/* Toggle a network name in the ignored-twins list. *now_ignored (optional)
+/* Toggle a network name in the ignored-networks list. *now_ignored (optional)
  * gets the new state. ESP_ERR_NO_MEM if the list is full. */
 esp_err_t settings_ssid_toggle(const char *ssid, bool *now_ignored);
 bool settings_ssid_ignored(const char *ssid);

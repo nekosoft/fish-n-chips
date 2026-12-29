@@ -1,8 +1,9 @@
 #!/bin/sh
 # Host-side tests (no ESP32 needed):
 #   classifier  - every signature's expected classification
-#   behaviour   - following / BLE spam / evil twin detectors, simulated time
+#   behaviour   - following / BLE spam / evil twin / deauth detectors, simulated time
 #   remoteid    - drone Remote ID decoder
+#   wifi frames - 802.11 management-frame parser (deauth, beacon)
 #   list order  - ALERT / SNIFF row order and SNIFF's sort and filter modes
 # Usage: tests/host/run.sh
 set -eu
@@ -18,9 +19,12 @@ cc $CFLAGS -DBEHAVIOUR_HOST_TEST -Icomponents/behaviour tests/host/test_behaviou
 
 cc $CFLAGS -Icomponents/remoteid tests/host/test_remoteid.c components/remoteid/remoteid.c \
     -o "$tmp/fnc_test_remoteid"
+cc $CFLAGS -Icomponents/wifi_frames tests/host/test_wifi_frames.c components/wifi_frames/wifi_frames.c \
+    -o "$tmp/fnc_test_wifi_frames"
 cc $CFLAGS -Icomponents/ui tests/host/test_list_order.c components/ui/list_order.c -o "$tmp/fnc_test_list_order"
 
 echo "== classifier"; "$tmp/fnc_test_classifier" | tail -1
 echo "== behaviour";  "$tmp/fnc_test_behaviour"
 echo "== remoteid";   "$tmp/fnc_test_remoteid" | tail -3
+echo "== wifi frames"; "$tmp/fnc_test_wifi_frames"
 echo "== list order"; "$tmp/fnc_test_list_order"

@@ -34,7 +34,7 @@ looking at.
 | Hacker tools | Flipper Zero, WiFi Pineapple | Pwnagotchi and ESP deauthers missing |
 | Evil twin | Yes | — |
 | Drone Remote ID | Matched over legacy BLE only | No Wi-Fi Remote ID; no decoding of position, serial or operator location |
-| Deauth floods | No | Needs promiscuous capture |
+| Deauth floods | Since 29 Dec: experimental, off by default (a setting): from promiscuous capture of management frames, normalised to time on each channel, with a forged check against the network's beacons | Not yet tested against a real flood |
 | Raven gunshot sensor | No | Our research found its identifiers are not in adverts; they match a range of service UUIDs. Needs a test |
 | iBeacon | No | Easy; they ship it off by default |
 | Smart speakers | No | Easy; they ship it off by default |
@@ -56,7 +56,7 @@ of these yet.
 |---|---|---|
 | Wi-Fi results were capped at the 32 strongest access points before classification | In a dense area a weak, distant camera was dropped unseen | **Fixed**: up to 96 are classified, and recognised ones are kept first |
 | A Bluetooth device kept its first classification | A SmartTag that went "away" stayed labelled as a normal one | **Fixed**: every advert is classified; see `classifier_should_relabel()` |
-| Wi-Fi sees only the access-point list | No deauth floods, Wi-Fi Remote ID, Pwnagotchi or client devices | Roadmap milestone 4 |
+| Wi-Fi sees only the access-point list | No deauth floods, Wi-Fi Remote ID, Pwnagotchi or client devices | **Partly fixed**: with the experimental deauth setting on, management frames are captured and deauth floods detected; the rest is roadmap milestone 4 |
 | Bluetooth listens passively to legacy adverts only | Names in scan responses are missed; BLE 5 extended adverts are missed, which is how many drones send Remote ID | Milestone 3 (extended adverts: enabled on the S3) |
 | The Wi-Fi scan was active | The device sent probe requests with its fixed MAC, so it could be followed | **Fixed**: the scan is passive and the device sends nothing |
 | Only three signatures have been seen on real devices | The rest are checked against documents only | Milestone 6 makes field-testing practical |

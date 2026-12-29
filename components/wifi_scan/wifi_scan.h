@@ -25,7 +25,8 @@ typedef struct {
     uint8_t match_alt;
 } wifi_scan_entry_t;
 
-/* Initialises the Wi-Fi driver in STA mode without connecting.
+/* Initialises the Wi-Fi driver in STA mode without connecting, and starts
+ * promiscuous capture if wifi_scan_set_deauth() asked for it.
  * Safe to call once at boot — scanning is started on demand. */
 esp_err_t wifi_scan_init(void);
 
@@ -33,6 +34,17 @@ esp_err_t wifi_scan_init(void);
  * forgotten; the driver stays up) or back on. Only once wifi_scan_init()
  * has run; call it from the task that starts scans. */
 void wifi_scan_set_enabled(bool on);
+/* Experimental deauth detection. `capture`: promiscuous capture of
+ * management frames (receive-only) alongside the scans, for the deauth
+ * detector; off, there is no capture at all. `hop` (with capture): also
+ * hop channels 1-13 for BEH_DEAUTH_HOP_MS between IDF scans (longer stops
+ * where the last scan heard access points), for when Bluetooth isn't
+ * sharing the radio. Applies at once. The scanner task calls it. */
+void wifi_scan_set_deauth(bool capture, bool hop);
+
+/* How long the hopper still wants before the next IDF scan; 0 when not
+ * hopping or the hopping is done. */
+uint32_t wifi_scan_hop_left_ms(void);
 
 /* Kick off a non-blocking passive scan (listens only, sends nothing). */
 esp_err_t wifi_scan_start(void);
