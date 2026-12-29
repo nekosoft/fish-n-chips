@@ -17,7 +17,7 @@ ID, Pwnagotchi and deauther beacons, probe-request counting) builds on it.
   callers pass the time, host-tested with `-DBEHAVIOUR_HOST_TEST`, alerts
   as `beh_alert_t` that the UI lists in ALERT and SNIFF.
 - The `promisc_rid` setting exists but is hidden behind
-  `-DFNC_DRONE_WIFI_RID`.
+  `-DFNC_DRONE_WIFI_RID`. This plan replaces it with a radio mode.
 - The firmware is strictly passive (no deauth, jamming or spam, ever). This
   plan keeps that: capture is receive-only.
 - This is research: privacy and legal limits aren't a design constraint
@@ -29,11 +29,11 @@ ID, Pwnagotchi and deauther beacons, probe-request counting) builds on it.
    management frames only (`WIFI_PROMIS_FILTER_MASK_MGMT`). Data frames,
    and so anything people actually send, are dropped by the radio before
    they reach our code.
-2. **Hop.** The radio hears one channel at a time. A hopper task steps
-   through channels 1 to 13 with `esp_wifi_set_channel`, roughly 250 ms a
-   channel, so a full cycle takes about 3.3 s. A flood runs at tens to
-   thousands of frames a second, so one stop on its channel is enough to
-   see it.
+2. **Hop.** The radio hears one channel at a time, so it steps through
+   channels 1 to 13. How long it stays on each, and how much radio time
+   Wi-Fi gets against Bluetooth, is what the radio mode sets (below). A
+   flood runs at tens to thousands of frames a second, so one stop on its
+   channel is enough to see it.
 3. **Parse, tiny.** The capture callback runs on the Wi-Fi driver's task,
    so it does almost nothing: read the frame-control byte, and for deauth
    (subtype `0xC`) and disassociation (`0xA`) copy the sender, receiver,
@@ -41,9 +41,9 @@ ID, Pwnagotchi and deauther beacons, probe-request counting) builds on it.
    no allocation. Beacons (`0x8`) are handled the same way (see step 5).
 4. **Detect.** A new behaviour detector, `DEAUTH`, counts frames per BSSID
    and per client over a short window, normalised to the time actually
-   spent on that channel. It raises an alert when the rate is clearly not normal traffic
-   (start at 10 frames a second against one network, or any burst sent to
-   the broadcast address, then tune against real captures).
+   spent on that channel. It raises an alert when the rate is clearly not
+   normal traffic (start at 10 frames a second against one network, or any
+   burst sent to the broadcast address, then tune against real captures).
 5. **Was it forged?** Attack tools send deauths that claim to come from
    the access point. Compare the deauth frames' RSSI with the same BSSID's
    beacons: a difference of 15 dB or more marks the alert "probably
@@ -56,16 +56,18 @@ Two open questions, answered by the spike (step 1 below), decide the
 design:
 
 - **Can promiscuous capture and `esp_wifi_scan_start` run together?** If
-  yes, keep the IDF scan for the access-point list and add capture beside
-  it. If not, the hopper replaces the IDF scan while capture is on, and
-  beacons parsed from captured frames fill the same `wifi_scan_entry_t`
-  table (SSID, BSSID, RSSI, channel, security from the RSN / WPA
-  elements). The rest of the firmware sees no difference.
+  yes, Normal mode is nearly free: capture listens while the IDF scan
+  sweeps the channels it already sweeps. If not, our own hopper replaces
+  the IDF scan in both modes, and beacons parsed from captured frames
+  fill the same `wifi_scan_entry_t` table (SSID, BSSID, RSSI, channel,
+  security from the RSN / WPA elements). In Normal it gets the same radio
+  time the IDF scan has today. The rest of the firmware sees no
+  difference.
 - **What does it cost Bluetooth?** Wi-Fi and Bluetooth share one radio and
-  time-slice it. Capture must not make the tracker detection worse:
-  measure adverts heard a minute from a known AirTag with capture off and
-  on, and tune the dwell time and coexistence settings until the drop is
-  small.
+  time-slice it. Normal mode must not make tracker detection worse:
+  measure adverts heard a minute from a known AirTag today, in Normal and
+  in Deauth watch. Normal should match today; Deauth watch's drop is
+  written down so the setting can say what it costs.
 
 ## What the person sees
 
@@ -83,11 +85,21 @@ design:
   already do (`settings_ssid_toggle`), for a network that deauths its own
   clients a lot.
 
-## The setting
+## Radio mode
 
-Capture costs Bluetooth time and battery, so it has an on / off setting,
-off by default. *Drone WiFi RID* becomes **Raw Wi-Fi capture** (keeping
-the NVS key `promisc_rid`, so nothing migrates) and is unhidden.
+Deauth detection is always on, at best effort. A setting decides how
+much radio time it gets. *Drone WiFi RID* becomes **Radio mode** (a new
+NVS key; the old `promisc_rid` is dropped) and is unhidden:
+
+| Mode | Wi-Fi time | Deauth detection | Cost |
+|---|---|---|---|
+| **Normal** (default) | the same as today | Best effort: capture runs on the time the Wi-Fi scan already has. Catches a flood that lasts a sweep or two (about 10 s); can miss a short burst. | none: Bluetooth and battery as today |
+| **Deauth watch** | more | Shorter cycle, longer stops on channels with access points, alerts sooner. | Bluetooth hears trackers less often; more battery |
+
+The numbers behind each mode (dwell per channel, cycle length, the
+coexistence preference, the alert threshold) live as constants next to
+the detector's other `BEH_` constants, so anyone who wants a different
+balance can change them in one place.
 
 ## Steps
 
@@ -101,22 +113,26 @@ Each step is a PR, and the firmware works after every one.
 2. **Frame parser** (`components/wifi_frames`, pure C): frame control,
    addresses, beacon SSID and security. Host tests with frames built byte
    by byte, plus a few from a public capture.
-3. **Capture and hopper** in `wifi_scan`, behind the setting, with the
+3. **Capture and hopper** in `wifi_scan`, on in Normal mode, with the
    queue between the callback and a normal task. If step 1 said so, the
    beacon path feeds the access-point table.
-4. **`DEAUTH` detector** in `components/behaviour`: per-BSSID counts,
-   per-client counts, time-on-channel normalisation, forged check, hold time like the evil
-   twin's (`BEH_TWIN_HOLD_MS`). Host tests with simulated time: a flood
+4. **`DEAUTH` detector** in `components/behaviour`: per-BSSID and
+   per-client counts, time-on-channel normalisation, forged check, hold
+   time like the evil twin's (`BEH_TWIN_HOLD_MS`). Host tests with simulated time: a flood
    alerts, a router kicking one client doesn't, roaming doesn't, a forged
    flood is marked.
-5. **UI**: ALERT and SNIFF rows, DETAIL page, the renamed setting. Docs: features, limits (it can't name the attacker or see
-   5 GHz), detector review.
-6. **Tune on the device**: thresholds, dwell, Bluetooth cost, battery
-   (capture keeps the receiver on more than the passive scan does).
+5. **Deauth watch mode**: the Radio mode setting, and the hopper and
+   coexistence changes for the second mode.
+6. **UI**: ALERT and SNIFF rows, DETAIL page. Docs: features (both modes
+   and what each costs), limits (it can't name the attacker or see 5 GHz;
+   Normal can miss short bursts), detector review.
+7. **Tune on the device**: thresholds and dwell for each mode, Bluetooth
+   cost, battery.
 
 Then, on the same capture path and each its own PR: Pwnagotchi and
 ESP-deauther beacons, Wi-Fi Remote ID (`FA:0B:BC` beacons and NAN, the
-French beacon), and probe requests (which devices are looking for which networks).
+French beacon), and probe requests (which devices are looking for which
+networks).
 
 ## Testing a real flood
 
@@ -134,15 +150,17 @@ flood comes from elsewhere:
 
 - **Severity**: red alert (the default above) or amber warning, since it
   targets a network rather than you.
-- **Thresholds**: the starting numbers above are guesses until step 6.
+- **Thresholds**: the starting numbers above are guesses until step 7.
+- **An Off mode**: only if step 1 shows Normal costs Bluetooth or battery
+  something after all.
 - **Channels**: 1 to 13 suits Europe. Elsewhere 12 and 13 may not be
   allowed to transmit on, but listening on them is fine.
 
 ## Done when
 
-- With *Raw Wi-Fi capture* on, a flood against a nearby network raises a
-  `DEAUTH` alert within a few seconds, and normal deauths (a client
-  leaving, roaming) don't.
-- With it off, the board behaves exactly as today.
-- Bluetooth tracker detection is not noticeably worse with it on.
+- In Normal mode, a flood that lasts 10 s against a nearby network raises
+  a `DEAUTH` alert, and Bluetooth tracker detection and battery life are
+  as today.
+- In Deauth watch, a flood raises the alert within a few seconds.
+- In both, normal deauths (a client leaving, roaming) don't alert.
 - The board still transmits nothing.
