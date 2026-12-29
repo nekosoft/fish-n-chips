@@ -17,6 +17,7 @@ static const char *TAG = "wifi_scan";
 static wifi_scan_entry_t s_results[WIFI_SCAN_MAX_RESULTS];
 static size_t s_result_count = 0;
 static bool s_done = false;
+static volatile bool s_enabled = false; /* started, and not switched off since */
 static SemaphoreHandle_t s_lock = NULL;
 
 static void on_scan_done(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -30,6 +31,10 @@ static void on_scan_done(void *arg, esp_event_base_t base, int32_t id, void *dat
      * access points strongest first, so a cap here would drop the weak, far
      * ones before they were ever classified. wifi_ap_record_t is ~160 B in
      * IDF 5.5 and the esp_event task stack is ~2.3 KB, so use the heap. */
+    if (!s_enabled) { /* the scan that switching Wi-Fi off stopped: drop it */
+        esp_wifi_clear_ap_list();
+        return;
+    }
     uint16_t found = 0;
     esp_wifi_scan_get_ap_num(&found);
     uint16_t n = found < WIFI_SCAN_READ_MAX ? found : WIFI_SCAN_READ_MAX;
@@ -106,27 +111,39 @@ static void on_scan_done(void *arg, esp_event_base_t base, int32_t id, void *dat
     ESP_LOGD(TAG, "scan done: %u APs, %u recognised", n, matched);
 }
 
+/* Errors are returned rather than fatal: the scanner may start Wi-Fi long
+ * after boot, and then a failure should leave Wi-Fi off, not crash. */
 esp_err_t wifi_scan_init(void)
 {
-    s_lock = xSemaphoreCreateMutex();
-    if (!s_lock)
+    SemaphoreHandle_t lock = xSemaphoreCreateMutex();
+    if (!lock)
         return ESP_ERR_NO_MEM;
 
-    ESP_ERROR_CHECK(esp_netif_init());
+    esp_err_t err = esp_netif_init();
+    if (err != ESP_OK)
+        return err;
     /* It's fine if the default event loop already exists; the espnow module may have created it. */
-    esp_err_t ev = esp_event_loop_create_default();
-    if (ev != ESP_OK && ev != ESP_ERR_INVALID_STATE)
-        return ev;
+    err = esp_event_loop_create_default();
+    if (err != ESP_OK && err != ESP_ERR_INVALID_STATE)
+        return err;
 
-    esp_netif_create_default_wifi_sta();
+    if (!esp_netif_create_default_wifi_sta())
+        return ESP_ERR_NO_MEM;
 
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
-    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-    ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
-    ESP_ERROR_CHECK(esp_wifi_start());
-
-    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_SCAN_DONE, on_scan_done, NULL));
+    err = esp_wifi_init(&cfg);
+    if (err == ESP_OK)
+        err = esp_wifi_set_storage(WIFI_STORAGE_RAM);
+    if (err == ESP_OK)
+        err = esp_wifi_set_mode(WIFI_MODE_STA);
+    if (err == ESP_OK)
+        err = esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_SCAN_DONE, on_scan_done, NULL);
+    if (err == ESP_OK)
+        err = esp_wifi_start();
+    if (err != ESP_OK)
+        return err;
+    s_lock = lock;
+    s_enabled = true;
 
     ESP_LOGI(TAG, "wifi init OK");
     return ESP_OK;
@@ -167,6 +184,27 @@ size_t wifi_scan_get_results(wifi_scan_entry_t *out, size_t max)
     memcpy(out, s_results, n * sizeof(wifi_scan_entry_t));
     xSemaphoreGive(s_lock);
     return n;
+}
+
+void wifi_scan_set_enabled(bool on)
+{
+    if (!s_lock || on == s_enabled) /* never started, or already so */
+        return;
+    s_enabled = on;
+    if (on) {
+        ESP_LOGI(TAG, "Wi-Fi on");
+        return;
+    }
+    /* Only the scanning stops; the driver stays started. Stopping it
+     * (esp_wifi_stop) and starting it again allocates afresh, and on the
+     * board in a busy place that failed for want of internal RAM. Not
+     * connected and not scanning, Wi-Fi asks for no radio time. */
+    esp_wifi_scan_stop();
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    s_result_count = 0;
+    s_done = false;
+    xSemaphoreGive(s_lock);
+    ESP_LOGI(TAG, "Wi-Fi off");
 }
 
 bool wifi_scan_done(void)

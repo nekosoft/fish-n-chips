@@ -87,7 +87,8 @@ from anywhere.
 - **SETTINGS**: screen timeout, character (cat or fish), start surveillance
   mode, **Take the tour >** (a two-minute guided demo of the buttons, the
   screens and what the alerts mean, ending with feeding your fish or cat),
-  **Radios** (off to start: see below), and **Ignored (n) >**:
+  **Radios** (off, on, Wi-Fi only or BT only; off to start: see below),
+  and **Ignored (n) >**:
   a list of everything you've told it to ignore (network names, then
   devices, named by what they were), to stop ignoring one at a time or
   clear them all, in case something was ignored by accident. Last,
@@ -107,9 +108,19 @@ shows how long it lasted. Surveillance mode carries on after a restart.
 **The radios start off.** A new (or erased) board is a pet only: Wi-Fi
 and Bluetooth are never started, nothing is detected, the top bar says
 *radios off* and ALERT and SNIFF say so too. To start detecting, set
-**Radios** to *on* in SETTINGS; the board restarts and starts listening,
-and remembers that. Turn them off again whenever you just want the fish:
-the battery lasts much longer.
+**Radios** in SETTINGS (hold top to step through the values); it takes
+effect at once, no restart, and is remembered:
+
+- **off**: neither radio listens; the battery lasts much longer.
+- **on**: Wi-Fi and Bluetooth, everything it can detect.
+- **Wi-Fi only**: Bluetooth is off, so trackers (and *following*)
+  aren't detected.
+- **BT only**: Wi-Fi is off, so Wi-Fi cameras and
+  networks aren't detected.
+
+With one radio off, ALERT and SNIFF say which along the bottom, and the
+home screen's top bar says so while all is quiet. What the radio that went
+off had heard is cleared.
 
 **What is this?** Open any row in ALERT or SNIFF (tap it again once it is
 selected, or hold the top button) for a detail screen with two pages:

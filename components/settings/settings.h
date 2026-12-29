@@ -10,11 +10,14 @@
  *                default) or the night-market cat
  *   promisc_rid  allow promiscuous Wi-Fi capture for drone Remote ID
  *                (stored now, used by Phase 6)
- *   radios_off   pet only: Wi-Fi and Bluetooth are never started, so
- *                nothing is detected and the battery lasts much longer.
- *                On by default: a new or erased board listens to nothing
- *                until its owner turns the radios on. Read at boot;
- *                changing it restarts the board.
+ *   radios       which radios listen (radios_t): off, on (both), Wi-Fi only
+ *                or Bluetooth only. Off is the pet only: neither radio is
+ *                started, nothing is detected and the battery lasts much
+ *                longer. Off by default: a new or erased board listens to
+ *                nothing until its owner turns the radios on. Applies at
+ *                once (the scanner starts a radio the first time it is
+ *                wanted). Older firmware stored a bool, `radios_off`: read
+ *                once if `radios` isn't there yet.
  *   stakeout     surveillance mode: a dim screen that lights up when
  *                something is caught. Kept across restarts, so a day-long
  *                battery run carries on after a reset.
@@ -46,6 +49,12 @@
 #define SETTINGS_TIMEOUT_DEFAULT 1 /* 1 min */
 extern const uint16_t SETTINGS_TIMEOUTS_S[SETTINGS_TIMEOUT_COUNT];
 
+/* Which radios listen. */
+typedef enum { RADIOS_OFF = 0, RADIOS_ON, RADIOS_WIFI, RADIOS_BT, RADIOS_COUNT } radios_t;
+extern const char *const SETTINGS_RADIOS_NAMES[RADIOS_COUNT];
+#define RADIOS_WIFI_ON(r) ((r) == RADIOS_ON || (r) == RADIOS_WIFI)
+#define RADIOS_BT_ON(r)   ((r) == RADIOS_ON || (r) == RADIOS_BT)
+
 /* Home-screen character. */
 typedef enum { CHARACTER_CAT = 0, CHARACTER_FISH, CHARACTER_COUNT } character_t;
 extern const char *const SETTINGS_CHARACTER_NAMES[CHARACTER_COUNT];
@@ -55,7 +64,7 @@ typedef struct {
     uint8_t character;      /* character_t */
     bool promisc_rid;
     bool stakeout;
-    bool radios_off;
+    uint8_t radios; /* radios_t */
 } settings_t;
 
 typedef struct {
@@ -77,7 +86,7 @@ esp_err_t settings_cycle_character(void);
 esp_err_t settings_set_character(character_t c);
 esp_err_t settings_set_promisc_rid(bool on);
 esp_err_t settings_set_stakeout(bool on);
-esp_err_t settings_set_radios_off(bool off);
+esp_err_t settings_set_radios(radios_t r);
 
 /* The stored surveillance run record (all zero if there never was one). */
 const settings_run_t *settings_run(void);

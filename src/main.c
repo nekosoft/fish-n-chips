@@ -46,19 +46,12 @@ void app_main(void)
     ESP_ERROR_CHECK(display_init(upside_down));
     ESP_ERROR_CHECK(input_init(upside_down));
 
-    if (settings_get()->radios_off) {
-        /* Pet only: neither radio is powered up, so nothing is heard and
-         * nothing is detected, and the battery lasts much longer. */
-        ESP_LOGI(TAG, "radios off");
-    } else {
-        ESP_ERROR_CHECK(wifi_scan_init());
-
-        /* BLE host init can share the controller with Wi-Fi via coexistence. */
-        ESP_ERROR_CHECK(ble_scan_init());
-
-        /* Keep both radios scanning in the background, whatever is on screen. */
-        ESP_ERROR_CHECK(scanner_start());
-    }
+    /* Keep the chosen radios scanning in the background, whatever is on
+     * screen. Off (pet only): neither radio is powered up, so nothing is
+     * heard and nothing is detected, and the battery lasts much longer;
+     * SETTINGS can turn them on later without a restart. */
+    uint8_t radios = settings_get()->radios;
+    ESP_ERROR_CHECK(scanner_set_radios(RADIOS_WIFI_ON(radios), RADIOS_BT_ON(radios)));
 
     ESP_ERROR_CHECK(ui_start());
 

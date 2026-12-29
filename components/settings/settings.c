@@ -12,6 +12,7 @@ static const char *TAG = "settings";
 
 const uint16_t SETTINGS_TIMEOUTS_S[SETTINGS_TIMEOUT_COUNT] = {30, 60, 300, 0};
 const char *const SETTINGS_CHARACTER_NAMES[CHARACTER_COUNT] = {"cat", "fish"};
+const char *const SETTINGS_RADIOS_NAMES[RADIOS_COUNT] = {"off", "on", "Wi-Fi only", "BT only"};
 
 static settings_t s_settings;
 static settings_run_t s_run;
@@ -105,7 +106,7 @@ esp_err_t settings_init(void)
         .character = CHARACTER_FISH,
         .promisc_rid = false,
         .stakeout = false,
-        .radios_off = true, /* off until the owner turns them on */
+        .radios = RADIOS_OFF, /* off until the owner turns them on */
     };
     memset(&s_run, 0, sizeof(s_run));
     s_mine_n = 0;
@@ -120,7 +121,11 @@ esp_err_t settings_init(void)
             s_settings.character = ch;
         s_settings.promisc_rid = load_bool(h, "promisc_rid", s_settings.promisc_rid);
         s_settings.stakeout = load_bool(h, "stakeout", s_settings.stakeout);
-        s_settings.radios_off = load_bool(h, "radios_off", s_settings.radios_off);
+        uint8_t r;
+        if (nvs_get_u8(h, "radios", &r) == ESP_OK && r < RADIOS_COUNT)
+            s_settings.radios = r;
+        else if (!load_bool(h, "radios_off", true))
+            s_settings.radios = RADIOS_ON; /* older firmware's on */
         size_t run_len = sizeof(s_run);
         if (nvs_get_blob(h, "run", &s_run, &run_len) != ESP_OK || run_len != sizeof(s_run))
             memset(&s_run, 0, sizeof(s_run));
@@ -137,9 +142,10 @@ esp_err_t settings_init(void)
         nvs_close(h);
     } /* else: first boot, namespace doesn't exist yet -> defaults */
     behaviour_set_mine((const uint8_t(*)[6])s_mine, s_mine_n);
-    ESP_LOGI(TAG, "screen_timeout=%us character=%s promisc_rid=%d stakeout=%d radios_off=%d mine=%u",
+    ESP_LOGI(TAG, "screen_timeout=%us character=%s promisc_rid=%d stakeout=%d radios=%s mine=%u",
              SETTINGS_TIMEOUTS_S[s_settings.screen_timeout], SETTINGS_CHARACTER_NAMES[s_settings.character],
-             s_settings.promisc_rid, s_settings.stakeout, s_settings.radios_off, (unsigned)(s_mine_n + s_ssid_n));
+             s_settings.promisc_rid, s_settings.stakeout, SETTINGS_RADIOS_NAMES[s_settings.radios],
+             (unsigned)(s_mine_n + s_ssid_n));
     if (s_run.minutes)
         ESP_LOGI(TAG, "last surveillance run: %u min, %u caught, battery %u%%", s_run.minutes, s_run.catches,
                  s_run.battery);
@@ -177,10 +183,12 @@ esp_err_t settings_set_promisc_rid(bool on)
     return save_bool("promisc_rid", on);
 }
 
-esp_err_t settings_set_radios_off(bool off)
+esp_err_t settings_set_radios(radios_t r)
 {
-    s_settings.radios_off = off;
-    return save_bool("radios_off", off);
+    if (r >= RADIOS_COUNT)
+        return ESP_ERR_INVALID_ARG;
+    s_settings.radios = (uint8_t)r;
+    return save_u8("radios", s_settings.radios);
 }
 
 esp_err_t settings_set_stakeout(bool on)

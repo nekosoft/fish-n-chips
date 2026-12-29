@@ -35,7 +35,7 @@ On the docs site, the README's screen and controls sections follow.
 | Start surveillance > | — | — | Opens surveillance mode: dim screen, lights up on a catch. Hold bottom to exit. |
 | (Drone WiFi RID) | on / off | off | Hidden until Wi-Fi Remote ID capture exists (roadmap milestone 4); build with `-DFNC_DRONE_WIFI_RID` to show it and its legal notice. |
 | Take the tour > | — | — | A guided demo over the real screens: press the button it asks for and it really happens (the frame moves, SNIFF opens and its cursor steps down, back goes back). Shows what quiet / amber / red mean, where surveillance mode is, then you choose the fish or the cat and feed it. Hold bottom to leave. |
-| Radios | on / off | off | Wi-Fi and Bluetooth listening. Off, the board is a pet only and detects nothing. Changing it restarts the board. |
+| Radios | off / on / Wi-Fi only / BT only | off | Which radios listen. Off, the board is a pet only and detects nothing. Wi-Fi only misses trackers and *following*; BT only misses Wi-Fi cameras and networks. Takes effect at once, no restart; a radio switched off forgets what it heard. |
 | Ignored (n) > | — | — | Opens the list of ignored network names and devices: stop ignoring one (hold top, confirm) or Clear all. |
 | About > | — | — | The firmware's name, version and author, its licence and where the source is. A tap or hold bottom closes it. |
 

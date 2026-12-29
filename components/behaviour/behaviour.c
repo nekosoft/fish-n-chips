@@ -493,6 +493,27 @@ size_t behaviour_alerts(beh_alert_t *out, size_t max, uint32_t now_ms)
     return n;
 }
 
+/* ------------------------------------------------------------ radio off */
+
+void behaviour_forget_ble(void)
+{
+    LOCK();
+    memset(s_follow, 0, sizeof(s_follow));
+    memset(s_spam, 0, sizeof(s_spam));
+    s_spam_active = false;
+    s_spam_senders = 0;
+    UNLOCK();
+}
+
+void behaviour_forget_wifi(void)
+{
+    LOCK();
+    s_twin_n = 0;
+    s_news_n = 0;
+    memset(s_aps, 0, sizeof(s_aps));
+    UNLOCK();
+}
+
 /* ------------------------------------------------------------ mine */
 
 void behaviour_set_mine(const uint8_t (*addrs)[6], size_t n)

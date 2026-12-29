@@ -255,6 +255,26 @@ static void news_scenarios(void)
     check("news: one address open and secured is a clone", news(BEH_NEWS_CLONE, t0 + SEC(4), NULL) == 2);
 }
 
+/* A radio switched off: what it heard stops alerting at once. */
+static void forget_scenarios(void)
+{
+    uint8_t tag[6];
+    addr_of(tag, 90);
+    uint32_t t0 = MIN(55000);
+    for (uint32_t t = 0; t <= MIN(21); t += SEC(30))
+        behaviour_ble_seen(tag, SIG_CAT_AIRTAG, -60, t0 + t);
+    check("forget: following before Bluetooth goes off", count(BEH_ALERT_FOLLOWING, t0 + MIN(21), NULL) == 1);
+    behaviour_forget_ble();
+    check("forget: no following once Bluetooth is off", count(BEH_ALERT_FOLLOWING, t0 + MIN(21), NULL) == 0);
+
+    const uint8_t v1[6] = {0x3C, 0x71, 0xBF, 8, 0, 1}, la[6] = {0x02, 0x11, 0x22, 8, 0, 2};
+    beh_ap_t twin[] = {{"Lobby", v1, false, -60, 1}, {"Lobby", la, true, -60, 6}};
+    behaviour_wifi_scan(twin, 2, t0 + MIN(22));
+    check("forget: twin before Wi-Fi goes off", count(BEH_ALERT_EVIL_TWIN, t0 + MIN(22), NULL) == 1);
+    behaviour_forget_wifi();
+    check("forget: no twin once Wi-Fi is off", count(BEH_ALERT_EVIL_TWIN, t0 + MIN(22), NULL) == 0);
+}
+
 int main(void)
 {
     behaviour_init();
@@ -262,6 +282,7 @@ int main(void)
     spam_scenarios();
     twin_scenarios();
     news_scenarios();
+    forget_scenarios();
     printf("\n%d/%d passed\n", s_total - s_fails, s_total);
     return s_fails != 0;
 }

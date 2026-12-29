@@ -115,6 +115,12 @@ size_t behaviour_wifi_news(beh_news_t *out, size_t max, uint32_t now_ms);
 /* Current alerts, most serious first (following, spam, strong twin, weak twin). */
 size_t behaviour_alerts(beh_alert_t *out, size_t max, uint32_t now_ms);
 
+/* A radio was switched off: forget what it heard (Bluetooth: trackers
+ * with you, popup spam; Wi-Fi: twins, news, the access points seen), so
+ * nothing it heard keeps alerting. */
+void behaviour_forget_ble(void);
+void behaviour_forget_wifi(void);
+
 /* "Mine": replace the whole list (e.g. after loading from NVS). */
 void behaviour_set_mine(const uint8_t (*addrs)[6], size_t n);
 bool behaviour_is_mine(const uint8_t addr[6]);

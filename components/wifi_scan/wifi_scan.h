@@ -29,6 +29,11 @@ typedef struct {
  * Safe to call once at boot — scanning is started on demand. */
 esp_err_t wifi_scan_init(void);
 
+/* Wi-Fi switched off (the scan stops, none is started, the results are
+ * forgotten; the driver stays up) or back on. Only once wifi_scan_init()
+ * has run; call it from the task that starts scans. */
+void wifi_scan_set_enabled(bool on);
+
 /* Kick off a non-blocking passive scan (listens only, sends nothing). */
 esp_err_t wifi_scan_start(void);
 
