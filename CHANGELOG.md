@@ -14,8 +14,8 @@ Changed
   BT only. Off is still the default. It
   takes effect at once: no restart. Booting with the radios off still
   starts nothing; a radio is set up the first time it is wanted, and
-  after that only switched on and off (Wi-Fi is stopped, the Bluetooth
-  observer stops; NimBLE is never shut down).
+  after that only switched on and off (Wi-Fi stops scanning, the
+  Bluetooth observer stops; neither driver is shut down).
 - A radio switched off forgets what it heard: its devices leave SNIFF and
   ALERT, and following, popup-spam and evil-twin alerts from it stop.
 - With one radio off, ALERT and SNIFF say which along the bottom, an empty
@@ -24,6 +24,13 @@ Changed
 - The setting is stored under a new key; a board that had the radios on
   starts in *on*.
 - The log says when the radios change, with the free internal heap.
+
+Fixed
+- T-Display S3: in a busy place (200+ access points) the internal heap
+  was down to under 200 bytes with both radios on. Wi-Fi and Bluetooth
+  buffers now live in PSRAM, which leaves about 37 KB free.
+- A radio that fails to start logs it and stays off, rather than
+  restarting the board.
 
 ### SNIFF sort and filter (2026-12-29)
 

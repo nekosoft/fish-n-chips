@@ -77,7 +77,7 @@ lets `tests/host/run.sh` compile and test them on a laptop.
 | `input` | 10 | on interrupt | Debounces the two buttons, emits press / release / long events. |
 | `touch` (S3) | 9 | polling | Reads the CST816S, filters phantom touches, emits the same events with screen coordinates. |
 | `ui` | 5 | 100 ms | Drains the input queue, re-assesses surroundings every 0.5 s, draws the current screen. |
-| `scanner` | 4 | 500 ms | Owns the radios: initialises each the first time the Radios setting wants it, then switches it on and off (Wi-Fi with `esp_wifi_start` / `esp_wifi_stop`, Bluetooth by starting and stopping the observer; NimBLE is never shut down). Starts the BLE observer once the host is ready; starts the next Wi-Fi scan when the last is done (at most every 4 s) and restarts one stalled for 20 s. |
+| `scanner` | 4 | 500 ms | Owns the radios: initialises each the first time the Radios setting wants it, then switches it on and off (Wi-Fi by starting scans or not, Bluetooth by starting and stopping the observer; neither driver is ever shut down). Starts the BLE observer once the host is ready; starts the next Wi-Fi scan when the last is done (at most every 4 s) and restarts one stalled for 20 s. |
 | NimBLE host | IDF | on advert | Runs the advert callback: table update, classify, feed behaviour. |
 | Wi-Fi event loop | IDF | on scan done | Copies results, classifies each access point, feeds behaviour. |
 
