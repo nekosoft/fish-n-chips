@@ -17,7 +17,8 @@ ID, Pwnagotchi and deauther beacons, probe-request counting) builds on it.
   callers pass the time, host-tested with `-DBEHAVIOUR_HOST_TEST`, alerts
   as `beh_alert_t` that the UI lists in ALERT and SNIFF.
 - The `promisc_rid` setting exists but is hidden behind
-  `-DFNC_DRONE_WIFI_RID`. This plan replaces it with *Deauth watch*.
+  `-DFNC_DRONE_WIFI_RID`. This plan replaces it with an experimental
+  deauth detection setting.
 - The **Radios** setting turns Wi-Fi and Bluetooth listening on or off
   (off to start).
 - The firmware is strictly passive (no deauth, jamming or spam, ever). This
@@ -33,7 +34,7 @@ ID, Pwnagotchi and deauther beacons, probe-request counting) builds on it.
    they reach our code.
 2. **Hop.** The radio hears one channel at a time, so it steps through
    channels 1 to 13. How long it stays on each, and how much radio time
-   Wi-Fi gets against Bluetooth, is what *Deauth watch* changes (below). A
+   Wi-Fi gets against Bluetooth, depends on the setting (below). A
    flood runs at tens to thousands of frames a second, so one stop on its
    channel is enough to see it.
 3. **Parse, tiny.** The capture callback runs on the Wi-Fi driver's task,
@@ -58,19 +59,18 @@ Two open questions, answered by the spike (step 1 below), decide the
 design:
 
 - **Can promiscuous capture and `esp_wifi_scan_start` run together?** If
-  yes, normal scanning gets deauth detection nearly free: capture listens
+  yes, *on* gets deauth detection nearly free: capture listens
   while the IDF scan sweeps the channels it already sweeps. If not, our
   own hopper replaces the IDF scan, and beacons parsed from captured frames
   fill the same `wifi_scan_entry_t` table (SSID, BSSID, RSSI, channel,
   security from the RSN / WPA elements), with the same radio time the IDF
-  scan has today unless *Deauth watch* is on. The rest of the firmware sees no
+  scan has today unless the setting is *watch*. The rest of the firmware sees no
   difference.
 - **What does it cost Bluetooth?** Wi-Fi and Bluetooth share one radio and
-  time-slice it. Normal scanning must not make tracker detection worse:
-  measure adverts heard a minute from a known AirTag today, with capture
-  in normal scanning, and with Deauth watch on. Normal scanning should
-  match today; Deauth watch's drop is written down so the setting can say
-  what it costs.
+  time-slice it. *on* must not make tracker detection worse: measure
+  adverts heard a minute from a known AirTag with the setting off, on and
+  watch. *on* should match off; *watch*'s drop is written down so the
+  setting can say what it costs.
 
 ## What the person sees
 
@@ -88,24 +88,29 @@ design:
   already do (`settings_ssid_toggle`), for a network that deauths its own
   clients a lot.
 
-## Normal scanning and Deauth watch
+## The setting: experimental, off by default
 
-Deauth detection is part of normal scanning: whenever **Radios** is on,
-it runs at best effort, with nothing to turn on. For people who want to
-detect deauths specifically, a new **Deauth watch** setting (on / off,
-off by default) gives it more radio time. It replaces the hidden *Drone
-WiFi RID* row (a new NVS key; the old `promisc_rid` is dropped).
+Deauth detection is an **experimental** feature with its own SETTINGS
+row, off by default. It replaces the hidden *Drone WiFi RID* row (a new
+NVS key; the old `promisc_rid` is dropped). Three values:
 
-| | Wi-Fi time | Deauth detection | Cost |
+| Value | Wi-Fi time | Deauth detection | Cost |
 |---|---|---|---|
-| **Radios on** (normal scanning) | the same as today | Best effort: capture runs on the time the Wi-Fi scan already has. Catches a flood that lasts a sweep or two (about 10 s); can miss a short burst. | none: Bluetooth and battery as today |
-| **+ Deauth watch on** | more | Shorter cycle, longer stops on channels with access points, alerts sooner. | Bluetooth hears trackers less often; more battery |
+| **off** (default) | as today | none: no capture, the board behaves as before | none |
+| **on** | the same as today | Best effort: capture runs on the time the Wi-Fi scan already has. Catches a flood that lasts a sweep or two (about 10 s); can miss a short burst. | none: Bluetooth and battery as today |
+| **watch** | more | Shorter cycle, longer stops on channels with access points, alerts sooner. | Bluetooth hears trackers less often; more battery |
 
-With **Radios** off, nothing listens, as today.
+It needs **Radios** on; with Radios off nothing listens, as today.
 
-The numbers behind both (dwell per channel, cycle length, the
-coexistence preference, the alert threshold) live as constants next to
-the detector's other `BEH_` constants, so anyone who wants a different
+It says it's experimental wherever it shows: in the row's label, on a
+short confirm page the first time it's turned on (untested against real
+attacks, can miss floods or alert on busy networks, *watch* costs
+Bluetooth and battery), on the DETAIL page of a DEAUTH alert, and in the
+docs.
+
+The numbers behind it (dwell per channel, cycle length, the coexistence
+preference, the alert threshold) live as constants next to the
+detector's other `BEH_` constants, so anyone who wants a different
 balance can change them in one place.
 
 ## Steps
@@ -120,7 +125,7 @@ Each step is a PR, and the firmware works after every one.
 2. **Frame parser** (`components/wifi_frames`, pure C): frame control,
    addresses, beacon SSID and security. Host tests with frames built byte
    by byte, plus a few from a public capture.
-3. **Capture and hopper** in `wifi_scan`, part of normal scanning, with the
+3. **Capture and hopper** in `wifi_scan`, running when the setting is on, with the
    queue between the callback and a normal task. If step 1 said so, the
    beacon path feeds the access-point table.
 4. **`DEAUTH` detector** in `components/behaviour`: per-BSSID and
@@ -128,13 +133,15 @@ Each step is a PR, and the firmware works after every one.
    time like the evil twin's (`BEH_TWIN_HOLD_MS`). Host tests with simulated time: a flood
    alerts, a router kicking one client doesn't, roaming doesn't, a forged
    flood is marked.
-5. **Deauth watch**: the setting, and the hopper and coexistence changes
-   it switches on.
-6. **UI**: ALERT and SNIFF rows, DETAIL page. Docs: features (Deauth
-   watch and what it costs), limits (it can't name the attacker or see
-   5 GHz; normal scanning can miss short bursts), detector review.
-7. **Tune on the device**: thresholds and dwell, with and without Deauth
-   watch; Bluetooth cost; battery.
+5. **The setting**: off / on / watch, the confirm page, and the hopper
+   and coexistence changes *watch* switches on.
+6. **UI**: ALERT and SNIFF rows, DETAIL page. Docs: features (the
+   setting, marked experimental, and what each value costs), limits (it
+   can't name the attacker or see 5 GHz; *on* can miss short bursts),
+   detector review.
+7. **Tune on the device**: thresholds and dwell for *on* and *watch*;
+   Bluetooth cost; battery. It stays experimental until a real flood has
+   been caught.
 
 Then, on the same capture path and each its own PR: Pwnagotchi and
 ESP-deauther beacons, Wi-Fi Remote ID (`FA:0B:BC` beacons and NAN, the
@@ -158,17 +165,15 @@ flood comes from elsewhere:
 - **Severity**: red alert (the default above) or amber warning, since it
   targets a network rather than you.
 - **Thresholds**: the starting numbers above are guesses until step 7.
-- **Turning it off**: only if step 1 shows deauth detection in normal
-  scanning costs Bluetooth or battery something after all.
 - **Channels**: 1 to 13 suits Europe. Elsewhere 12 and 13 may not be
   allowed to transmit on, but listening on them is fine.
 
 ## Done when
 
-- With **Radios** on, a flood that lasts 10 s against a nearby network
-  raises a `DEAUTH` alert, and Bluetooth tracker detection and battery
-  life are as today.
-- With **Deauth watch** on too, a flood raises the alert within a few
-  seconds.
+- With the setting off, the board behaves exactly as before.
+- On *on*, a flood that lasts 10 s against a nearby network raises a
+  `DEAUTH` alert, and Bluetooth tracker detection and battery life are as
+  with it off.
+- On *watch*, a flood raises the alert within a few seconds.
 - Either way, normal deauths (a client leaving, roaming) don't alert.
 - The board still transmits nothing.
