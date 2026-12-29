@@ -21,6 +21,7 @@
 #include "wifi_scan.h"
 #include "ble_scan.h"
 #include "art.gen.h"
+#include "list_order.h"
 #include "sigs.gen.h"
 #include "behaviour.h"
 #include "classifier.h"
@@ -1468,8 +1469,11 @@ static void home_input(const input_event_t *ev)
 /* ---------- ALERT / SNIFF lists ----------
  *   ALERT  behaviour alerts (red, pinned), then matches by severity then
  *          RSSI; mine last. Big text: severity bar, icon, label, RSSI, age.
- *   SNIFF  every device by RSSI. Small text: radio, name/SSID/MAC, RSSI,
- *          age, match. For checking signatures in the field.
+ *   SNIFF  every device, matches first, then by RSSI. Small text: radio,
+ *          name/SSID/MAC, RSSI, age, match. For checking signatures in the
+ *          field. A mode row pinned at the top changes the order within
+ *          each group (weakest first, A-Z, Z-A) or shows one radio only
+ *          (list_order.h). Back to strongest first at power-on.
  */
 
 #define ROWS_MAX (BLE_SCAN_MAX_RESULTS + WIFI_SCAN_MAX_RESULTS + ALERTS_MAX + BEH_NEWS_MAX)
@@ -1486,25 +1490,43 @@ typedef struct {
     char ssid[33];          /* twin: the network name */
     bool has_addr;          /* `addr` valid (BLE address or Wi-Fi BSSID): can be ignored */
     bool mine;              /* ignored by the user: grey bar, sorted last */
+    bool unnamed;           /* id is a bare address or <hidden>: sorted after names */
     uint8_t addr[6];        /* NimBLE order */
 } row_t;
 
 static row_t s_rows[ROWS_MAX];
 static size_t s_rows_n;                  /* rows from the last tick, for input handling */
 static int s_rows_top, s_rows_row_h = 1; /* first visible row and row height, for touch */
+static int s_rows_y0;                    /* y of the first device row, for touch */
 
-/* Higher sorts first: behaviour alerts, then matches by severity and
- * signal, then (SNIFF) unmatched devices by signal; ignored ones last. */
-static int row_rank(const row_t *r)
+/* SNIFF's sort / filter mode. In RAM only: power-on is always strongest first. */
+static sniff_mode_t s_sniff_mode = SNIFF_STRONGEST;
+/* s_list_sel on SNIFF's mode row. */
+#define SEL_MODE_ROW (-1)
+
+/* Higher sorts first: behaviour alerts, then matches by severity, then
+ * (SNIFF) unmatched devices; ignored ones last. Within a group the order
+ * is by signal, or whatever SNIFF's mode says. */
+static int row_group(const row_t *r)
 {
     if (r->alert)
-        return 100000;
-    if (r->twin) /* with the info matches, above unmatched devices */
-        return r->mine ? -40000 : 10000;
-    int rank = r->rssi;
-    if (r->cat != SIG_CAT_NONE)
-        rank += 10000 + sig_severities[r->cat] * 1000;
-    return r->mine ? rank - 50000 : rank;
+        return 1000;
+    int g = 0; /* unmatched */
+    if (r->twin)
+        g = 25; /* above info matches, below warn and alert ones */
+    else if (r->cat != SIG_CAT_NONE)
+        g = 20 + sig_severities[r->cat] * 10;
+    return r->mine ? g - 100 : g;
+}
+
+static void row_key(const row_t *r, list_key_t *k)
+{
+    k->group = row_group(r);
+    k->rssi = (r->alert || r->twin) ? 0 : r->rssi;
+    k->name = r->twin ? r->ssid : r->cat != SIG_CAT_NONE ? sig_labels[r->cat] : r->id;
+    k->unnamed = r->unnamed && r->cat == SIG_CAT_NONE;
+    k->wifi = r->radio == 'W' || r->twin;
+    k->bt = r->radio == 'B';
 }
 
 static size_t collect_rows(bool sniff)
@@ -1572,6 +1594,7 @@ static size_t collect_rows(bool sniff)
         r->rssi = w->rssi;
         r->age_ms = age;
         snprintf(r->id, sizeof(r->id), "%s", w->ssid[0] ? w->ssid : "<hidden>");
+        r->unnamed = !w->ssid[0];
     }
     for (size_t i = 0; i < bn; i++) {
         const ble_scan_entry_t *b = &s_ble[i];
@@ -1592,14 +1615,28 @@ static size_t collect_rows(bool sniff)
             snprintf(r->id, sizeof(r->id), "%s", b->name);
         else
             snprintf(r->id, sizeof(r->id), "%02X%02X%02X", b->addr[2], b->addr[1], b->addr[0]); /* last 3 bytes */
+        r->unnamed = !b->name[0];
     }
+
+    sniff_mode_t mode = sniff ? s_sniff_mode : SNIFF_STRONGEST;
+    list_key_t ka, kb;
+    size_t kept = 0;
+    for (size_t i = 0; i < n; i++) {
+        row_key(&s_rows[i], &ka);
+        if (sniff_mode_keeps(mode, &ka))
+            s_rows[kept++] = s_rows[i];
+    }
+    n = kept;
 
     /* Insertion sort; n <= 70. */
     for (size_t i = 1; i < n; i++) {
         row_t tmp = s_rows[i];
-        int key = row_rank(&tmp);
+        row_key(&tmp, &ka);
         size_t j = i;
-        while (j > 0 && row_rank(&s_rows[j - 1]) < key) {
+        while (j > 0) {
+            row_key(&s_rows[j - 1], &kb);
+            if (list_key_cmp(mode, &kb, &ka) <= 0)
+                break;
             s_rows[j] = s_rows[j - 1];
             j--;
         }
@@ -1623,29 +1660,42 @@ static void list_tick(bool sniff)
     /* Row: severity bar (x 1..4), 8x8 icon at scale `sc` (x 6..), text. */
     const int icon_x = 6;
     const int text_x = icon_x + 8 * sc + 2;
-    int rows_visible = content_h() / row_h;
+    /* SNIFF: the mode row stays at the top; the devices scroll below it. */
+    const int mode_rows = sniff ? 1 : 0;
+    int rows_visible = content_h() / row_h - mode_rows;
     int cols = (content_w() - text_x) / (FONT_CELL_W * sc);
     if (cols > 60)
         cols = 60;
 
-    if (n == 0)
+    if (sniff) { /* the mode row sits between the last device and the first */
+        if (s_list_sel < SEL_MODE_ROW)
+            s_list_sel = n ? (int)n - 1 : SEL_MODE_ROW; /* up past the mode row */
+        else if (s_list_sel > 0 && s_list_sel >= (int)n)
+            s_list_sel = SEL_MODE_ROW; /* down past the end */
+    } else if (n == 0)
         s_list_sel = 0;
     else if (s_list_sel >= (int)n)
         s_list_sel = 0; /* wrap down past the end */
     else if (s_list_sel < 0)
         s_list_sel = (int)n - 1; /* wrap up past the top */
-    int top = s_list_sel - rows_visible / 2;
+    int top = (s_list_sel < 0 ? 0 : s_list_sel) - rows_visible / 2;
     if (top < 0)
         top = 0;
     if ((int)n > rows_visible && top > (int)n - rows_visible)
         top = (int)n - rows_visible;
     s_rows_top = top;
     s_rows_row_h = row_h;
+    s_rows_y0 = content_y0() + mode_rows * row_h;
 
     display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
+    if (sniff) {
+        uint16_t bg = s_list_sel == SEL_MODE_ROW ? COLOR_BLUE : COLOR_DKGRAY;
+        display_fill_rect(0, content_y0(), content_w(), row_h - 1, bg);
+        display_blit_text(icon_x, content_y0() + 1, sniff_mode_label(s_sniff_mode), COLOR_WHITE, bg, sc);
+    }
     for (int i = 0; i < rows_visible && top + i < (int)n; i++) {
         const row_t *r = &s_rows[top + i];
-        int y = content_y0() + i * row_h;
+        int y = s_rows_y0 + i * row_h;
         bool sel = (top + i) == s_list_sel;
         uint16_t bg = sel ? COLOR_BLUE : (r->alert ? COLOR_RED : COLOR_BLACK);
         const uint16_t fg = COLOR_WHITE; /* always readable; ignored = grey bar */
@@ -1705,7 +1755,7 @@ static void list_tick(bool sniff)
 
     if (SMALL_SCREEN && n == 0 && !sniff) { /* the same words at 2x, wrapped */
         bool off = settings_get()->radios_off;
-        int y = content_y0() + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
+        int y = s_rows_y0 + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
         display_blit_text(8, y, off ? "Radios off" : "All quiet", COLOR_WHITE, COLOR_BLACK, 2);
         y += FONT_CELL_H * 2 + 8;
         char line[64];
@@ -1718,19 +1768,20 @@ static void list_tick(bool sniff)
             snprintf(line, sizeof(line), "Nothing is raising an alert.");
         draw_wrapped_on(8, y, line, wcols, (DISPLAY_H - y) / ((FONT_CELL_H + 1) * 2), COLOR_GRAY, COLOR_BLACK, 2);
     } else if (SMALL_SCREEN && n == 0 && settings_get()->radios_off) {
-        int y = content_y0() + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
+        int y = s_rows_y0 + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
         display_blit_text(8, y, "Radios off", COLOR_WHITE, COLOR_BLACK, 2);
         draw_wrapped_on(8, y + FONT_CELL_H * 2 + 8, "Turn them on in SETTINGS.", wcols, 3, COLOR_GRAY, COLOR_BLACK, 2);
     } else if (n == 0 && settings_get()->radios_off) {
-        display_blit_text(8, content_y0() + 10, "Radios off", COLOR_WHITE, COLOR_BLACK, 2);
-        display_blit_text(8, content_y0() + 10 + FONT_CELL_H * 2 + 8, "Turn them on in SETTINGS.", COLOR_GRAY,
-                          COLOR_BLACK, 1);
+        display_blit_text(8, s_rows_y0 + 10, "Radios off", COLOR_WHITE, COLOR_BLACK, 2);
+        display_blit_text(8, s_rows_y0 + 10 + FONT_CELL_H * 2 + 8, "Turn them on in SETTINGS.", COLOR_GRAY, COLOR_BLACK,
+                          1);
     } else if (n == 0 && sniff) {
-        display_blit_text(text_x, content_y0() + 10, "scanning...", COLOR_GRAY, COLOR_BLACK, 2);
+        bool filtered = s_sniff_mode == SNIFF_WIFI_ONLY || s_sniff_mode == SNIFF_BT_ONLY;
+        display_blit_text(text_x, s_rows_y0 + 10, filtered ? "none yet" : "scanning...", COLOR_GRAY, COLOR_BLACK, 2);
     } else if (n == 0) {
         /* Say why it's quiet: trackers being nearby is normal and listed in
          * SNIFF; they only alert once one follows you. */
-        int y = content_y0() + 10;
+        int y = s_rows_y0 + 10;
         display_blit_text(8, y, "All quiet", COLOR_WHITE, COLOR_BLACK, 2);
         y += FONT_CELL_H * 2 + 8;
         char line[48];
@@ -1752,7 +1803,7 @@ static void list_tick(bool sniff)
     }
 
     char hdr[32]; /* the rail says which list this is */
-    snprintf(hdr, sizeof(hdr), "%u  hold top: info", (unsigned)n);
+    snprintf(hdr, sizeof(hdr), "%u  hold top: %s", (unsigned)n, s_list_sel == SEL_MODE_ROW ? "change" : "info");
     draw_status(hdr, (!sniff && s_seen.serious) ? (s_seen.high ? COLOR_RED : COLOR_AMBER) : COLOR_DKGRAY);
     draw_bar(bar_index(sniff ? SCR_SNIFF : SCR_ALERT));
     display_flush();
@@ -1817,13 +1868,24 @@ static void detail_open(const row_t *r, screen_id_t from);
 /* Row under a touch, or -1. */
 static int row_hit(const input_event_t *ev)
 {
-    int i = s_rows_top + (ev->y - content_y0()) / s_rows_row_h;
-    return (ev->y >= content_y0() && i >= 0 && (size_t)i < s_rows_n) ? i : -1;
+    int i = s_rows_top + (ev->y - s_rows_y0) / s_rows_row_h;
+    return (ev->y >= s_rows_y0 && i >= 0 && (size_t)i < s_rows_n) ? i : -1;
+}
+
+static void sniff_next_mode(void)
+{
+    s_sniff_mode = (sniff_mode_t)((s_sniff_mode + 1) % SNIFF_MODE_COUNT);
+    s_list_sel = SEL_MODE_ROW;
 }
 
 static void list_input(const input_event_t *ev, bool sniff)
 {
     if (ev->touch) {
+        if (sniff && ev->y >= content_y0() && ev->y < s_rows_y0) { /* the mode row */
+            if (is_tap(ev))
+                sniff_next_mode();
+            return;
+        }
         int i = row_hit(ev);
         if (i < 0)
             return;
@@ -1838,7 +1900,9 @@ static void list_input(const input_event_t *ev, bool sniff)
         return;
     }
     if (ev->evt == BTN_EVT_LONG && ev->id == BTN_UP) { /* hold top: open it (ignore is in there) */
-        if (s_list_sel >= 0 && (size_t)s_list_sel < s_rows_n)
+        if (sniff && s_list_sel == SEL_MODE_ROW)
+            sniff_next_mode();
+        else if (s_list_sel >= 0 && (size_t)s_list_sel < s_rows_n)
             detail_open(&s_rows[s_list_sel], sniff ? SCR_SNIFF : SCR_ALERT);
         return;
     }

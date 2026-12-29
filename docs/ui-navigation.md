@@ -88,7 +88,7 @@ between them goes through HOME.
 | Screen | Tap LEFT | Tap RIGHT | Hold LEFT | Hold RIGHT |
 |---|---|---|---|---|
 | **HOME** | Move the bar highlight: SNIFF → ALERT → SET → SNIFF. HOME itself is skipped. | Open the highlighted item. If nothing is highlighted yet, opens **ALERT**. | nothing (already home) | nothing |
-| **SNIFF / ALERT** | Selection **down** one row; wraps from the last row to the first. | Selection **up** one row; wraps from the first row to the last. | Go to HOME | Open the selected device (DETAIL) |
+| **SNIFF / ALERT** | Selection **down** one row; wraps from the last row to the first (SNIFF: to its order row). | Selection **up** one row; wraps from the first row to the last (SNIFF: via its order row). | Go to HOME | Open the selected device (DETAIL). On SNIFF's order row: the next order. |
 | **DETAIL** | Switch page: INFO ↔ PACKET | **Ignore / un-ignore** this device, immediately | Go to HOME | Back to the list it came from |
 | **SETTINGS** | Next row (down); wraps | Change the selected setting, immediately | Go to HOME | nothing |
 | **Remote ID notice** | Cancel | Enable | Go to HOME | nothing |
@@ -115,6 +115,7 @@ Listed for completeness; it is a second, separate way of doing everything.
 | SNIFF / ALERT row | tap | select it |
 | SNIFF / ALERT row, already selected | tap | open DETAIL |
 | SNIFF / ALERT row | long-press | ignore / un-ignore that device |
+| SNIFF order row | tap | the next order |
 | DETAIL strip | tap PACKET / INFO, IGNORE, BACK | as labelled |
 | SETTINGS row | tap | select **and** change it |
 

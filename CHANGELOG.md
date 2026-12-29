@@ -7,6 +7,18 @@ work they belonged to.
 
 ## Unreleased
 
+### SNIFF sort and filter (2026-12-29)
+
+Added
+- SNIFF has a row at the top that changes the order: strongest signal
+  first (the default), weakest first, A-Z, Z-A, only Wi-Fi, only
+  Bluetooth. Matched devices stay at the top in every order. Select it and
+  hold top, or tap it, for the next one. Kept until power-off.
+- In A-Z and Z-A, devices with no name (a bare address, a hidden network)
+  go after the named ones, strongest first.
+- `components/ui/list_order.c`: the list order as pure C, with host tests
+  (`tests/host/test_list_order.c`).
+
 ### 3D-printable cases (2026-12-28)
 
 Added
