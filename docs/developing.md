@@ -10,13 +10,14 @@ practical side.
 |---|---|
 | What a device is recognised as | `signatures/*.json`, then `tools/sigs/compile.py` |
 | How matching works (rule kinds, priority) | `components/classifier/classifier.c` |
-| Following / BLE spam / Evil twin | `components/behaviour/behaviour.c`, constants in `behaviour.h` |
+| Following / BLE spam / Evil twin / Deauth | `components/behaviour/behaviour.c`, constants in `behaviour.h` (the deauth thresholds and the channel hopping are `BEH_DEAUTH_*`) |
 | What counts as an alert, the cat's or fish's mood | `assess()` in `components/ui/ui.c` |
 | A screen's layout or controls | `components/ui/ui.c`: one `*_tick` and `*_input` pair per screen |
 | The home-screen characters | `cat_scene()` and `fish_scene()` in `components/ui/ui.c` |
 | Sprites and icons | `art/*.json`, drawn with `tools/art/editor.py` |
 | A setting | `components/settings/`, plus its row in `set_tick()` / `set_input()` in `ui.c` |
 | Decoding drone Remote ID messages | `components/remoteid/` (pure, host-tested) |
+| Parsing captured Wi-Fi frames | `components/wifi_frames/` (pure, host-tested); capture itself is in `components/wifi_scan/` |
 | How often the radios scan | `components/scanner/scanner.h` |
 | Pins, screen size, a new board | `components/board/board.h`, `components/display/`, `components/input/` |
 | Boot order | `src/main.c` |

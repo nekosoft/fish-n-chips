@@ -46,9 +46,10 @@ only reads the results.
 | `display` | 380 | Framebuffer, text, sprites, backlight. One panel backend per board: SPI (v1.1) or i80 (S3). | `board` |
 | `input` | 310 | Debounced buttons and CST816S touch, delivered as one event queue. | `board` |
 | `classifier` | 230 | Matches one advert or access point against the signature table. Pure logic, no I/O. | — |
-| `behaviour` | 320 | Following, BLE spam and Evil twin detectors. Pure logic; the caller passes the time. | `classifier` |
+| `behaviour` | 480 | Following, BLE spam, Evil twin and Deauth detectors. Pure logic; the caller passes the time. | `classifier` |
 | `ble_scan` | 215 | NimBLE passive observer; table of up to 32 devices. | `classifier`, `behaviour` |
-| `wifi_scan` | 135 | Passive Wi-Fi scan in station mode: listens for beacons, never connects or sends; table of up to 32 access points. | `classifier`, `behaviour` |
+| `wifi_frames` | 100 | Parses captured 802.11 management frames: addresses, deauth reason, beacon name and security. Pure logic. | — |
+| `wifi_scan` | 350 | Passive Wi-Fi scan in station mode: listens for beacons, never connects or sends; table of up to 32 access points. Promiscuous capture of management frames alongside it, and a channel hopper, when experimental deauth detection is on. | `classifier`, `behaviour`, `wifi_frames` |
 | `scanner` | 50 | Background task that keeps both scans running. | `ble_scan`, `wifi_scan` |
 | `settings` | 150 | Settings and the ignore list in NVS. | `behaviour`, `board` |
 | `ui` | 1,370 | The four screens, the icon rail, the cat and fish, surveillance mode, screen timeout. | everything above except `scanner` |
@@ -112,6 +113,13 @@ sequenceDiagram
 Wi-Fi follows the same path once per finished scan: each access point goes
 through `classifier_wifi()`, and the whole scan goes to
 `behaviour_wifi_scan()` for evil-twin detection.
+
+Captured management frames take a shorter path. The capture callback runs
+on the Wi-Fi driver's task, so it only parses the frame (`wifi_frames`)
+and queues a few fields without waiting; a capture task hands deauths and
+beacons to `behaviour_wifi_deauth()` / `behaviour_wifi_beacon()`, and
+`behaviour_wifi_listened()` is told how long the radio spent on each
+channel, so a flood is measured in frames a second actually heard there.
 
 Every Bluetooth advert is classified, because a device's adverts change:
 a tag leaves its owner, a phone alternates between advert kinds.
@@ -222,12 +230,22 @@ by name with `art_find()`. See the [sprite schema](art-schema.md).
   MAC, which anyone sniffing them could follow. It never associates with a
   network.
 - Both share one 2.4 GHz radio through ESP-IDF coexistence.
-- Promiscuous capture (for Wi-Fi drone Remote ID) is not implemented.
+- **Promiscuous capture is off by default**: only the experimental
+  deauth setting turns it on, and with it off there is no capture task or
+  queue. On, it is receive-only: management frames only (the radio drops
+  data frames), heard while the scan sweeps, while the radio waits between
+  scans, and, with Radios on **Wi-Fi only**, during 6 s of our own channel
+  hopping between scans (`esp_wifi_set_channel`). The scanner task
+  switches it with Wi-Fi. Nothing is
+  transmitted. Whether capture hears anything during an IDF scan is not
+  yet confirmed on hardware; the per-channel counts logged every 30 s
+  answer it. If the scan refuses to start with capture on, capture pauses
+  during scans.
 
 ## Storage and privacy
 
 Only the NVS namespace `fnc_settings` is written: screen timeout,
-orientation, the Remote ID toggle, and the ignore list (up to 32 raw
+orientation, the deauth setting, and the ignore list (up to 32 raw
 addresses, kept on the board). Sightings are held in RAM and never stored.
 A sighting log is on the [roadmap](roadmap.md#6-sighting-log) and would be
 off by default.

@@ -91,7 +91,6 @@ between them goes through HOME.
 | **SNIFF / ALERT** | Selection **down** one row; wraps from the last row to the first (SNIFF: to its order row). SNIFF's divider lines are skipped. | Selection **up** one row; wraps from the first row to the last (SNIFF: via its order row). | Go to HOME | Open the selected device (DETAIL). On SNIFF's order row, where SNIFF opens: the next order. |
 | **DETAIL** | Switch page: INFO ↔ PACKET | **Ignore / un-ignore** this device, immediately | Go to HOME | Back to the list it came from |
 | **SETTINGS** | Next row (down); wraps | Change the selected setting, immediately | Go to HOME | nothing |
-| **Remote ID notice** | Cancel | Enable | Go to HOME | nothing |
 | *(screen off)* | Wake | Wake | Wake | Wake |
 
 What "change the setting" does on each row:
@@ -102,6 +101,7 @@ What "change the setting" does on each row:
 | Character | cat ↔ fish | none needed |
 | Upside down | flips the screen **and restarts the device** | none |
 | Radios | off → on → Wi-Fi only → BT only → off, at once (no restart) | none needed |
+| Deauth (exp) | off ↔ on, applies at once | the experimental notice, the first time it is turned on |
 | Forget ignored (n) | **clears the whole ignore list** | none |
 
 ## Map: touch (boards with a panel)

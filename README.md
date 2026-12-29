@@ -88,7 +88,8 @@ from anywhere.
   mode, **Take the tour >** (a two-minute guided demo of the buttons, the
   screens and what the alerts mean, ending with feeding your fish or cat),
   **Radios** (off, on, Wi-Fi only or BT only; off to start: see below),
-  and **Ignored (n) >**:
+  **Deauth (exp)** (experimental deauth-flood detection, off to start; see
+  below), and **Ignored (n) >**:
   a list of everything you've told it to ignore (network names, then
   devices, named by what they were), to stop ignoring one at a time or
   clear them all, in case something was ignored by accident. Last,
@@ -152,6 +153,32 @@ Behaviour alerts:
   is listed in SNIFF as information and doesn't raise an alert. Open a twin
   to see its access points grouped by maker; hold top on it to ignore that
   network name.
+- **Deauth** (experimental, off unless you turn it on): someone is
+  flooding a Wi-Fi network with deauthentication
+  frames, which knocks its devices off (a common first step before an evil
+  twin or a password grab). A red `DEAUTH <network>` row. Open it for the
+  channel, frames a second, whether the frames go to everyone or at
+  particular devices (with their addresses, and maker where a signature
+  knows it), and "probably forged" when the frames that claim to come from
+  the router are 15 dB or more louder or quieter than its own beacons. It
+  can't say who sends them. WPA3, or protected management frames, make
+  devices ignore them. Hold top on it to ignore that network name, for a
+  network that kicks its own devices a lot.
+
+  **Deauth (exp)** in SETTINGS turns it on. It is experimental: it hasn't
+  been tested against real attacks, so it can miss a flood or alert on a
+  busy network. The first time you turn it on it shows a short notice;
+  hold top again to confirm.
+  - **off** (the default): no deauth detection. The board doesn't listen
+    to Wi-Fi management frames at all.
+  - **on**, with **Radios** on: it listens to Wi-Fi management frames
+    (receive only) while it scans, and catches a flood that lasts a sweep
+    or two (about 10 s). Bluetooth and battery as usual.
+  - **on**, with **Radios** on *Wi-Fi only* (where it works best): with no
+    Bluetooth to share the radio, between scans it also steps through
+    channels 1 to 13 itself, staying longer where there are networks, so
+    it notices sooner and catches shorter bursts.
+  - With Radios on *BT only* or off, it hears nothing.
 
 **Wi-Fi news** (information only, in SNIFF; you decide whether it matters):
 - **New AP**: an access point turns up for a network name whose others have
