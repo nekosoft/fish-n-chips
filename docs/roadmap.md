@@ -67,6 +67,8 @@ Done when: a Remote ID drone shows where it and its pilot are.
 
 Promiscuous capture with channel hopping, behind the existing legal notice
 (the *Drone WiFi RID* setting becomes real).
+The step-by-step plan, starting with deauth detection, is in
+[Plan: raw Wi-Fi](plan-raw-wifi.md).
 
 - [ ] Capture management frames while hopping channels 1 to 13, sharing
   the radio with Bluetooth.

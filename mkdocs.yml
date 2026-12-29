@@ -50,6 +50,7 @@ nav:
       - Sprite and icon schema: art-schema.md
   - Project:
       - Roadmap: roadmap.md
+      - "Plan: raw Wi-Fi": plan-raw-wifi.md
       - Detector review: detector-review.md
       - Research and history: plan-surveillance-detector.md
       - Changelog: changelog.md
