@@ -64,9 +64,10 @@ lets `tests/host/run.sh` compile and test them on a laptop.
 2. `behaviour_init()`, then `settings_init()`, which loads settings and
    pushes the ignore list into the behaviour detectors.
 3. `display_init()` and `input_init()`, both given the board's fixed orientation (`BOARD_UPSIDE_DOWN`).
-4. `wifi_scan_init()` (station mode, no connection), then `ble_scan_init()`
-   (NimBLE host).
-5. `scanner_start()`: both radios begin scanning.
+4. `scanner_set_radios()` with the Radios setting. With either radio on
+   it starts the scanner task, which runs `wifi_scan_init()` (station
+   mode, no connection) and `ble_scan_init()` (NimBLE host) for the radios
+   wanted. With Radios off nothing is started.
 6. `ui_start()`: splash, then the home screen.
 
 ## Tasks
@@ -76,7 +77,7 @@ lets `tests/host/run.sh` compile and test them on a laptop.
 | `input` | 10 | on interrupt | Debounces the two buttons, emits press / release / long events. |
 | `touch` (S3) | 9 | polling | Reads the CST816S, filters phantom touches, emits the same events with screen coordinates. |
 | `ui` | 5 | 100 ms | Drains the input queue, re-assesses surroundings every 0.5 s, draws the current screen. |
-| `scanner` | 4 | 500 ms | Starts the BLE observer once the host is ready; starts the next Wi-Fi scan when the last is done (at most every 4 s) and restarts one stalled for 20 s. |
+| `scanner` | 4 | 500 ms | Owns the radios: initialises each the first time the Radios setting wants it, then switches it on and off (Wi-Fi with `esp_wifi_start` / `esp_wifi_stop`, Bluetooth by starting and stopping the observer; NimBLE is never shut down). Starts the BLE observer once the host is ready; starts the next Wi-Fi scan when the last is done (at most every 4 s) and restarts one stalled for 20 s. |
 | NimBLE host | IDF | on advert | Runs the advert callback: table update, classify, feed behaviour. |
 | Wi-Fi event loop | IDF | on scan done | Copies results, classifies each access point, feeds behaviour. |
 

@@ -27,6 +27,7 @@
 #include "classifier.h"
 #include "esp_wifi_types.h"
 #include "settings.h"
+#include "scanner.h"
 
 /*
  * Screens:
@@ -360,6 +361,26 @@ static uint16_t sev_color(uint16_t cat)
         return COLOR_AMBER;
     default:
         return COLOR_MED_PURPLE;
+    }
+}
+
+/* The Radios setting, for the screens that say when one is off. */
+static bool radios_off(void)
+{
+    return settings_get()->radios == RADIOS_OFF;
+}
+
+/* With only one radio on: what the other one would have caught, for
+ * ALERT, SNIFF and HOME. NULL with both on, or both off. */
+static const char *radio_off_note(void)
+{
+    switch (settings_get()->radios) {
+    case RADIOS_WIFI:
+        return "Bluetooth is off, so trackers and following aren't detected.";
+    case RADIOS_BT:
+        return "Wi-Fi is off, so Wi-Fi cameras and networks aren't detected.";
+    default:
+        return NULL;
     }
 }
 
@@ -1423,8 +1444,10 @@ static void home_tick(void)
         snprintf(status, sizeof(status), "%s%s", mood_text[s_seen.mood], tags);
     if ((int)strlen(status) > room)
         snprintf(status, sizeof(status), "%s", mood_text[s_seen.mood]);
-    if (settings_get()->radios_off)
+    if (radios_off())
         snprintf(status, sizeof(status), "radios off");
+    else if (radio_off_note() && s_seen.mood == MOOD_CALM) /* quiet: say which radio isn't listening */
+        snprintf(status, sizeof(status), "%s off", settings_get()->radios == RADIOS_WIFI ? "BT" : "Wi-Fi");
     if ((int32_t)(s_home_hint_until - now_ms32()) > 0) { /* what the buttons do from here */
         static const char *const names[BAR_N] = {"SNIFF", "ALERT", "SETTINGS", "feed"};
         if (s_bar_sel < 0)
@@ -1741,7 +1764,12 @@ static void list_tick(bool sniff)
     for (int j = 0; j < nl; j++)
         line_h[j] = row_h; /* dividers are a full row too */
     s_rows_y0 = content_y0() + mode_rows * row_h;
-    int top = list_scroll_top(line_h, nl, list_line_of_row(lines, nl, s_list_sel), DISPLAY_H - s_rows_y0);
+    /* One radio off: a row along the bottom says so (an empty ALERT says
+     * it in full instead). */
+    const char *note = radio_off_note();
+    bool note_row = note && (sniff || n > 0);
+    int bottom = DISPLAY_H - (note_row ? row_h : 0);
+    int top = list_scroll_top(line_h, nl, list_line_of_row(lines, nl, s_list_sel), bottom - s_rows_y0);
 
     display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
     if (sniff) {
@@ -1750,7 +1778,7 @@ static void list_tick(bool sniff)
         display_blit_text(icon_x, content_y0() + 1, sniff_mode_label(s_sniff_mode), COLOR_WHITE, bg, sc);
     }
     s_hit_n = 0;
-    for (int j = top, y = s_rows_y0; j < nl && y + line_h[j] <= DISPLAY_H; y += line_h[j], j++) {
+    for (int j = top, y = s_rows_y0; j < nl && y + line_h[j] <= bottom; y += line_h[j], j++) {
         s_hit[s_hit_n].y0 = y;
         s_hit[s_hit_n].y1 = y + line_h[j];
         s_hit[s_hit_n++].row = lines[j];
@@ -1823,8 +1851,15 @@ static void list_tick(bool sniff)
         display_blit_text(x, y + 1, line, fg, bg, sc);
     }
 
+    if (note_row) {
+        display_fill_rect(0, bottom, content_w(), row_h, COLOR_DKGRAY);
+        display_blit_text(icon_x, bottom + 1,
+                          settings_get()->radios == RADIOS_WIFI ? "Bluetooth is off" : "Wi-Fi is off", COLOR_AMBER,
+                          COLOR_DKGRAY, sc);
+    }
+
     if (SMALL_SCREEN && n == 0 && !sniff) { /* the same words at 2x, wrapped */
-        bool off = settings_get()->radios_off;
+        bool off = radios_off();
         int y = s_rows_y0 + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
         display_blit_text(8, y, off ? "Radios off" : "All quiet", COLOR_WHITE, COLOR_BLACK, 2);
         y += FONT_CELL_H * 2 + 8;
@@ -1832,22 +1867,29 @@ static void list_tick(bool sniff)
         unsigned t = s_seen.tags;
         if (off)
             snprintf(line, sizeof(line), "Turn them on in SETTINGS.");
+        else if (note)
+            snprintf(line, sizeof(line), "%s", note);
         else if (t)
             snprintf(line, sizeof(line), "%u tracker%s nearby, none following you (in SNIFF)", t, t == 1 ? "" : "s");
         else
             snprintf(line, sizeof(line), "Nothing is raising an alert.");
         draw_wrapped_on(8, y, line, wcols, (DISPLAY_H - y) / ((FONT_CELL_H + 1) * 2), COLOR_GRAY, COLOR_BLACK, 2);
-    } else if (SMALL_SCREEN && n == 0 && settings_get()->radios_off) {
+    } else if (SMALL_SCREEN && n == 0 && radios_off()) {
         int y = s_rows_y0 + 10, wcols = (content_w() - 16) / (FONT_CELL_W * 2);
         display_blit_text(8, y, "Radios off", COLOR_WHITE, COLOR_BLACK, 2);
         draw_wrapped_on(8, y + FONT_CELL_H * 2 + 8, "Turn them on in SETTINGS.", wcols, 3, COLOR_GRAY, COLOR_BLACK, 2);
-    } else if (n == 0 && settings_get()->radios_off) {
+    } else if (n == 0 && radios_off()) {
         display_blit_text(8, s_rows_y0 + 10, "Radios off", COLOR_WHITE, COLOR_BLACK, 2);
         display_blit_text(8, s_rows_y0 + 10 + FONT_CELL_H * 2 + 8, "Turn them on in SETTINGS.", COLOR_GRAY, COLOR_BLACK,
                           1);
     } else if (n == 0 && sniff) {
         bool filtered = s_sniff_mode == SNIFF_WIFI_ONLY || s_sniff_mode == SNIFF_BT_ONLY;
         display_blit_text(text_x, s_rows_y0 + 10, filtered ? "none yet" : "scanning...", COLOR_GRAY, COLOR_BLACK, 2);
+    } else if (n == 0 && note) { /* ALERT, one radio off: say what can't be caught */
+        int y = s_rows_y0 + 10;
+        display_blit_text(8, y, "All quiet", COLOR_WHITE, COLOR_BLACK, 2);
+        draw_wrapped_on(8, y + FONT_CELL_H * 2 + 8, note, (content_w() - 16) / FONT_CELL_W, 3, COLOR_GRAY, COLOR_BLACK,
+                        1);
     } else if (n == 0) {
         /* Say why it's quiet: trackers being nearby is normal and listed in
          * SNIFF; they only alert once one follows you. */
@@ -2934,7 +2976,9 @@ static void set_tick(void)
     snprintf(rows[SET_CHARACTER], sizeof(rows[0]), "%-*s%6s", lw, "Character", SETTINGS_CHARACTER_NAMES[st->character]);
     snprintf(rows[SET_STAKEOUT], sizeof(rows[0]), "%s", SMALL_SCREEN ? "Surveillance >" : "Start surveillance >");
     snprintf(rows[SET_TOUR], sizeof(rows[0]), "Take the tour >");
-    snprintf(rows[SET_RADIOS], sizeof(rows[0]), "%-*s%6s", lw, "Radios", st->radios_off ? "off" : "on");
+    /* "Wi-Fi only" is wider than the other values: a narrower label. */
+    snprintf(rows[SET_RADIOS], sizeof(rows[0]), "%-*s%*s", SMALL_SCREEN ? 6 : 11, "Radios", 10,
+             SETTINGS_RADIOS_NAMES[st->radios < RADIOS_COUNT ? st->radios : RADIOS_OFF]);
 #ifdef FNC_DRONE_WIFI_RID
     snprintf(rows[SET_PROMISC_RID], sizeof(rows[0]), "%-*s%6s", lw, SMALL_SCREEN ? "Drone RID" : "Drone WiFi RID",
              st->promisc_rid ? "ON" : "off");
@@ -3027,13 +3071,12 @@ static void set_input(const input_event_t *ev)
     case SET_TOUR:
         tour_start();
         break;
-    case SET_RADIOS: /* read at boot, so restart to apply */
-        settings_set_radios_off(!settings_get()->radios_off);
-        draw_status("restarting...", COLOR_BLUE);
-        display_flush();
-        vTaskDelay(pdMS_TO_TICKS(500));
-        esp_restart();
+    case SET_RADIOS: { /* off -> on -> Wi-Fi only -> BT only -> off, at once */
+        radios_t r = (radios_t)((settings_get()->radios + 1) % RADIOS_COUNT);
+        settings_set_radios(r);
+        scanner_set_radios(RADIOS_WIFI_ON(r), RADIOS_BT_ON(r));
         break;
+    }
 #ifdef FNC_DRONE_WIFI_RID
     case SET_PROMISC_RID:
         if (settings_get()->promisc_rid)

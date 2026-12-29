@@ -2,15 +2,25 @@
 
 /*
  * Background scanning, independent of what's on screen: keeps the BLE
- * observer running and starts a Wi-Fi scan every SCANNER_WIFI_PERIOD_MS.
- * The scanners feed the classifier and the behaviour detectors, so
- * detection (including "following you") works on every screen.
+ * observer running and starts a Wi-Fi scan every SCANNER_WIFI_PERIOD_MS,
+ * for whichever radios the Radios setting wants. The scanners feed the
+ * classifier and the behaviour detectors, so detection (including
+ * "following you") works on every screen.
+ *
+ * The scanner task owns the radios: it initialises each one the first
+ * time it is wanted (nothing at all while both are off, as at boot with
+ * Radios off), then switches it on and off without ever shutting NimBLE
+ * or the Wi-Fi driver down. A radio switched off forgets what it heard.
  */
+
+#include <stdbool.h>
 
 #include "esp_err.h"
 
 #define SCANNER_WIFI_PERIOD_MS 4000
 #define SCANNER_WIFI_STALL_MS  20000 /* restart a scan that never reported done */
 
-/* Call after wifi_scan_init() and ble_scan_init(). */
-esp_err_t scanner_start(void);
+/* Which radios to listen with; applies within a moment. Starts the
+ * scanner task the first time a radio is wanted. Call from one task at a
+ * time (boot, then the UI). */
+esp_err_t scanner_set_radios(bool wifi, bool ble);

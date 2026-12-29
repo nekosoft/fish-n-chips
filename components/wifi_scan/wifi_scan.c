@@ -17,6 +17,7 @@ static const char *TAG = "wifi_scan";
 static wifi_scan_entry_t s_results[WIFI_SCAN_MAX_RESULTS];
 static size_t s_result_count = 0;
 static bool s_done = false;
+static volatile bool s_enabled = false; /* started, and not switched off since */
 static SemaphoreHandle_t s_lock = NULL;
 
 static void on_scan_done(void *arg, esp_event_base_t base, int32_t id, void *data)
@@ -30,6 +31,10 @@ static void on_scan_done(void *arg, esp_event_base_t base, int32_t id, void *dat
      * access points strongest first, so a cap here would drop the weak, far
      * ones before they were ever classified. wifi_ap_record_t is ~160 B in
      * IDF 5.5 and the esp_event task stack is ~2.3 KB, so use the heap. */
+    if (!s_enabled) { /* the scan that switching Wi-Fi off stopped: drop it */
+        esp_wifi_clear_ap_list();
+        return;
+    }
     uint16_t found = 0;
     esp_wifi_scan_get_ap_num(&found);
     uint16_t n = found < WIFI_SCAN_READ_MAX ? found : WIFI_SCAN_READ_MAX;
@@ -125,6 +130,7 @@ esp_err_t wifi_scan_init(void)
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_start());
+    s_enabled = true;
 
     ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, WIFI_EVENT_SCAN_DONE, on_scan_done, NULL));
 
@@ -167,6 +173,26 @@ size_t wifi_scan_get_results(wifi_scan_entry_t *out, size_t max)
     memcpy(out, s_results, n * sizeof(wifi_scan_entry_t));
     xSemaphoreGive(s_lock);
     return n;
+}
+
+void wifi_scan_set_enabled(bool on)
+{
+    if (!s_lock || on == s_enabled) /* never started, or already so */
+        return;
+    if (on) {
+        esp_err_t err = esp_wifi_start();
+        s_enabled = err == ESP_OK;
+        ESP_LOGI(TAG, "Wi-Fi on%s", err == ESP_OK ? "" : " failed");
+        return;
+    }
+    s_enabled = false;
+    esp_wifi_scan_stop();
+    esp_wifi_stop(); /* the radio is Bluetooth's alone until Wi-Fi is back */
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    s_result_count = 0;
+    s_done = false;
+    xSemaphoreGive(s_lock);
+    ESP_LOGI(TAG, "Wi-Fi off");
 }
 
 bool wifi_scan_done(void)

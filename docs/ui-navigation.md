@@ -101,7 +101,7 @@ What "change the setting" does on each row:
 | Screen timeout | cycles 30 s → 1 min → 5 min → never | none needed |
 | Character | cat ↔ fish | none needed |
 | Upside down | flips the screen **and restarts the device** | none |
-| Drone WiFi RID | off → shows the notice; on → off | notice when turning on |
+| Radios | off → on → Wi-Fi only → BT only → off, at once (no restart) | none needed |
 | Forget ignored (n) | **clears the whole ignore list** | none |
 
 ## Map: touch (boards with a panel)

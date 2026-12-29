@@ -7,6 +7,24 @@ work they belonged to.
 
 ## Unreleased
 
+### Radio modes, switched live (2026-12-29)
+
+Changed
+- **Radios** in SETTINGS has four values: off, on (both), Wi-Fi only and
+  BT only. Off is still the default. It
+  takes effect at once: no restart. Booting with the radios off still
+  starts nothing; a radio is set up the first time it is wanted, and
+  after that only switched on and off (Wi-Fi is stopped, the Bluetooth
+  observer stops; NimBLE is never shut down).
+- A radio switched off forgets what it heard: its devices leave SNIFF and
+  ALERT, and following, popup-spam and evil-twin alerts from it stop.
+- With one radio off, ALERT and SNIFF say which along the bottom, an empty
+  ALERT says what can't be detected, and the home screen's top bar says
+  *BT off* or *Wi-Fi off* while all is quiet.
+- The setting is stored under a new key; a board that had the radios on
+  starts in *on*.
+- The log says when the radios change, with the free internal heap.
+
 ### SNIFF sort and filter (2026-12-29)
 
 Added
