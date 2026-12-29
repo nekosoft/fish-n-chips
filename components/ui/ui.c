@@ -1705,11 +1705,11 @@ static void list_tick(bool sniff)
     const int icon_x = 6;
     const int text_x = icon_x + 8 * sc + 2;
     /* SNIFF: the mode row stays at the top; the devices scroll below it,
-     * under a divider per section (MATCHED / OTHERS / IGNORED). Dividers are
-     * thin on the S3 (1x text) and a full row on the v1.1 (2x text). */
+     * under a divider per section (MATCHED / OTHERS / IGNORED), a full row
+     * of 2x text so it reads at a glance. */
     const int mode_rows = sniff ? 1 : 0;
-    const uint8_t div_sc = SMALL_SCREEN ? 2 : 1;
-    const int div_h = SMALL_SCREEN ? row_h : FONT_CELL_H + 5;
+    const uint8_t div_sc = sc;
+    const int div_h = row_h;
     int cols = (content_w() - text_x) / (FONT_CELL_W * sc);
     if (cols > 60)
         cols = 60;
@@ -1756,11 +1756,11 @@ static void list_tick(bool sniff)
         s_hit[s_hit_n].y0 = y;
         s_hit[s_hit_n].y1 = y + line_h[j];
         s_hit[s_hit_n++].row = lines[j];
-        if (lines[j] < 0) { /* "MATCHED (3) -----": bright for matches, grey for the rest */
+        if (lines[j] < 0) { /* "MATCHED (3) -----": yellow, others light blue, ignored grey */
             list_section_t sec = (list_section_t)(-1 - lines[j]);
             char t[24];
             list_divider_text(sec, (unsigned)counts[j], t, sizeof(t));
-            uint16_t fg = sec == LIST_SEC_MATCHED ? COLOR_YELLOW : COLOR_GRAY;
+            uint16_t fg = sec == LIST_SEC_MATCHED ? COLOR_YELLOW : sec == LIST_SEC_OTHERS ? COLOR_SKY : COLOR_GRAY;
             int ty = y + (div_h - FONT_CELL_H * div_sc) / 2;
             display_blit_text(icon_x, ty, t, fg, COLOR_BLACK, div_sc);
             int lx = icon_x + ((int)strlen(t) + 1) * FONT_CELL_W * div_sc;

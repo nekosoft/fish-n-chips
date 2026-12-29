@@ -18,7 +18,8 @@ Added
   device.
 - SNIFF's sections each have a divider line with a count: MATCHED (devices
   a signature recognised, and network-name rows), OTHERS, and IGNORED.
-  Empty sections have none. The cursor skips the dividers.
+  They're full-size text: MATCHED in yellow, OTHERS in light blue, IGNORED
+  in grey. Empty sections have none. The cursor skips the dividers.
 - In A-Z and Z-A, devices with no name (a bare address, a hidden network)
   go after the named ones, strongest first.
 - `components/ui/list_order.c`: the list order, sections and scrolling as

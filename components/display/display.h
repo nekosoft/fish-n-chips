@@ -37,6 +37,7 @@
 #define COLOR_MINT       0xBF7E /* ~ b2ffcc */
 #define COLOR_NAVY       0x1867 /* deep purple-indigo "ocean" */
 #define COLOR_MED_PURPLE 0x82D5 /* ~ 8259ab; medium purple that reads white text well */
+#define COLOR_SKY        0x5DBF /* ~ 5ab4ff; light blue that reads on black */
 
 /* upside_down: rotate 180 degrees (USB on the other side). */
 esp_err_t display_init(bool upside_down);
