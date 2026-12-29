@@ -104,7 +104,7 @@ esp_err_t settings_init(void)
     s_settings = (settings_t){
         .screen_timeout = SETTINGS_TIMEOUT_DEFAULT,
         .character = CHARACTER_FISH,
-        .promisc_rid = false,
+        .deauth = false,
         .stakeout = false,
         .radios = RADIOS_OFF, /* off until the owner turns them on */
     };
@@ -119,7 +119,8 @@ esp_err_t settings_init(void)
         uint8_t ch;
         if (nvs_get_u8(h, "character", &ch) == ESP_OK && ch < CHARACTER_COUNT)
             s_settings.character = ch;
-        s_settings.promisc_rid = load_bool(h, "promisc_rid", s_settings.promisc_rid);
+        s_settings.deauth = load_bool(h, "deauth_exp", s_settings.deauth);
+        s_settings.deauth_seen = load_bool(h, "deauth_seen", s_settings.deauth_seen);
         s_settings.stakeout = load_bool(h, "stakeout", s_settings.stakeout);
         uint8_t r;
         if (nvs_get_u8(h, "radios", &r) == ESP_OK && r < RADIOS_COUNT)
@@ -142,9 +143,9 @@ esp_err_t settings_init(void)
         nvs_close(h);
     } /* else: first boot, namespace doesn't exist yet -> defaults */
     behaviour_set_mine((const uint8_t(*)[6])s_mine, s_mine_n);
-    ESP_LOGI(TAG, "screen_timeout=%us character=%s promisc_rid=%d stakeout=%d radios=%s mine=%u",
+    ESP_LOGI(TAG, "screen_timeout=%us character=%s deauth=%d stakeout=%d radios=%s mine=%u",
              SETTINGS_TIMEOUTS_S[s_settings.screen_timeout], SETTINGS_CHARACTER_NAMES[s_settings.character],
-             s_settings.promisc_rid, s_settings.stakeout, SETTINGS_RADIOS_NAMES[s_settings.radios],
+             s_settings.deauth, s_settings.stakeout, SETTINGS_RADIOS_NAMES[s_settings.radios],
              (unsigned)(s_mine_n + s_ssid_n));
     if (s_run.minutes)
         ESP_LOGI(TAG, "last surveillance run: %u min, %u caught, battery %u%%", s_run.minutes, s_run.catches,
@@ -177,10 +178,14 @@ esp_err_t settings_set_character(character_t c)
     return save_u8("character", s_settings.character);
 }
 
-esp_err_t settings_set_promisc_rid(bool on)
+esp_err_t settings_set_deauth(bool on)
 {
-    s_settings.promisc_rid = on;
-    return save_bool("promisc_rid", on);
+    s_settings.deauth = on;
+    if (on && !s_settings.deauth_seen) {
+        s_settings.deauth_seen = true;
+        save_bool("deauth_seen", true);
+    }
+    return save_bool("deauth_exp", on);
 }
 
 esp_err_t settings_set_radios(radios_t r)

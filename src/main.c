@@ -51,6 +51,7 @@ void app_main(void)
      * heard and nothing is detected, and the battery lasts much longer;
      * SETTINGS can turn them on later without a restart. */
     uint8_t radios = settings_get()->radios;
+    scanner_set_deauth(settings_get()->deauth); /* experimental, off by default */
     ESP_ERROR_CHECK(scanner_set_radios(RADIOS_WIFI_ON(radios), RADIOS_BT_ON(radios)));
 
     ESP_ERROR_CHECK(ui_start());

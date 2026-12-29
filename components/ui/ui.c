@@ -28,6 +28,7 @@
 #include "esp_wifi_types.h"
 #include "settings.h"
 #include "scanner.h"
+#include "wifi_frames.h"
 
 /*
  * Screens:
@@ -398,7 +399,8 @@ static void fmt_age(uint32_t ms, char out[5])
         snprintf(out, 5, "%2luh", (unsigned long)(s / 3600));
 }
 
-/* One-line alert text, e.g. "21m Apple away!", "BLE SPAM x8!", "TWIN? Cafe". */
+/* One-line alert text, e.g. "21m Apple away!", "BLE SPAM x8!", "TWIN? Cafe",
+ * "DEAUTH Cafe" (the end of the address while nothing has named it). */
 static void fmt_alert(const beh_alert_t *a, char *out, size_t sz)
 {
     switch (a->kind) {
@@ -410,6 +412,12 @@ static void fmt_alert(const beh_alert_t *a, char *out, size_t sz)
         break;
     case BEH_ALERT_EVIL_TWIN:
         snprintf(out, sz, "TWIN%s %s", a->strong ? "!" : "?", a->ssid);
+        break;
+    case BEH_ALERT_DEAUTH:
+        if (a->ssid[0])
+            snprintf(out, sz, "DEAUTH %s", a->ssid);
+        else
+            snprintf(out, sz, "DEAUTH ..%02X:%02X:%02X", a->addr[3], a->addr[4], a->addr[5]);
         break;
     }
 }
@@ -533,11 +541,15 @@ static bool serious_wifi(const wifi_scan_entry_t *w, uint32_t now)
 /* Does this behaviour alert light the bell? An evil twin only when it's
  * strong (one name both open and secured) and the user hasn't ignored that
  * name: a weak twin (radios from different makers under one name) is how
- * big networks like offices look, so it's information, shown in SNIFF. */
+ * big networks like offices look, so it's information, shown in SNIFF. A
+ * deauth flood unless its network is ignored: by name, or by address while
+ * nothing has named it. */
 static bool alert_counts(const beh_alert_t *a)
 {
     if (a->kind == BEH_ALERT_EVIL_TWIN)
         return a->strong && !settings_ssid_ignored(a->ssid);
+    if (a->kind == BEH_ALERT_DEAUTH)
+        return a->ssid[0] ? !settings_ssid_ignored(a->ssid) : !behaviour_is_mine(a->addr);
     return true;
 }
 
@@ -545,7 +557,7 @@ static bool same_alert(const beh_alert_t *a, const beh_alert_t *b)
 {
     if (a->kind != b->kind)
         return false;
-    if (a->kind == BEH_ALERT_FOLLOWING)
+    if (a->kind == BEH_ALERT_FOLLOWING || a->kind == BEH_ALERT_DEAUTH)
         return memcmp(a->addr, b->addr, 6) == 0;
     if (a->kind == BEH_ALERT_EVIL_TWIN)
         return strcmp(a->ssid, b->ssid) == 0 && a->strong == b->strong;
@@ -1513,7 +1525,8 @@ typedef struct {
     char id[WIFI_SSID_LEN]; /* SSID / BLE name / last 4 MAC bytes; alert text for alerts */
     bool alert;             /* behaviour alert that counts (red, pinned to the top) */
     bool twin, strong;      /* a network-name row: an evil twin (in ALERT if it counts) or Wi-Fi news (SNIFF) */
-    char ssid[33];          /* twin: the network name */
+    bool deauth;            /* ... a deauth flood (twin is set too); `addr` is its BSSID */
+    char ssid[33];          /* twin: the network name ("" for a deauth flood nothing has named) */
     bool has_addr;          /* `addr` valid (BLE address or Wi-Fi BSSID): can be ignored */
     bool mine;              /* ignored by the user: grey bar, sorted last */
     bool unnamed;           /* id is a bare address or <hidden>: sorted after names */
@@ -1565,7 +1578,7 @@ static void row_key(const row_t *r, list_key_t *k)
 {
     k->group = row_group(r);
     k->rssi = (r->alert || r->twin) ? 0 : r->rssi;
-    k->name = r->twin ? r->ssid : r->cat != SIG_CAT_NONE ? sig_labels[r->cat] : r->id;
+    k->name = r->twin && r->ssid[0] ? r->ssid : r->cat != SIG_CAT_NONE ? sig_labels[r->cat] : r->id;
     k->unnamed = r->unnamed && r->cat == SIG_CAT_NONE;
     k->wifi = r->radio == 'W' || r->twin;
     k->bt = r->radio == 'B';
@@ -1579,9 +1592,11 @@ static size_t collect_rows(bool sniff)
     size_t wn = wifi_scan_get_results(s_wifi, WIFI_SCAN_MAX_RESULTS);
     size_t n = 0;
 
-    /* ALERT: the behaviour alerts that count. SNIFF: every evil twin. */
+    /* ALERT: the behaviour alerts that count. SNIFF: every evil twin and
+     * deauth flood (network-name rows). */
     for (size_t i = 0; i < an; i++) {
-        bool twin = s_alerts[i].kind == BEH_ALERT_EVIL_TWIN, counts = alert_counts(&s_alerts[i]);
+        bool deauth = s_alerts[i].kind == BEH_ALERT_DEAUTH;
+        bool twin = s_alerts[i].kind == BEH_ALERT_EVIL_TWIN || deauth, counts = alert_counts(&s_alerts[i]);
         if (sniff ? !twin : !counts)
             continue;
         row_t *r = &s_rows[n++];
@@ -1589,15 +1604,16 @@ static size_t collect_rows(bool sniff)
         r->alert = counts && !sniff;
         if (twin) {
             r->twin = true;
-            r->strong = s_alerts[i].strong;
-            r->mine = settings_ssid_ignored(s_alerts[i].ssid);
+            r->deauth = deauth;
+            r->strong = deauth ? counts : s_alerts[i].strong;
+            r->mine = deauth ? !counts : settings_ssid_ignored(s_alerts[i].ssid);
             snprintf(r->ssid, sizeof(r->ssid), "%s", s_alerts[i].ssid);
         }
         r->radio = '!';
         r->cat = s_alerts[i].kind == BEH_ALERT_FOLLOWING ? s_alerts[i].cat : SIG_CAT_NONE;
         r->rssi = s_alerts[i].rssi;
         fmt_alert(&s_alerts[i], r->id, sizeof(r->id));
-        if (s_alerts[i].kind == BEH_ALERT_FOLLOWING) {
+        if (s_alerts[i].kind == BEH_ALERT_FOLLOWING || deauth) {
             r->has_addr = true;
             memcpy(r->addr, s_alerts[i].addr, 6);
         }
@@ -1608,7 +1624,7 @@ static size_t collect_rows(bool sniff)
     for (size_t i = 0; i < nn && n < ROWS_MAX; i++) {
         bool dup = false;
         for (size_t k = 0; k < n && !dup; k++)
-            dup = s_rows[k].twin && strcmp(s_rows[k].ssid, news[i].ssid) == 0;
+            dup = s_rows[k].twin && !s_rows[k].deauth && strcmp(s_rows[k].ssid, news[i].ssid) == 0;
         if (dup)
             continue;
         row_t *r = &s_rows[n++];
@@ -1964,7 +1980,7 @@ static void toggle_ignore(void)
         return;
     }
     const row_t *r = &s_rows[s_list_sel];
-    if (r->twin) {
+    if (r->twin && r->ssid[0]) { /* a network name (an unnamed deauth flood goes by its address) */
         toggle_ignore_ssid(r->ssid);
         return;
     }
@@ -2043,6 +2059,8 @@ static void alert_input(const input_event_t *ev)
  *           the signature matched in yellow
  * A strip of three buttons sits along the bottom:
  *   PACKET/INFO | IGNORE | BACK
+ * A network name (evil twin, Wi-Fi news) or a deauth flood has one page
+ * of its own instead.
  * Text is 2x and scrolls under a fixed header (icon, label, severity).
  * Buttons: tap bottom = the next screenful, then the next page; tap top =
  * back the same way. Hold top asks "ignore this device?" (hold top again =
@@ -2062,6 +2080,8 @@ static struct {
     bool confirm;      /* asking whether to ignore (or stop ignoring) it */
     bool twin, strong; /* a network-name page (evil twin and/or Wi-Fi news), not one device */
     bool has_twin;     /* currently flagged as an evil twin */
+    bool deauth;       /* a deauth-flood page (twin is set too); `addr` is the BSSID */
+    beh_alert_t flood; /* deauth: the latest copy of the alert */
     char ssid[33];
     int scroll;           /* first line shown; past the end = the last screenful */
     int lines_n, visible; /* from the last frame, for input */
@@ -2071,7 +2091,7 @@ static struct {
 
 #define DET_STRIP_H (SMALL_SCREEN ? FONT_CELL_H * 2 + 4 : FONT_CELL_H + 8)
 
-enum { DET_PAGE_INFO, DET_PAGE_PACKET, DET_PAGE_DRONE, DET_PAGE_TWIN };
+enum { DET_PAGE_INFO, DET_PAGE_PACKET, DET_PAGE_DRONE, DET_PAGE_TWIN, DET_PAGE_DEAUTH };
 
 /* INFO -> DRONE (if there is one) -> PACKET -> INFO */
 static int detail_next_page(int page);
@@ -2092,7 +2112,7 @@ static int detail_prev_page(int page)
 static int detail_next_page(int page)
 {
     if (s_det.twin)
-        return DET_PAGE_TWIN; /* one page */
+        return s_det.deauth ? DET_PAGE_DEAUTH : DET_PAGE_TWIN; /* one page */
     switch (page) {
     case DET_PAGE_INFO:
         return s_det.has_rid ? DET_PAGE_DRONE : DET_PAGE_PACKET;
@@ -2105,10 +2125,11 @@ static int detail_next_page(int page)
 
 static const char *detail_page_name(int page)
 {
-    return page == DET_PAGE_INFO    ? "INFO"
-           : page == DET_PAGE_DRONE ? "DRONE"
-           : page == DET_PAGE_TWIN  ? "TWIN"
-                                    : "PACKET";
+    return page == DET_PAGE_INFO     ? "INFO"
+           : page == DET_PAGE_DRONE  ? "DRONE"
+           : page == DET_PAGE_TWIN   ? "TWIN"
+           : page == DET_PAGE_DEAUTH ? "DEAUTH"
+                                     : "PACKET";
 }
 
 static void detail_open(const row_t *r, screen_id_t from)
@@ -2126,6 +2147,16 @@ static void detail_open(const row_t *r, screen_id_t from)
         s_det.radio = 'W';
         s_det.page = DET_PAGE_TWIN;
         snprintf(s_det.ssid, sizeof(s_det.ssid), "%s", r->ssid);
+        if (r->deauth) { /* the alert itself, from the snapshot the row came from */
+            s_det.deauth = true;
+            s_det.page = DET_PAGE_DEAUTH;
+            memcpy(s_det.addr, r->addr, 6);
+            for (size_t k = 0; k < ALERTS_MAX; k++) /* the first match is from this snapshot */
+                if (s_alerts[k].kind == BEH_ALERT_DEAUTH && memcmp(s_alerts[k].addr, r->addr, 6) == 0) {
+                    s_det.flood = s_alerts[k];
+                    break;
+                }
+        }
         screen_switch(SCR_DETAIL);
         return;
     }
@@ -2144,6 +2175,16 @@ static void detail_open(const row_t *r, screen_id_t from)
 static void detail_refresh(void)
 {
     s_det.gone = true;
+    if (s_det.deauth) { /* still flooding? (else the last copy stays) */
+        for (size_t k = 0; k < s_prev_an; k++)
+            if (s_prev_alerts[k].kind == BEH_ALERT_DEAUTH && memcmp(s_prev_alerts[k].addr, s_det.addr, 6) == 0) {
+                s_det.flood = s_prev_alerts[k];
+                s_det.gone = false;
+            }
+        if (s_det.flood.ssid[0])
+            snprintf(s_det.ssid, sizeof(s_det.ssid), "%s", s_det.flood.ssid);
+        return;
+    }
     if (s_det.twin) { /* still flagged? (the access points and news are read when drawing) */
         s_det.has_twin = false;
         for (size_t k = 0; k < s_prev_an; k++)
@@ -2506,6 +2547,84 @@ static void detail_twin(void)
         dl_add("From the last scan (the strongest networks are kept).", COLOR_GRAY);
 }
 
+/* Is this deauth flood's network ignored? By name, or by address while
+ * nothing has named it. */
+static bool deauth_ignored(void)
+{
+    return s_det.ssid[0] ? settings_ssid_ignored(s_det.ssid) : behaviour_is_mine(s_det.addr);
+}
+
+/* A deauth flood: what is happening, how hard, at whom, whether the frames
+ * are forged, and what protects against it. */
+static void detail_deauth(void)
+{
+    const beh_alert_t *a = &s_det.flood;
+    char line[160], mac[18];
+    dl_add("Someone is disconnecting devices from this network, with a flood of deauth frames.", COLOR_YELLOW);
+    dl_add("Experimental detector, untested against real attacks.", COLOR_AMBER);
+    if (a->rate)
+        snprintf(line, sizeof(line), "Channel %u, %u frames a second", a->channel, (unsigned)a->rate);
+    else
+        snprintf(line, sizeof(line), "Channel %u, a burst", a->channel);
+    dl_add(line, COLOR_WHITE);
+    snprintf(line, sizeof(line), "%lu frames heard, %lu to everyone", (unsigned long)a->frames,
+             (unsigned long)a->broadcast);
+    dl_add(line, COLOR_WHITE);
+    dl_add(a->broadcast * 2 >= a->frames ? "Broadcast: every device on it is knocked off."
+                                         : "Aimed at the devices below.",
+           COLOR_WHITE);
+    if (a->forged) {
+        int diff = a->ap_rssi - a->beacon_rssi;
+        snprintf(line, sizeof(line),
+                 "Probably forged: the frames are %d dB %s than the network's own beacons, so another radio sends "
+                 "them.",
+                 diff < 0 ? -diff : diff, diff > 0 ? "louder" : "quieter");
+        dl_add(line, COLOR_YELLOW);
+    }
+    snprintf(line, sizeof(line), "Signal: %d dBm, %s", a->rssi, rssi_words(a->rssi));
+    dl_add(line, COLOR_WHITE);
+    if (a->has_beacon) {
+        snprintf(line, sizeof(line), "Network: %s%s", wf_security_name(a->security),
+                 a->pmf_required ? ", PMF required" : "");
+        dl_add(line, COLOR_WHITE);
+    }
+    dl_add(a->pmf_required ? "This network requires protected management frames (PMF), so its devices should "
+                             "ignore these."
+                           : "WPA3, or protected management frames (PMF), make devices ignore forged deauths.",
+           COLOR_WHITE);
+    dl_add("It can't tell who is sending them.", COLOR_GRAY);
+    if (deauth_ignored())
+        dl_add("You ignore this network: it never raises an alert.", COLOR_AMBER);
+    if (s_det.gone)
+        dl_add("No flood heard lately (last copy shown).", COLOR_AMBER);
+
+    /* The devices hit, most first. Full addresses where they fit on a line. */
+    if (a->clients_n) {
+        dl_add("", COLOR_WHITE);
+        dl_add("Devices hit:", COLOR_YELLOW);
+    }
+    for (int i = 0; i < a->clients_n; i++) {
+        const uint8_t *c = a->clients[i].addr;
+        if (s_dl_cols >= 17)
+            fmt_mac(c, false, mac);
+        else
+            snprintf(mac, sizeof(mac), "%02X%02X%02X%02X%02X%02X", c[0], c[1], c[2], c[3], c[4], c[5]);
+        dl_add(mac, COLOR_WHITE);
+        sig_confidence_t conf;
+        sig_category_t cat = classifier_wifi("", c, &conf, NULL);
+        snprintf(line, sizeof(line), " %u frames%s%s%s", (unsigned)a->clients[i].frames,
+                 cat != SIG_CAT_NONE ? ", " : "", cat != SIG_CAT_NONE ? sig_labels[cat] : "",
+                 cat != SIG_CAT_NONE && conf == SIG_CONF_LOW ? "?"
+                 : c[0] & 0x02                               ? ", random address"
+                                                             : "");
+        dl_add(line, COLOR_GRAY);
+    }
+    dl_add("", COLOR_WHITE);
+    fmt_mac(s_det.addr, false, mac);
+    snprintf(line, sizeof(line), "Network address: %s", mac);
+    dl_add(line, COLOR_GRAY);
+}
+
 static void detail_packet(void)
 {
     char line[112], why[56] = "";
@@ -2659,15 +2778,17 @@ static void detail_tick(void)
         display_blit_sprite(art_find("icon_wifi"), 4, y0 + 2, 2);
         char name[24];
         snprintf(name, sizeof(name), "%.*s", (content_w() - 24 - 56) / (FONT_CELL_W * 2), s_det.ssid);
+        if (s_det.deauth && !s_det.ssid[0]) /* not named yet: the end of its address */
+            snprintf(name, sizeof(name), "..%02X:%02X:%02X", s_det.addr[3], s_det.addr[4], s_det.addr[5]);
         display_blit_text(4 + 16 + 4, y0 + 2, name, COLOR_WHITE, COLOR_BLACK, 2);
-        bool ign = settings_ssid_ignored(s_det.ssid);
-        const char *w = ign ? "IGNORED" : s_det.strong ? "ALERT" : "INFO";
+        bool ign = s_det.deauth ? deauth_ignored() : settings_ssid_ignored(s_det.ssid);
+        const char *w = ign ? "IGNORED" : s_det.strong || s_det.deauth ? "ALERT" : "INFO";
         uint8_t wsc =
             SMALL_SCREEN && 24 + FONT_CELL_W * 2 * (int)(strlen(name) + strlen(w)) + 14 <= content_w() ? 2 : 1;
         display_blit_text(content_w() - FONT_CELL_W * wsc * (int)strlen(w) - 6, wsc == 2 ? y0 + 2 : y0 + 6, w,
-                          ign            ? COLOR_GRAY
-                          : s_det.strong ? COLOR_RED
-                                         : COLOR_MED_PURPLE,
+                          ign                            ? COLOR_GRAY
+                          : s_det.strong || s_det.deauth ? COLOR_RED
+                                                         : COLOR_MED_PURPLE,
                           COLOR_BLACK, wsc);
     }
     bool wifi = s_det.radio == 'W';
@@ -2695,7 +2816,9 @@ static void detail_tick(void)
     /* The page, as lines, from the scroll position. */
     s_dl_n = 0;
     s_dl_cols = (content_w() - 12) / (FONT_CELL_W * DET_SC);
-    if (s_det.page == DET_PAGE_TWIN)
+    if (s_det.page == DET_PAGE_DEAUTH)
+        detail_deauth();
+    else if (s_det.page == DET_PAGE_TWIN)
         detail_twin();
     else if (s_det.page == DET_PAGE_INFO)
         detail_info();
@@ -2721,7 +2844,9 @@ static void detail_tick(void)
     bool more = s_det.scroll < max_scroll;
 
     /* Action strip: tappable, and a legend for the buttons. */
-    bool mine = s_det.twin ? settings_ssid_ignored(s_det.ssid) : behaviour_is_mine(s_det.addr);
+    bool mine = s_det.deauth ? deauth_ignored()
+                : s_det.twin ? settings_ssid_ignored(s_det.ssid)
+                             : behaviour_is_mine(s_det.addr);
     char l0[16], l1[20];
     if (more)
         snprintf(l0, sizeof(l0), "bot: more");
@@ -2756,18 +2881,20 @@ static void detail_tick(void)
         small_question(mine         ? "Stop ignoring it?"
                        : s_det.twin ? "Ignore this network?"
                                     : "Ignore this device?",
-                       mine         ? "It can raise alerts again."
-                       : s_det.twin ? "Its name won't raise twin alerts."
-                                    : "It won't raise alerts or follow alarms.");
+                       mine           ? "It can raise alerts again."
+                       : s_det.deauth ? "It won't raise alerts."
+                       : s_det.twin   ? "Its name won't raise twin alerts."
+                                      : "It won't raise alerts or follow alarms.");
     } else if (s_det.confirm) { /* the ignore question, over the page */
         int bw2 = content_w() - 24, bh = FONT_CELL_H * 6 + 16, bx = 12, by = y0 + (strip_y - y0 - bh) / 2;
         display_fill_rect(bx - 2, by - 2, bw2 + 4, bh + 4, COLOR_WHITE);
         display_fill_rect(bx, by, bw2, bh, COLOR_NAVY);
         const char *q = mine ? "Stop ignoring it?" : s_det.twin ? "Ignore this network?" : "Ignore this device?";
         display_blit_text(bx + (bw2 - FONT_CELL_W * 2 * (int)strlen(q)) / 2, by + 6, q, COLOR_WHITE, COLOR_NAVY, 2);
-        const char *sub = mine         ? "It can raise alerts again."
-                          : s_det.twin ? "Its name won't raise twin alerts."
-                                       : "It won't raise alerts or follow alarms.";
+        const char *sub = mine           ? "It can raise alerts again."
+                          : s_det.deauth ? "It won't raise alerts."
+                          : s_det.twin   ? "Its name won't raise twin alerts."
+                                         : "It won't raise alerts or follow alarms.";
         display_blit_text(bx + (bw2 - FONT_CELL_W * (int)strlen(sub)) / 2, by + 6 + FONT_CELL_H * 2 + 6, sub,
                           COLOR_LAVENDER, COLOR_NAVY, 1);
         int half = bw2 / 2, yb = by + bh - FONT_CELL_H * 2 - 6;
@@ -2781,6 +2908,7 @@ static void detail_tick(void)
     }
 
     draw_status(SMALL_SCREEN && s_det.confirm  ? "hold top: yes"
+                : s_det.deauth                 ? "DEAUTH FLOOD"
                 : s_det.twin                   ? (s_det.has_twin ? "EVIL TWIN?" : "WI-FI NEWS")
                 : s_det.page == DET_PAGE_INFO  ? "WHAT IS THIS?"
                 : s_det.page == DET_PAGE_DRONE ? "DRONE REMOTE ID"
@@ -2823,8 +2951,10 @@ static void detail_input(const input_event_t *ev)
     if (s_det.confirm) { /* "ignore this device?": hold top / YES = yes (hold bottom is back, below) */
         bool yes = ev->touch ? is_tap(ev) && ev->x >= content_w() / 2 : ev->evt == BTN_EVT_LONG && ev->id == BTN_UP;
         bool no = ev->touch && is_tap(ev) && ev->x < content_w() / 2;
-        if (yes && s_det.twin)
+        if (yes && s_det.twin && s_det.ssid[0])
             toggle_ignore_ssid(s_det.ssid);
+        else if (yes && s_det.deauth) /* not named: by its address */
+            toggle_ignore_addr(s_det.addr, SIG_CAT_NONE);
         else if (yes)
             toggle_ignore_addr(s_det.addr, s_det.radio == 'W' ? s_det.wifi.category : s_det.ble.category);
         if (yes || no)
@@ -2855,38 +2985,23 @@ static void detail_input(const input_event_t *ev)
 }
 
 /* ---------- SETTINGS ----------
- * Turning on drone Wi-Fi Remote ID shows a legal notice that needs a second
- * tap to confirm.
+ * Turning experimental deauth detection on the first time shows what it
+ * can't do, and needs hold top (or ENABLE) to confirm.
  */
 
-/* Drone Wi-Fi Remote ID needs promiscuous capture (roadmap milestone 4);
- * until that exists its row is hidden. Build with -DFNC_DRONE_WIFI_RID to
- * show it (and its legal notice) again. */
-enum {
-    SET_TIMEOUT,
-    SET_CHARACTER,
-    SET_STAKEOUT,
-    SET_TOUR,
-    SET_RADIOS,
-#ifdef FNC_DRONE_WIFI_RID
-    SET_PROMISC_RID,
-#endif
-    SET_IGNORED,
-    SET_ABOUT,
-    SET_COUNT
-};
+enum { SET_TIMEOUT, SET_CHARACTER, SET_STAKEOUT, SET_TOUR, SET_RADIOS, SET_DEAUTH, SET_IGNORED, SET_ABOUT, SET_COUNT };
 
-static bool s_set_confirm_rid;
-static bool s_set_about;    /* the About page is showing */
-static int s_set_row;       /* the row SETTINGS reopens on: the last one you were on */
-static int s_set_row_h = 1; /* for touch hit-testing */
-static int s_set_top;       /* first row shown, where they don't all fit (v1.1) */
-static bool s_tour_active;  /* (defined with the tour, below) */
+static bool s_set_confirm_deauth; /* the experimental notice is showing */
+static bool s_set_about;          /* the About page is showing */
+static int s_set_row;             /* the row SETTINGS reopens on: the last one you were on */
+static int s_set_row_h = 1;       /* for touch hit-testing */
+static int s_set_top;             /* first row shown, where they don't all fit (v1.1) */
+static bool s_tour_active;        /* (defined with the tour, below) */
 
 static void set_enter(void)
 {
     s_list_sel = s_set_row;
-    s_set_confirm_rid = false;
+    s_set_confirm_deauth = false;
     s_set_about = false;
 }
 
@@ -2927,17 +3042,34 @@ static void set_draw_about(void)
     display_flush();
 }
 
+/* Experimental deauth detection: what it is and what it can't do, before it
+ * starts. */
 static void set_draw_notice(void)
 {
-    static const char *const lines[] = {
-        "Drone Wi-Fi Remote ID listens to", "all Wi-Fi frames nearby",         "(promiscuous mode). That is",
-        "restricted in some places, e.g.",  "Germany (TDDDG s5). Only enable", "it where it is legal for you.",
-        "Not active yet (Phase 6).",
-    };
     display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
+    if (SMALL_SCREEN) { /* 2x, a heading and five lines; the status bar says how to answer */
+        int y = content_y0() + 4;
+        display_blit_text(6, y, "Experimental!", COLOR_YELLOW, COLOR_BLACK, 2);
+        draw_wrapped_on(6, y + FONT_CELL_H * 2 + 4,
+                        "Untested: may miss floods or false-alarm. Best with Radios on Wi-Fi only.",
+                        (content_w() - 12) / (FONT_CELL_W * 2), 5, COLOR_WHITE, COLOR_BLACK, 2);
+        draw_status("hold top: yes", COLOR_DKGRAY);
+        draw_bar(bar_index(SCR_SETTINGS));
+        display_flush();
+        return;
+    }
+    static const char *const lines[] = {
+        "Deauth detection is EXPERIMENTAL.",
+        "It is untested against real attacks: it",
+        "can miss a flood, or alert on a busy network.",
+        "It listens to Wi-Fi management frames and",
+        "sends nothing. It works best with Radios",
+        "on Wi-Fi only: then it also hops channels",
+        "between scans.",
+    };
     int y = content_y0() + 4;
     for (size_t i = 0; i < sizeof(lines) / sizeof(lines[0]); i++, y += FONT_CELL_H + 4)
-        display_blit_text(6, y, lines[i], i == 6 ? COLOR_GRAY : COLOR_WHITE, COLOR_BLACK, 1);
+        display_blit_text(6, y, lines[i], i == 0 ? COLOR_YELLOW : COLOR_WHITE, COLOR_BLACK, 1);
     /* Answer buttons: touch the left / right half, or hold bottom / top. */
     int by = DISPLAY_H - FONT_CELL_H * 2 - 10, half = content_w() / 2;
     display_fill_rect(4, by, half - 8, FONT_CELL_H * 2 + 6, COLOR_DKGRAY);
@@ -2949,9 +3081,17 @@ static void set_draw_notice(void)
     display_flush();
 }
 
+/* Save the deauth setting and apply it at once (it only listens while
+ * Wi-Fi does). */
+static void set_deauth(bool on)
+{
+    settings_set_deauth(on);
+    scanner_set_deauth(on);
+}
+
 static void set_tick(void)
 {
-    if (s_set_confirm_rid) {
+    if (s_set_confirm_deauth) {
         set_draw_notice();
         return;
     }
@@ -2979,10 +3119,8 @@ static void set_tick(void)
     /* "Wi-Fi only" is wider than the other values: a narrower label. */
     snprintf(rows[SET_RADIOS], sizeof(rows[0]), "%-*s%*s", SMALL_SCREEN ? 6 : 11, "Radios", 10,
              SETTINGS_RADIOS_NAMES[st->radios < RADIOS_COUNT ? st->radios : RADIOS_OFF]);
-#ifdef FNC_DRONE_WIFI_RID
-    snprintf(rows[SET_PROMISC_RID], sizeof(rows[0]), "%-*s%6s", lw, SMALL_SCREEN ? "Drone RID" : "Drone WiFi RID",
-             st->promisc_rid ? "ON" : "off");
-#endif
+    snprintf(rows[SET_DEAUTH], sizeof(rows[0]), "%-*s%6s", lw, SMALL_SCREEN ? "Deauth exp" : "Deauth (exp)",
+             st->deauth ? "on" : "off");
     snprintf(rows[SET_IGNORED], sizeof(rows[0]), "Ignored (%u) >", (unsigned)settings_mine_count());
     snprintf(rows[SET_ABOUT], sizeof(rows[0]), "About >");
 
@@ -3038,11 +3176,11 @@ static void set_input(const input_event_t *ev)
             s_set_about = false;
         return;
     }
-    if (s_set_confirm_rid) { /* hold top / ENABLE = enable; hold bottom is back (cancel) */
+    if (s_set_confirm_deauth) { /* hold top / ENABLE = turn it on; hold bottom is back (cancel) */
         if (ev->touch ? is_tap(ev) && ev->x >= content_w() / 2 : ev->evt == BTN_EVT_LONG && ev->id == BTN_UP)
-            settings_set_promisc_rid(true);
+            set_deauth(true);
         if (ev->touch ? is_tap(ev) : ev->evt == BTN_EVT_LONG && ev->id == BTN_UP)
-            s_set_confirm_rid = false;
+            s_set_confirm_deauth = false;
         return;
     }
     if (ev->touch) { /* tap a row: select it and change it */
@@ -3077,14 +3215,12 @@ static void set_input(const input_event_t *ev)
         scanner_set_radios(RADIOS_WIFI_ON(r), RADIOS_BT_ON(r));
         break;
     }
-#ifdef FNC_DRONE_WIFI_RID
-    case SET_PROMISC_RID:
-        if (settings_get()->promisc_rid)
-            settings_set_promisc_rid(false);
+    case SET_DEAUTH: /* on shows the experimental notice the first time */
+        if (!settings_get()->deauth && !settings_get()->deauth_seen)
+            s_set_confirm_deauth = true;
         else
-            s_set_confirm_rid = true; /* show the notice first */
+            set_deauth(!settings_get()->deauth);
         break;
-#endif
     case SET_IGNORED:
         screen_switch(SCR_IGNORED);
         break;
@@ -3176,6 +3312,10 @@ static const char *const s_flavour_twin[] = {
     "Two networks, one name. It could be an evil twin fishing for logins.",
     "A twin network surfaced. Don't take that bait.",
 };
+static const char *const s_flavour_deauth[] = {
+    "Someone is knocking devices off a Wi-Fi network nearby.",
+    "A deauth flood: phones and laptops are being kicked off the Wi-Fi.",
+};
 
 #define PICK(arr) ((arr)[esp_random() % (sizeof(arr) / sizeof((arr)[0]))])
 
@@ -3185,6 +3325,8 @@ static const char *stake_flavour(const sighting_t *c)
         return PICK(s_flavour_spam);
     if (c->beh && c->kind == BEH_ALERT_EVIL_TWIN)
         return PICK(s_flavour_twin);
+    if (c->beh && c->kind == BEH_ALERT_DEAUTH)
+        return PICK(s_flavour_deauth);
     if ((c->beh && c->kind == BEH_ALERT_FOLLOWING) || sig_is_tracker[c->cat])
         return PICK(s_flavour_tag);
     for (size_t i = 0; i < sizeof(s_flavour) / sizeof(s_flavour[0]); i++)
@@ -3201,7 +3343,7 @@ static const sprite_t *stake_icon(const sighting_t *c)
 {
     if (c->beh && c->kind == BEH_ALERT_BLE_SPAM)
         return art_find("icon_ble");
-    if (c->beh && c->kind == BEH_ALERT_EVIL_TWIN)
+    if (c->beh && (c->kind == BEH_ALERT_EVIL_TWIN || c->kind == BEH_ALERT_DEAUTH))
         return art_find("icon_wifi");
     return cat_icon(c->cat);
 }
@@ -3482,7 +3624,7 @@ static void stake_draw_catch(uint32_t now)
 
     char age[5], foot[40];
     fmt_age(now - c->at_ms, age);
-    if (c->beh && c->kind != BEH_ALERT_FOLLOWING) /* spam, twin: not one device, no signal */
+    if (c->beh && c->kind != BEH_ALERT_FOLLOWING) /* spam, twin, deauth: not one device, no signal */
         snprintf(foot, sizeof(foot), "%s ago", age);
     else
         snprintf(foot, sizeof(foot), "%d dBm, %s ago", c->rssi, age);
@@ -4003,8 +4145,8 @@ static void go_back(void)
         s_det.confirm = false;
     else if (s_current == SCR_DETAIL)
         detail_back();
-    else if (s_current == SCR_SETTINGS && s_set_confirm_rid)
-        s_set_confirm_rid = false;
+    else if (s_current == SCR_SETTINGS && s_set_confirm_deauth)
+        s_set_confirm_deauth = false;
     else if (s_current == SCR_SETTINGS && s_set_about)
         s_set_about = false;
     else if (s_current == SCR_IGNORED && s_ign.confirm)
@@ -4070,7 +4212,7 @@ static void route_input(const input_event_t *ev)
     int item = s_current == SCR_STAKEOUT ? -1 : bar_hit(ev);
     if (item >= 0) {
         if (is_tap(ev)) {
-            s_set_confirm_rid = false;
+            s_set_confirm_deauth = false;
             s_set_about = false;
             open_bar_item(item);
         }
