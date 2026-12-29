@@ -1708,8 +1708,6 @@ static void list_tick(bool sniff)
      * under a divider per section (MATCHED / OTHERS / IGNORED), a full row
      * of 2x text so it reads at a glance. */
     const int mode_rows = sniff ? 1 : 0;
-    const uint8_t div_sc = sc;
-    const int div_h = row_h;
     int cols = (content_w() - text_x) / (FONT_CELL_W * sc);
     if (cols > 60)
         cols = 60;
@@ -1741,7 +1739,7 @@ static void list_tick(bool sniff)
             lines[nl] = nl;
     }
     for (int j = 0; j < nl; j++)
-        line_h[j] = lines[j] < 0 ? div_h : row_h;
+        line_h[j] = row_h; /* dividers are a full row too */
     s_rows_y0 = content_y0() + mode_rows * row_h;
     int top = list_scroll_top(line_h, nl, list_line_of_row(lines, nl, s_list_sel), DISPLAY_H - s_rows_y0);
 
@@ -1761,11 +1759,10 @@ static void list_tick(bool sniff)
             char t[24];
             list_divider_text(sec, (unsigned)counts[j], t, sizeof(t));
             uint16_t fg = sec == LIST_SEC_MATCHED ? COLOR_YELLOW : sec == LIST_SEC_OTHERS ? COLOR_SKY : COLOR_GRAY;
-            int ty = y + (div_h - FONT_CELL_H * div_sc) / 2;
-            display_blit_text(icon_x, ty, t, fg, COLOR_BLACK, div_sc);
-            int lx = icon_x + ((int)strlen(t) + 1) * FONT_CELL_W * div_sc;
+            display_blit_text(icon_x, y + 1, t, fg, COLOR_BLACK, sc);
+            int lx = icon_x + ((int)strlen(t) + 1) * FONT_CELL_W * sc;
             if (lx < content_w() - 4)
-                display_fill_rect(lx, y + div_h / 2, content_w() - 4 - lx, 1, fg);
+                display_fill_rect(lx, y + row_h / 2, content_w() - 4 - lx, 1, fg);
             continue;
         }
         const row_t *r = &s_rows[lines[j]];
