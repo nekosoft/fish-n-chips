@@ -14,10 +14,25 @@ Added
   first (the default), weakest first, A-Z, Z-A, only Wi-Fi, only
   Bluetooth. Matched devices stay at the top in every order. Select it and
   hold top, or tap it, for the next one. Kept until power-off.
+- SNIFF opens with that row selected; tap bottom to step down to the first
+  device.
+- SNIFF's sections each have a divider line with a count: MATCHED (devices
+  a signature recognised, and network-name rows), OTHERS, and IGNORED.
+  Empty sections have none. The cursor skips the dividers.
 - In A-Z and Z-A, devices with no name (a bare address, a hidden network)
   go after the named ones, strongest first.
-- `components/ui/list_order.c`: the list order as pure C, with host tests
-  (`tests/host/test_list_order.c`).
+- `components/ui/list_order.c`: the list order, sections and scrolling as
+  pure C, with host tests (`tests/host/test_list_order.c`).
+
+Changed
+- Coming back from a device's detail screen to SNIFF or ALERT selects that
+  device again, even if the list has moved meanwhile.
+- The tour has one more SNIFF step: it explains the order row and has you
+  tap bottom to step down to a device. Its panel sits at the bottom of
+  SNIFF, so the list's top rows stay in view.
+
+Fixed
+- The tour's SNIFF text was cut off ("...to see what i").
 
 ### 3D-printable cases (2026-12-28)
 

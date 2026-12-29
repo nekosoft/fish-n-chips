@@ -68,8 +68,8 @@ stateDiagram-v2
     DETAIL --> DETAIL: tap B / tap T (next / previous page)
     DETAIL --> PROMPT: hold T ("ignore this device?")
     PROMPT --> DETAIL: hold T (yes) / hold B (no)
-    DETAIL --> SNIFF: hold B (if opened from SNIFF)
-    DETAIL --> ALERT: hold B (if opened from ALERT)
+    DETAIL --> SNIFF: hold B (if opened from SNIFF; back on that device)
+    DETAIL --> ALERT: hold B (if opened from ALERT; back on that device)
 
     SNIFF --> HOME: hold B
     ALERT --> HOME: hold B
@@ -88,7 +88,7 @@ between them goes through HOME.
 | Screen | Tap LEFT | Tap RIGHT | Hold LEFT | Hold RIGHT |
 |---|---|---|---|---|
 | **HOME** | Move the bar highlight: SNIFF → ALERT → SET → SNIFF. HOME itself is skipped. | Open the highlighted item. If nothing is highlighted yet, opens **ALERT**. | nothing (already home) | nothing |
-| **SNIFF / ALERT** | Selection **down** one row; wraps from the last row to the first (SNIFF: to its order row). | Selection **up** one row; wraps from the first row to the last (SNIFF: via its order row). | Go to HOME | Open the selected device (DETAIL). On SNIFF's order row: the next order. |
+| **SNIFF / ALERT** | Selection **down** one row; wraps from the last row to the first (SNIFF: to its order row). SNIFF's divider lines are skipped. | Selection **up** one row; wraps from the first row to the last (SNIFF: via its order row). | Go to HOME | Open the selected device (DETAIL). On SNIFF's order row, where SNIFF opens: the next order. |
 | **DETAIL** | Switch page: INFO ↔ PACKET | **Ignore / un-ignore** this device, immediately | Go to HOME | Back to the list it came from |
 | **SETTINGS** | Next row (down); wraps | Change the selected setting, immediately | Go to HOME | nothing |
 | **Remote ID notice** | Cancel | Enable | Go to HOME | nothing |
@@ -116,6 +116,7 @@ Listed for completeness; it is a second, separate way of doing everything.
 | SNIFF / ALERT row, already selected | tap | open DETAIL |
 | SNIFF / ALERT row | long-press | ignore / un-ignore that device |
 | SNIFF order row | tap | the next order |
+| SNIFF divider line | tap | nothing |
 | DETAIL strip | tap PACKET / INFO, IGNORE, BACK | as labelled |
 | SETTINGS row | tap | select **and** change it |
 
@@ -124,15 +125,16 @@ Listed for completeness; it is a second, separate way of doing everything.
 Wireframes of the 320×170 screen, not to scale.
 
 ```
-HOME                                   SNIFF / ALERT
+HOME                                   SNIFF (opens on the order row; ALERT has no
+                                       order row or dividers)
 +-------------------------------+----+ +-------------------------------+----+
-| all quiet, 1 tag     BAT 87%  |    | | SNIFF (12) hold top BAT 87%   |    |
+| all quiet, 1 tag     BAT 87%  |    | | 12  hold top: change BAT 87%  |    |
+|                               +----+ | > Sort: strongest             +----+
+|      (cat or fish scene)      |MAG | |   MATCHED (2) --------------- |MAG |
 |                               +----+ | # [icon] Apple FM   -56 now   +----+
-|      (cat or fish scene)      |MAG | | # [icon] Google tag -63 12s   |MAG |
-|                               +----+ | > [icon] Tile       -71 3s    +----+
-|                               |BELL| |   [icon] BT 4A1F09  -80 40s   |BEL2|
-|                               +----+ |   [icon] BT 77C2E1  -84 1m    +----+
-|                               |GEAR| |                               |GEAR|
+|                               |BELL| | # [icon] Tile       -71 3s    |BEL2|
+|                               +----+ |   OTHERS (10) --------------- +----+
+|                               |GEAR| |   [icon] BT 4A1F09  -80 40s   |GEAR|
 +-------------------------------+----+ +-------------------------------+----+
 
 DETAIL (INFO page)                     SETTINGS

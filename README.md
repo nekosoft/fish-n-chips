@@ -74,11 +74,16 @@ from anywhere.
   once it hasn't been heard for a minute it drops off. Each row: icon,
   label, signal strength (dBm), and when it was last heard (`now`, `12s`,
   `3m` ago). `?` after a label = matched by a broad, low-confidence rule.
-- **SNIFF**: everything both radios can see, matched devices first. The
-  row at the top changes the order: strongest or weakest signal first,
-  A-Z, Z-A, or only Wi-Fi or only Bluetooth. Matched devices stay at the
-  top whatever the order. Select the row and hold top (or tap it) for the
-  next one; it's back to strongest first after power-off.
+- **SNIFF**: everything both radios can see, in sections headed by a
+  divider line: **MATCHED (n)** (devices a signature recognised, and
+  network-name rows), then **OTHERS (n)** (everything else), then
+  **IGNORED (n)** if you've ignored any. A section with nothing in it has
+  no divider. The row at the top changes the order: strongest or weakest
+  signal first, A-Z, Z-A, or only Wi-Fi or only Bluetooth. The sections
+  stay in the same order whatever the order. SNIFF opens with that row
+  selected: hold top (or tap it) for the next order, or tap bottom to step
+  down to the first device. It's back to strongest first after power-off.
+  Coming back from a device's detail screen puts you back on that device.
 - **SETTINGS**: screen timeout, character (cat or fish), start surveillance
   mode, **Take the tour >** (a two-minute guided demo of the buttons, the
   screens and what the alerts mean, ending with feeding your fish or cat),
@@ -163,7 +168,7 @@ bottom = back out** one level.
 | Where | Tap bottom | Tap top | Hold bottom | Hold top |
 |---|---|---|---|---|
 | Home | highlight down | highlight up | screen off | open the highlighted icon (with no alerts, the bell says so instead) |
-| ALERT / SNIFF | scroll down | scroll up | home | open the selected device (on SNIFF's top row: next order) |
+| ALERT / SNIFF | scroll down (skips SNIFF's dividers) | scroll up | home | open the selected device (SNIFF opens on its top row: hold top there for the next order) |
 | Detail | next page | previous page | back to the list | ask to ignore / unignore it |
 | Ignore prompt | — | — | no | yes |
 | Settings | row down | row up | home | change the row |

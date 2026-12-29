@@ -5,7 +5,7 @@ At a glance:
 | Feature | What it does |
 |---|---|
 | Cat or fish home screen | Mood shows what's new nearby: calm, `?` or `!`. Choose the character in SETTINGS. |
-| SNIFF | Everything both radios can see, recognised devices first. A row at the top sorts by signal (strongest or weakest first) or name (A-Z, Z-A), or shows only Wi-Fi or only Bluetooth; recognised devices stay first. Strongest first after power-off. |
+| SNIFF | Everything both radios can see, under dividers: MATCHED (recognised devices and network-name rows), OTHERS, and IGNORED, each with a count. A row at the top sorts by signal (strongest or weakest first) or name (A-Z, Z-A), or shows only Wi-Fi or only Bluetooth; the sections stay in the same order. SNIFF opens on that row. Strongest first after power-off. |
 | ALERT | Only what is raising an alert right now, with what triggered it. |
 | Detail screen | For any device: what it is, why it was recognised, and the packet it sent. For a drone sending Bluetooth Remote ID: its serial, position, height and speed, and its pilot's position. |
 | Behaviour alerts | Following (a tracker with you 20+ minutes), BLE spam, Evil twin. |
@@ -34,7 +34,7 @@ On the docs site, the README's screen and controls sections follow.
 | Character | fish / cat | fish | Who lives on the home screen. Takes effect immediately. |
 | Start surveillance > | — | — | Opens surveillance mode: dim screen, lights up on a catch. Hold bottom to exit. |
 | (Drone WiFi RID) | on / off | off | Hidden until Wi-Fi Remote ID capture exists (roadmap milestone 4); build with `-DFNC_DRONE_WIFI_RID` to show it and its legal notice. |
-| Take the tour > | — | — | A guided demo over the real screens: press the button it asks for and it really happens (the frame moves, SNIFF opens, back goes back). Shows what quiet / amber / red mean, where surveillance mode is, then you choose the fish or the cat and feed it. Hold bottom to leave. |
+| Take the tour > | — | — | A guided demo over the real screens: press the button it asks for and it really happens (the frame moves, SNIFF opens and its cursor steps down, back goes back). Shows what quiet / amber / red mean, where surveillance mode is, then you choose the fish or the cat and feed it. Hold bottom to leave. |
 | Radios | on / off | off | Wi-Fi and Bluetooth listening. Off, the board is a pet only and detects nothing. Changing it restarts the board. |
 | Ignored (n) > | — | — | Opens the list of ignored network names and devices: stop ignoring one (hold top, confirm) or Clear all. |
 | About > | — | — | The firmware's name, version and author, its licence and where the source is. A tap or hold bottom closes it. |
