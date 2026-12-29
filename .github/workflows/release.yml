@@ -22,6 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
+      # Boards whose image goes on the release (PlatformIO envs). The
+      # T-Display v1.1 is held back until a release has run on one; it
+      # stays on v0.1.5. Put `tdisplay` back and drop HELD_BACK to ship both.
+      RELEASE_BOARDS: tdisplay_s3
+      HELD_BACK: >-
+        **T-Display v1.1:** not in this release, as it hasn't been tested on
+        one yet. Flash a v1.1 with
+        [v0.1.5](https://github.com/${{ github.repository }}/releases/tag/v0.1.5).
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,7 +57,7 @@ jobs:
         run: pio run
 
       - name: Merge the images
-        run: python3 tools/pio/release_images.py dist --expect "$TAG"
+        run: python3 tools/pio/release_images.py dist --expect "$TAG" --boards $RELEASE_BOARDS
 
       - name: Zip the printable cases
         run: python3 tools/cases/zip_cases.py dist
@@ -58,7 +66,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          notes="See the [changelog](https://github.com/${{ github.repository }}/blob/$TAG/CHANGELOG.md). Flashing instructions are in the README."
+          if [ -n "$HELD_BACK" ]; then notes=$(printf '%s\n\n%s' "$notes" "$HELD_BACK"); fi
           gh release view "$TAG" >/dev/null 2>&1 ||
-            gh release create "$TAG" --verify-tag --title "fish-n-chips ${TAG#v}" \
-              --notes "See the [changelog](https://github.com/${{ github.repository }}/blob/$TAG/CHANGELOG.md). Flashing instructions are in the README."
+            gh release create "$TAG" --verify-tag --title "fish-n-chips ${TAG#v}" --notes "$notes"
           gh release upload "$TAG" dist/* --clobber

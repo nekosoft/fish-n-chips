@@ -248,7 +248,9 @@ tests/host/run.sh                    # classifier + detector tests on the host, 
 
 **Just want to flash a board?** Each [release](https://github.com/nekosoft/fish-n-chips/releases)
 has a ready-made image per board, which flashes from a browser with no
-toolchain; the release notes say how.
+toolchain; the release notes say how. The T-Display v1.1 is on
+[v0.1.5](https://github.com/nekosoft/fish-n-chips/releases/tag/v0.1.5) for
+now: later releases haven't been tested on one yet.
 
 **Flashing a board for someone else?** Erase it first. Uploading replaces
 the program but keeps the board's settings storage, so a used board would
@@ -267,8 +269,9 @@ changes, so the label always matches what you flash.
 
 To release, tag `main` and push the tag (`git tag -a v0.2.0 -m ... &&
 git push origin v0.2.0`). The Release images workflow builds both boards
-from a fresh checkout and attaches the images to the GitHub release; it
-refuses images that don't say the tag's version.
+from a fresh checkout and attaches the images of the boards in its
+`RELEASE_BOARDS` (for now the S3 only) to the GitHub release; it refuses
+images that don't say the tag's version.
 
 <!-- --8<-- [end:build] -->
 

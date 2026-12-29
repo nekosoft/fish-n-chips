@@ -7,6 +7,22 @@ work they belonged to.
 
 ## Unreleased
 
+## 0.1.6 (2026-12-29)
+
+SNIFF sorting and sections, Radios modes without a restart, an S3 memory
+fix, experimental deauth detection, and 3D-printable cases. T-Display S3
+only: the v1.1 stays on 0.1.5.
+
+### T-Display v1.1 held back (2026-12-29)
+
+Changed
+- This release has no T-Display v1.1 image: none of its changes have run
+  on a v1.1 yet, and the v1.1 has no PSRAM for the S3's memory fix. Flash
+  a v1.1 with 0.1.5. The release workflow takes the boards to publish
+  from `RELEASE_BOARDS` (`.github/workflows/release.yml`), and
+  `tools/pio/release_images.py` has a `--boards` option. The v1.1 still
+  builds in CI.
+
 ### Deauth floods, experimental (2026-12-29)
 
 Added

@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Merge each board's build into one image that flashes at 0x0.
 
-    python3 tools/pio/release_images.py OUT_DIR [--expect v0.1.0]
+    python3 tools/pio/release_images.py OUT_DIR [--expect v0.1.0] [--boards tdisplay_s3 ...]
 
 Run after `pio run`. Each board's bootloader, partition table and app go
 at the offsets ESP-IDF wrote to flasher_args.json, with the gaps 0xFF (so
 the settings area is blank: flashing an image also clears old settings).
 The result matches `esptool merge-bin`. With --expect, it stops unless
 every image carries that version, so a stale build can't be released.
-Writes SHA256SUMS next to the images.
+--boards limits it to those PlatformIO envs (default: all of them), for a
+release that holds a board back. Writes SHA256SUMS next to the images.
 """
 
 import argparse
@@ -38,10 +39,12 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("out", type=Path)
     ap.add_argument("--expect", help="version every image must carry, e.g. v0.1.0")
+    ap.add_argument("--boards", nargs="+", choices=list(BOARDS), default=list(BOARDS), help="envs to publish")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     sums = []
-    for env, name in BOARDS.items():
+    for env in a.boards:
+        name = BOARDS[env]
         image = merge(ROOT / ".pio" / "build" / env)
         if a.expect and b"\0" + a.expect.encode() + b"\0" not in image:
             sys.exit(f"{env}: the build doesn't say {a.expect}; is it stale or untagged?")

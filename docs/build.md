@@ -38,7 +38,10 @@ Tag `main` (`git tag -a v0.2.0 -m "..."`) and push the tag. The Release
 images workflow (`release.yml`) builds both boards from a fresh checkout,
 merges each into one image with `tools/pio/release_images.py`, checks that
 each says the tag's version, and attaches them with `SHA256SUMS` to the
-GitHub release, creating it if needed. Write the notes on the release
+GitHub release, creating it if needed. Only the boards in the workflow's
+`RELEASE_BOARDS` get an image: for now the S3, while the T-Display v1.1
+stays on v0.1.5 until a release has been tested on one (its `HELD_BACK`
+text goes in the release notes). Write the notes on the release
 page. To rebuild images for an existing tag, run the workflow by hand with
 that tag.
 
