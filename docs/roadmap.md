@@ -71,18 +71,34 @@ Promiscuous capture with channel hopping.
   the radio with Bluetooth: alongside the passive scan, and with our own
   hopper between scans when Radios is on Wi-Fi only. Behind the
   experimental **Deauth (exp)** setting (off / on, off by default), which
-  replaced the *Drone WiFi RID* setting. Not yet tested on hardware: the log's per-channel counts
-  will say whether capture hears anything during a scan.
-- [x] Deauthentication-flood alert, experimental (thresholds still to tune on real floods).
+  replaced the *Drone WiFi RID* setting. Checked on the S3: capture hears
+  frames during the passive scan as well as between scans, with none
+  dropped.
+- [x] Deauthentication-flood alert, experimental. It has not yet seen a
+  real flood, so its thresholds are still guesses.
 - [ ] Remote ID in Wi-Fi beacons and NAN frames, and the French beacon.
 - [ ] Pwnagotchi and ESP-deauther beacons.
-- [ ] Probe-request counting, as an "air activity" measure (no addresses
-  kept).
+- [ ] Probe requests: which devices are looking for which networks.
 - [x] A passive Wi-Fi scan, so the device transmits nothing at all (now the
   only mode).
 
 Done when: a deauth attack from a test device raises an alert. (The device
 already transmits nothing.)
+
+To test it, in this order:
+
+1. The host tests (`tests/host/run.sh`), with frames built byte by byte.
+2. The router's own "disconnect this device" button: one real deauth, to
+   check capture and parsing on the air. One frame should not alert.
+3. A real flood against your own access point and client, from a laptop
+   with an injection-capable adapter (`aireplay-ng`, `mdk4`). The ESP32
+   can't send one: ESP-IDF refuses to transmit deauth frames.
+
+Still to decide once it has seen real floods:
+
+- The thresholds (`BEH_DEAUTH_*` in `components/behaviour/behaviour.h`).
+- Severity: a red alert, as now, or an amber warning, since it targets a
+  network rather than you.
 
 ### 5. Catalogue growth and filters
 
