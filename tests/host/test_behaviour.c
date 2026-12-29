@@ -1,4 +1,4 @@
-/* Host tests for components/behaviour (following / BLE spam / evil twin / Wi-Fi news).
+/* Host tests for components/behaviour (following / BLE spam / evil twin / Wi-Fi news / deauth).
  * Run: tests/host/run.sh. Time is simulated: every call takes now_ms. */
 #include <stdio.h>
 #include <string.h>
@@ -275,6 +275,118 @@ static void forget_scenarios(void)
     check("forget: no twin once Wi-Fi is off", count(BEH_ALERT_EVIL_TWIN, t0 + MIN(22), NULL) == 0);
 }
 
+static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+
+/* `n` deauths `ms_apart`, from `from` to `to`, at network `bssid`. */
+static void deauths(const uint8_t *bssid, const uint8_t *from, const uint8_t *to, int n, uint32_t ms_apart, int8_t rssi,
+                    uint8_t channel, uint32_t t)
+{
+    for (int i = 0; i < n; i++) {
+        beh_deauth_t f = {.addr1 = to, .addr2 = from, .addr3 = bssid, .rssi = rssi, .channel = channel};
+        behaviour_wifi_deauth(&f, t + (uint32_t)i * ms_apart);
+    }
+}
+
+static void beacon(const uint8_t *bssid, const char *ssid, int8_t rssi, uint8_t channel, uint32_t t)
+{
+    beh_beacon_t b = {.bssid = bssid, .ssid = ssid, .rssi = rssi, .channel = channel, .security = 3};
+    behaviour_wifi_beacon(&b, t);
+}
+
+static void deauth_scenarios(void)
+{
+    beh_alert_t a;
+    const uint8_t ap[6] = {0x3C, 0x71, 0xBF, 9, 0, 1}, ap2[6] = {0x3C, 0x71, 0xBF, 9, 0, 2};
+    const uint8_t phone[6] = {0xA4, 0x83, 0xE7, 9, 1, 1}, laptop[6] = {0x8C, 0x85, 0x90, 9, 1, 2};
+
+    /* Normal scanning: one 360 ms stop on channel 6 during a sweep, an
+     * aireplay-style flood at the phone (both directions), then the scan
+     * credits the channel's share of the sweep. */
+    uint32_t t0 = MIN(60000);
+    deauths(ap, ap, phone, 30, 10, -50, 6, t0);
+    deauths(ap, phone, ap, 10, 10, -50, 6, t0 + 300);
+    behaviour_wifi_listened(6, 770, t0 + SEC(9));
+    check("deauth: a flood alerts", count(BEH_ALERT_DEAUTH, t0 + SEC(9), &a) == 1);
+    check("deauth: reports network, channel, rate and frames",
+          memcmp(a.addr, ap, 6) == 0 && a.channel == 6 && a.rate >= 50 && a.frames == 40 && a.broadcast == 0);
+    check("deauth: the phone is the device hit",
+          a.clients_n == 1 && memcmp(a.clients[0].addr, phone, 6) == 0 && a.clients[0].frames == 40);
+    check("deauth: equal signal is not forged", !a.forged);
+    check("deauth: still showing during the hold", count(BEH_ALERT_DEAUTH, t0 + SEC(30), NULL) == 1);
+    check("deauth: clears after the hold", count(BEH_ALERT_DEAUTH, t0 + SEC(9) + BEH_DEAUTH_HOLD_MS + 1, NULL) == 0);
+
+    /* A router kicking one client: a deauth and two retries. */
+    t0 = MIN(61000);
+    deauths(ap, ap, phone, 3, 5, -50, 6, t0);
+    behaviour_wifi_listened(6, 360, t0 + 300);
+    check("deauth: a router kicking one client doesn't", count(BEH_ALERT_DEAUTH, t0 + 300, NULL) == 0);
+
+    /* Roaming: six devices each leave one access point within 10 s. */
+    t0 = MIN(62000);
+    const uint8_t *who[] = {phone, laptop, phone, laptop, phone, laptop};
+    for (int i = 0; i < 6; i++) {
+        uint8_t dev[6];
+        memcpy(dev, who[i], 6);
+        dev[5] = (uint8_t)(0x40 + i);
+        deauths(ap2, dev, ap2, 1, 0, -60, 11, t0 + SEC(i * 2));
+        behaviour_wifi_listened(11, 360, t0 + SEC(i * 2) + 100);
+    }
+    check("deauth: roaming doesn't", count(BEH_ALERT_DEAUTH, t0 + SEC(11), NULL) == 0);
+
+    /* The same dozen frames, but over 10 s of hopper listening: about
+     * one a second, normal traffic. */
+    behaviour_set_deauth_hopping(true);
+    t0 = MIN(63000);
+    for (int i = 0; i < 6; i++) {
+        behaviour_wifi_listened(1, 1000, t0 + SEC(i));
+        deauths(ap2, ap2, laptop, 2, 100, -60, 1, t0 + SEC(i));
+    }
+    check("deauth: a slow trickle over long listening doesn't", count(BEH_ALERT_DEAUTH, t0 + SEC(6), NULL) == 0);
+    /* ... and a real flood while hopping: 200 ms stop, 20 frames. */
+    t0 = MIN(64000);
+    behaviour_wifi_listened(1, 200, t0);
+    deauths(ap2, ap2, laptop, 20, 10, -60, 1, t0);
+    check("deauth: the hopper catches a flood in one stop", count(BEH_ALERT_DEAUTH, t0 + 300, NULL) == 1);
+    behaviour_set_deauth_hopping(false);
+
+    /* A broadcast burst, before the scan has said how long it listened. */
+    t0 = MIN(65000);
+    deauths(ap, ap, BCAST, BEH_DEAUTH_BCAST_MIN, 5, -55, 6, t0);
+    check("deauth: a broadcast burst alerts", count(BEH_ALERT_DEAUTH, t0 + SEC(1), &a) == 1);
+    check("deauth: ... marked broadcast, no devices",
+          a.broadcast == BEH_DEAUTH_BCAST_MIN && a.clients_n == 0 && a.rate == 0);
+    t0 = MIN(66000);
+    deauths(ap, ap, BCAST, 2, 5, -55, 6, t0);
+    check("deauth: an access point's goodbye to everyone doesn't", count(BEH_ALERT_DEAUTH, t0 + SEC(1), NULL) == 0);
+
+    /* Forged: the access point's beacons arrive at -72 dBm, its "deauths" at
+     * -40. The network name comes from the beacons. */
+    t0 = MIN(67000);
+    deauths(ap, ap, phone, 1, 0, -40, 6, t0);
+    beacon(ap, "office-wifi", -72, 6, t0 + 50);
+    beacon(ap, "office-wifi", -72, 6, t0 + 150);
+    deauths(ap, ap, phone, 25, 10, -40, 6, t0 + 200);
+    deauths(ap, ap, laptop, 15, 10, -41, 6, t0 + 500);
+    behaviour_wifi_listened(6, 770, t0 + SEC(9));
+    check("deauth: forged flood alerts", count(BEH_ALERT_DEAUTH, t0 + SEC(9), &a) == 1);
+    check("deauth: ... marked probably forged", a.forged && a.has_beacon && a.beacon_rssi == -72 && a.ap_rssi == -41);
+    check("deauth: ... named from its beacons", strcmp(a.ssid, "office-wifi") == 0 && a.security == 3);
+    check("deauth: ... devices hit, most first", a.clients_n == 2 && memcmp(a.clients[0].addr, phone, 6) == 0 &&
+                                                     a.clients[0].frames == 26 && a.clients[1].frames == 15);
+
+    /* Named from a scan when no beacon came through capture. */
+    t0 = MIN(68000);
+    const uint8_t ap3[6] = {0x3C, 0x71, 0xBF, 9, 0, 3};
+    beh_ap_t scan[] = {{"Bistro", ap3, false, -60, 11}};
+    behaviour_wifi_scan(scan, 1, t0);
+    deauths(ap3, ap3, phone, 20, 10, -60, 11, t0 + 100);
+    behaviour_wifi_listened(11, 500, t0 + SEC(1));
+    check("deauth: named from the scan",
+          count(BEH_ALERT_DEAUTH, t0 + SEC(1), &a) == 1 && strcmp(a.ssid, "Bistro") == 0 && !a.has_beacon && !a.forged);
+    behaviour_forget_wifi();
+    check("deauth: gone once Wi-Fi is off", count(BEH_ALERT_DEAUTH, t0 + SEC(1), NULL) == 0);
+}
+
 int main(void)
 {
     behaviour_init();
@@ -283,6 +395,7 @@ int main(void)
     twin_scenarios();
     news_scenarios();
     forget_scenarios();
+    deauth_scenarios();
     printf("\n%d/%d passed\n", s_total - s_fails, s_total);
     return s_fails != 0;
 }

@@ -450,6 +450,260 @@ size_t behaviour_wifi_news(beh_news_t *out, size_t max, uint32_t now_ms)
     return n;
 }
 
+/* ------------------------------------------------------------ deauth */
+
+/* One network that deauth frames were sent at (their addr3), with its
+ * frames per BEH_DEAUTH_BUCKET_MS. The listening time per channel is kept
+ * in the same buckets, so a rate is frames over time actually heard on
+ * that channel. */
+typedef struct {
+    bool used;
+    bool active; /* the alert shows until until_ms */
+    uint8_t bssid[6];
+    uint8_t channel;
+    int8_t rssi;    /* latest deauth */
+    int8_t ap_rssi; /* latest deauth that claims to come from the access point */
+    bool has_ap_rssi;
+    uint16_t frames_b[BEH_DEAUTH_BUCKETS];
+    uint16_t bcast_b[BEH_DEAUTH_BUCKETS];
+    uint32_t frames, bcast; /* since the slot started */
+    uint16_t peak_rate;
+    uint32_t last_ms, until_ms;
+    beh_client_t clients[BEH_DEAUTH_CLIENTS];
+    uint8_t clients_n;
+    /* From the network's own beacons. */
+    bool has_beacon;
+    int8_t beacon_rssi;
+    uint8_t security;
+    bool pmf_required;
+    uint32_t beacon_ms;
+    char ssid[33];
+} deauth_t;
+
+static deauth_t s_deauth[BEH_DEAUTH_MAX];
+static uint16_t s_listen_b[BEH_DEAUTH_CHANNELS + 1][BEH_DEAUTH_BUCKETS]; /* ms per channel per bucket */
+static uint32_t s_deauth_epoch;                                          /* bucket number of the newest bucket */
+static bool s_deauth_hopping;
+
+/* Called with the lock held. Empty the buckets `now_ms` has moved into. */
+static void deauth_advance(uint32_t now_ms)
+{
+    uint32_t e = now_ms / BEH_DEAUTH_BUCKET_MS, steps = e - s_deauth_epoch;
+    if (steps > BEH_DEAUTH_BUCKETS)
+        steps = BEH_DEAUTH_BUCKETS; /* long quiet (or time went back): all of them */
+    for (uint32_t k = 1; k <= steps; k++) {
+        uint32_t b = (e - steps + k) % BEH_DEAUTH_BUCKETS;
+        for (int c = 0; c <= BEH_DEAUTH_CHANNELS; c++)
+            s_listen_b[c][b] = 0;
+        for (int i = 0; i < BEH_DEAUTH_MAX; i++)
+            s_deauth[i].frames_b[b] = s_deauth[i].bcast_b[b] = 0;
+    }
+    s_deauth_epoch = e;
+}
+
+/* Called with the lock held. Frames, broadcast frames and listening time
+ * on the network's channel over the window. */
+static void deauth_window(const deauth_t *d, uint32_t *frames, uint32_t *bcast, uint32_t *listen_ms)
+{
+    uint32_t n = (s_deauth_hopping ? BEH_DEAUTH_HOP_WINDOW_MS : BEH_DEAUTH_WINDOW_MS) / BEH_DEAUTH_BUCKET_MS;
+    *frames = *bcast = *listen_ms = 0;
+    for (uint32_t k = 0; k < n && k < BEH_DEAUTH_BUCKETS; k++) {
+        uint32_t b = (s_deauth_epoch - k) % BEH_DEAUTH_BUCKETS;
+        *frames += d->frames_b[b];
+        *bcast += d->bcast_b[b];
+        *listen_ms += s_listen_b[d->channel <= BEH_DEAUTH_CHANNELS ? d->channel : 0][b];
+    }
+}
+
+static bool deauth_showing(const deauth_t *d, uint32_t now_ms)
+{
+    return d->used && d->active && (int32_t)(d->until_ms - now_ms) >= 0;
+}
+
+/* Called with the lock held. The network's name: from its beacons, else
+ * from the access points the scans have reported. */
+static const char *deauth_name(const deauth_t *d)
+{
+    if (d->ssid[0])
+        return d->ssid;
+    for (int k = 0; k < BEH_AP_MAX; k++)
+        if (s_aps[k].used && memcmp(s_aps[k].bssid, d->bssid, 6) == 0)
+            return s_aps[k].ssid;
+    return "";
+}
+
+/* Called with the lock held, after new frames or new listening time. */
+static void deauth_check(deauth_t *d, uint32_t now_ms)
+{
+    uint32_t frames, bcast, listen_ms;
+    deauth_window(d, &frames, &bcast, &listen_ms);
+    bool flood = listen_ms >= BEH_DEAUTH_MIN_LISTEN_MS && frames >= BEH_DEAUTH_MIN_FRAMES &&
+                 frames * 1000u >= (uint32_t)BEH_DEAUTH_RATE * listen_ms;
+    if (!flood && bcast < BEH_DEAUTH_BCAST_MIN)
+        return;
+    uint32_t rate = listen_ms >= BEH_DEAUTH_MIN_LISTEN_MS ? frames * 1000u / listen_ms : 0;
+    if (!deauth_showing(d, now_ms)) {
+        d->peak_rate = 0;
+        ESP_LOGW(TAG, "DEAUTH: %02x:%02x:%02x:%02x:%02x:%02x \"%s\" ch%u: %lu frames (%lu to everyone) in %lu ms heard",
+                 d->bssid[0], d->bssid[1], d->bssid[2], d->bssid[3], d->bssid[4], d->bssid[5], deauth_name(d),
+                 d->channel, (unsigned long)frames, (unsigned long)bcast, (unsigned long)listen_ms);
+    }
+    d->active = true;
+    d->until_ms = now_ms + BEH_DEAUTH_HOLD_MS;
+    if (rate > d->peak_rate)
+        d->peak_rate = rate > UINT16_MAX ? UINT16_MAX : (uint16_t)rate;
+}
+
+void behaviour_set_deauth_hopping(bool on)
+{
+    LOCK();
+    s_deauth_hopping = on;
+    UNLOCK();
+}
+
+void behaviour_wifi_listened(uint8_t channel, uint32_t ms, uint32_t now_ms)
+{
+    if (channel == 0 || channel > BEH_DEAUTH_CHANNELS)
+        return;
+    LOCK();
+    deauth_advance(now_ms);
+    uint16_t *l = &s_listen_b[channel][s_deauth_epoch % BEH_DEAUTH_BUCKETS];
+    *l = *l + ms > UINT16_MAX ? UINT16_MAX : (uint16_t)(*l + ms);
+    for (int i = 0; i < BEH_DEAUTH_MAX; i++)
+        if (s_deauth[i].used && s_deauth[i].channel == channel)
+            deauth_check(&s_deauth[i], now_ms);
+    UNLOCK();
+}
+
+/* Called with the lock held: the network's slot, else a free one, else the
+ * one quiet the longest (one showing an alert only if they all are). */
+static deauth_t *deauth_slot(const uint8_t bssid[6], uint32_t now_ms)
+{
+    deauth_t *pick = &s_deauth[0];
+    for (int i = 0; i < BEH_DEAUTH_MAX; i++) {
+        deauth_t *d = &s_deauth[i];
+        if (d->used && memcmp(d->bssid, bssid, 6) == 0)
+            return d;
+        if (!pick->used)
+            continue; /* have a free one */
+        bool ps = deauth_showing(pick, now_ms), ds = deauth_showing(d, now_ms);
+        if (!d->used || (ps && !ds) || (ps == ds && now_ms - d->last_ms > now_ms - pick->last_ms))
+            pick = d;
+    }
+    memset(pick, 0, sizeof(*pick));
+    pick->used = true;
+    memcpy(pick->bssid, bssid, 6);
+    return pick;
+}
+
+static bool is_broadcast(const uint8_t a[6])
+{
+    for (int i = 0; i < 6; i++)
+        if (a[i] != 0xFF)
+            return false;
+    return true;
+}
+
+void behaviour_wifi_deauth(const beh_deauth_t *f, uint32_t now_ms)
+{
+    LOCK();
+    deauth_advance(now_ms);
+    deauth_t *d = deauth_slot(f->addr3, now_ms);
+    if (now_ms - d->last_ms > BEH_DEAUTH_BUCKETS * BEH_DEAUTH_BUCKET_MS && !deauth_showing(d, now_ms)) {
+        d->frames = d->bcast = 0; /* quiet for the whole history: count afresh */
+        d->clients_n = 0;
+        d->has_ap_rssi = false;
+    }
+    d->last_ms = now_ms;
+    d->channel = f->channel;
+    d->rssi = f->rssi;
+    if (memcmp(f->addr2, f->addr3, 6) == 0) {
+        d->ap_rssi = f->rssi;
+        d->has_ap_rssi = true;
+    }
+    uint32_t b = s_deauth_epoch % BEH_DEAUTH_BUCKETS;
+    if (d->frames_b[b] < UINT16_MAX)
+        d->frames_b[b]++;
+    d->frames++;
+    if (is_broadcast(f->addr1)) {
+        if (d->bcast_b[b] < UINT16_MAX)
+            d->bcast_b[b]++;
+        d->bcast++;
+    } else {
+        /* The device hit: whichever end isn't the access point. When the
+         * list is full, the one hit least makes room. */
+        const uint8_t *who = memcmp(f->addr1, f->addr3, 6) == 0 ? f->addr2 : f->addr1;
+        beh_client_t *c = NULL, *least = NULL;
+        for (int i = 0; i < d->clients_n && !c; i++) {
+            if (memcmp(d->clients[i].addr, who, 6) == 0)
+                c = &d->clients[i];
+            else if (!least || d->clients[i].frames < least->frames)
+                least = &d->clients[i];
+        }
+        if (!c) {
+            c = d->clients_n < BEH_DEAUTH_CLIENTS ? &d->clients[d->clients_n++] : least;
+            memcpy(c->addr, who, 6);
+            c->frames = 0;
+        }
+        if (c->frames < UINT16_MAX)
+            c->frames++;
+    }
+    deauth_check(d, now_ms);
+    UNLOCK();
+}
+
+void behaviour_wifi_beacon(const beh_beacon_t *bc, uint32_t now_ms)
+{
+    LOCK();
+    for (int i = 0; i < BEH_DEAUTH_MAX; i++) {
+        deauth_t *d = &s_deauth[i];
+        if (!d->used || memcmp(d->bssid, bc->bssid, 6) != 0)
+            continue;
+        /* Smoothed a little: one beacon can be several dB off. */
+        bool recent = d->has_beacon && now_ms - d->beacon_ms <= BEH_DEAUTH_BEACON_MS;
+        d->beacon_rssi = recent ? (int8_t)((3 * d->beacon_rssi + bc->rssi) / 4) : bc->rssi;
+        d->has_beacon = true;
+        d->beacon_ms = now_ms;
+        d->security = bc->security;
+        d->pmf_required = bc->pmf_required;
+        if (bc->ssid && bc->ssid[0])
+            snprintf(d->ssid, sizeof(d->ssid), "%s", bc->ssid);
+    }
+    UNLOCK();
+}
+
+/* Called with the lock held. */
+static void deauth_alert(const deauth_t *d, beh_alert_t *a, uint32_t now_ms)
+{
+    memset(a, 0, sizeof(*a));
+    a->kind = BEH_ALERT_DEAUTH;
+    memcpy(a->addr, d->bssid, 6);
+    snprintf(a->ssid, sizeof(a->ssid), "%s", deauth_name(d));
+    a->rssi = d->rssi;
+    a->channel = d->channel;
+    a->rate = d->peak_rate;
+    a->frames = d->frames;
+    a->broadcast = d->bcast;
+    a->has_beacon = d->has_beacon && now_ms - d->beacon_ms <= BEH_DEAUTH_BEACON_MS;
+    a->beacon_rssi = d->beacon_rssi;
+    a->security = d->security;
+    a->pmf_required = d->pmf_required;
+    a->ap_rssi = d->ap_rssi;
+    if (a->has_beacon && d->has_ap_rssi) {
+        int diff = d->ap_rssi - d->beacon_rssi;
+        a->forged = diff >= BEH_DEAUTH_FORGED_DB || diff <= -BEH_DEAUTH_FORGED_DB;
+    }
+    a->clients_n = d->clients_n;
+    memcpy(a->clients, d->clients, sizeof(a->clients));
+    for (int i = 1; i < a->clients_n; i++) { /* most frames first */
+        beh_client_t t = a->clients[i];
+        int j = i;
+        for (; j > 0 && a->clients[j - 1].frames < t.frames; j--)
+            a->clients[j] = a->clients[j - 1];
+        a->clients[j] = t;
+    }
+}
+
 /* ------------------------------------------------------------ queries */
 
 size_t behaviour_alerts(beh_alert_t *out, size_t max, uint32_t now_ms)
@@ -477,6 +731,9 @@ size_t behaviour_alerts(beh_alert_t *out, size_t max, uint32_t now_ms)
         s_spam_active = false;
         s_spam_senders = 0;
     }
+    for (int i = 0; i < BEH_DEAUTH_MAX && n < max; i++)
+        if (deauth_showing(&s_deauth[i], now_ms))
+            deauth_alert(&s_deauth[i], &out[n++], now_ms);
     if (now_ms - s_twin_ms <= BEH_TWIN_HOLD_MS) {
         for (int pass = 0; pass < 2; pass++) /* strong first */
             for (size_t k = 0; k < s_twin_n && n < max; k++) {
@@ -511,6 +768,7 @@ void behaviour_forget_wifi(void)
     s_twin_n = 0;
     s_news_n = 0;
     memset(s_aps, 0, sizeof(s_aps));
+    memset(s_deauth, 0, sizeof(s_deauth));
     UNLOCK();
 }
 
