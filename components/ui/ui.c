@@ -1473,7 +1473,10 @@ static void home_input(const input_event_t *ev)
  *          name/SSID/MAC, RSSI, age, match. For checking signatures in the
  *          field. A mode row pinned at the top changes the order within
  *          each group (weakest first, A-Z, Z-A) or shows one radio only
- *          (list_order.h). Back to strongest first at power-on.
+ *          (list_order.h). Back to strongest first at power-on. SNIFF opens
+ *          with the mode row selected. Divider lines ("MATCHED (3)",
+ *          "OTHERS (25)", "IGNORED (2)") head each section; the cursor skips
+ *          them (s_list_sel is always a row index, or the mode row).
  */
 
 #define ROWS_MAX (BLE_SCAN_MAX_RESULTS + WIFI_SCAN_MAX_RESULTS + ALERTS_MAX + BEH_NEWS_MAX)
@@ -1495,9 +1498,25 @@ typedef struct {
 } row_t;
 
 static row_t s_rows[ROWS_MAX];
-static size_t s_rows_n;                  /* rows from the last tick, for input handling */
-static int s_rows_top, s_rows_row_h = 1; /* first visible row and row height, for touch */
-static int s_rows_y0;                    /* y of the first device row, for touch */
+static size_t s_rows_n; /* rows from the last tick, for input handling */
+static int s_rows_y0;   /* y of the first device row (below SNIFF's mode row) */
+
+/* What list_tick() drew, for touch: each visible line's top and bottom,
+ * and its row (-1 for a divider). */
+#define LINES_MAX (ROWS_MAX + LIST_SEC_COUNT)
+static struct {
+    int y0, y1, row;
+} s_hit[LINES_MAX];
+static int s_hit_n;
+
+/* Coming back from DETAIL: select the row it was opened from, if it's
+ * still listed (rows move as signals change), else the same position. */
+static struct {
+    bool pending;
+    bool twin, alert;
+    uint8_t addr[6];
+    char ssid[33];
+} s_reselect;
 
 /* SNIFF's sort / filter mode. In RAM only: power-on is always strongest first. */
 static sniff_mode_t s_sniff_mode = SNIFF_STRONGEST;
@@ -1650,19 +1669,45 @@ static void list_enter(void)
     s_list_sel = 0;
 }
 
+/* SNIFF opens on its mode row; a tap down reaches the first device. */
+static void sniff_enter(void)
+{
+    s_list_sel = SEL_MODE_ROW;
+}
+
+/* After collect_rows(): put the cursor back on the row DETAIL was opened from. */
+static void list_reselect(size_t n)
+{
+    if (!s_reselect.pending)
+        return;
+    s_reselect.pending = false;
+    for (size_t i = 0; i < n; i++) {
+        const row_t *r = &s_rows[i];
+        bool same = s_reselect.twin ? (r->twin && strcmp(r->ssid, s_reselect.ssid) == 0)
+                                    : (!r->twin && r->has_addr && r->alert == s_reselect.alert &&
+                                       memcmp(r->addr, s_reselect.addr, 6) == 0);
+        if (same) {
+            s_list_sel = (int)i;
+            return;
+        }
+    }
+}
+
 static void list_tick(bool sniff)
 {
     size_t n = collect_rows(sniff);
     s_rows_n = n;
+    list_reselect(n);
     /* Both lists use 2x text and the same row layout. */
     const uint8_t sc = 2;
     const int row_h = FONT_CELL_H * sc + 2;
     /* Row: severity bar (x 1..4), 8x8 icon at scale `sc` (x 6..), text. */
     const int icon_x = 6;
     const int text_x = icon_x + 8 * sc + 2;
-    /* SNIFF: the mode row stays at the top; the devices scroll below it. */
+    /* SNIFF: the mode row stays at the top; the devices scroll below it,
+     * under a divider per section (MATCHED / OTHERS / IGNORED), a full row
+     * of 2x text so it reads at a glance. */
     const int mode_rows = sniff ? 1 : 0;
-    int rows_visible = content_h() / row_h - mode_rows;
     int cols = (content_w() - text_x) / (FONT_CELL_W * sc);
     if (cols > 60)
         cols = 60;
@@ -1670,7 +1715,7 @@ static void list_tick(bool sniff)
     if (sniff) { /* the mode row sits between the last device and the first */
         if (s_list_sel < SEL_MODE_ROW)
             s_list_sel = n ? (int)n - 1 : SEL_MODE_ROW; /* up past the mode row */
-        else if (s_list_sel > 0 && s_list_sel >= (int)n)
+        else if (s_list_sel >= (int)n)
             s_list_sel = SEL_MODE_ROW; /* down past the end */
     } else if (n == 0)
         s_list_sel = 0;
@@ -1678,14 +1723,25 @@ static void list_tick(bool sniff)
         s_list_sel = 0; /* wrap down past the end */
     else if (s_list_sel < 0)
         s_list_sel = (int)n - 1; /* wrap up past the top */
-    int top = (s_list_sel < 0 ? 0 : s_list_sel) - rows_visible / 2;
-    if (top < 0)
-        top = 0;
-    if ((int)n > rows_visible && top > (int)n - rows_visible)
-        top = (int)n - rows_visible;
-    s_rows_top = top;
-    s_rows_row_h = row_h;
+
+    static int lines[LINES_MAX], counts[LINES_MAX], line_h[LINES_MAX];
+    int nl;
+    if (sniff) {
+        static list_section_t secs[ROWS_MAX];
+        list_key_t k;
+        for (size_t i = 0; i < n; i++) {
+            row_key(&s_rows[i], &k);
+            secs[i] = list_key_section(&k);
+        }
+        nl = list_layout(secs, (int)n, lines, counts);
+    } else {
+        for (nl = 0; nl < (int)n; nl++)
+            lines[nl] = nl;
+    }
+    for (int j = 0; j < nl; j++)
+        line_h[j] = row_h; /* dividers are a full row too */
     s_rows_y0 = content_y0() + mode_rows * row_h;
+    int top = list_scroll_top(line_h, nl, list_line_of_row(lines, nl, s_list_sel), DISPLAY_H - s_rows_y0);
 
     display_fill_rect(0, content_y0(), content_w(), content_h(), COLOR_BLACK);
     if (sniff) {
@@ -1693,10 +1749,24 @@ static void list_tick(bool sniff)
         display_fill_rect(0, content_y0(), content_w(), row_h - 1, bg);
         display_blit_text(icon_x, content_y0() + 1, sniff_mode_label(s_sniff_mode), COLOR_WHITE, bg, sc);
     }
-    for (int i = 0; i < rows_visible && top + i < (int)n; i++) {
-        const row_t *r = &s_rows[top + i];
-        int y = s_rows_y0 + i * row_h;
-        bool sel = (top + i) == s_list_sel;
+    s_hit_n = 0;
+    for (int j = top, y = s_rows_y0; j < nl && y + line_h[j] <= DISPLAY_H; y += line_h[j], j++) {
+        s_hit[s_hit_n].y0 = y;
+        s_hit[s_hit_n].y1 = y + line_h[j];
+        s_hit[s_hit_n++].row = lines[j];
+        if (lines[j] < 0) { /* "MATCHED (3) -----": yellow, others light blue, ignored grey */
+            list_section_t sec = (list_section_t)(-1 - lines[j]);
+            char t[24];
+            list_divider_text(sec, (unsigned)counts[j], t, sizeof(t));
+            uint16_t fg = sec == LIST_SEC_MATCHED ? COLOR_YELLOW : sec == LIST_SEC_OTHERS ? COLOR_SKY : COLOR_GRAY;
+            display_blit_text(icon_x, y + 1, t, fg, COLOR_BLACK, sc);
+            int lx = icon_x + ((int)strlen(t) + 1) * FONT_CELL_W * sc;
+            if (lx < content_w() - 4)
+                display_fill_rect(lx, y + row_h / 2, content_w() - 4 - lx, 1, fg);
+            continue;
+        }
+        const row_t *r = &s_rows[lines[j]];
+        bool sel = lines[j] == s_list_sel;
         uint16_t bg = sel ? COLOR_BLUE : (r->alert ? COLOR_RED : COLOR_BLACK);
         const uint16_t fg = COLOR_WHITE; /* always readable; ignored = grey bar */
         display_fill_rect(0, y, content_w(), row_h, bg);
@@ -1865,11 +1935,13 @@ static void toggle_ignore(void)
 
 static void detail_open(const row_t *r, screen_id_t from);
 
-/* Row under a touch, or -1. */
+/* Row under a touch, or -1 (a divider, or nothing there). */
 static int row_hit(const input_event_t *ev)
 {
-    int i = s_rows_top + (ev->y - s_rows_y0) / s_rows_row_h;
-    return (ev->y >= s_rows_y0 && i >= 0 && (size_t)i < s_rows_n) ? i : -1;
+    for (int k = 0; k < s_hit_n; k++)
+        if (ev->y >= s_hit[k].y0 && ev->y < s_hit[k].y1)
+            return (s_hit[k].row >= 0 && (size_t)s_hit[k].row < s_rows_n) ? s_hit[k].row : -1;
+    return -1;
 }
 
 static void sniff_next_mode(void)
@@ -1999,6 +2071,11 @@ static const char *detail_page_name(int page)
 
 static void detail_open(const row_t *r, screen_id_t from)
 {
+    s_reselect.pending = false; /* set by detail_back() */
+    s_reselect.twin = r->twin;
+    s_reselect.alert = r->alert;
+    memcpy(s_reselect.addr, r->addr, 6);
+    snprintf(s_reselect.ssid, sizeof(s_reselect.ssid), "%s", r->ssid);
     if (r->twin) { /* a network name: its own page, about the access points using it */
         memset(&s_det, 0, sizeof(s_det));
         s_det.from = from;
@@ -2673,9 +2750,10 @@ static void detail_tick(void)
 
 static void detail_back(void)
 {
-    int keep = s_list_sel; /* come back to the row we left */
+    int keep = s_list_sel; /* come back to the row we left (list_reselect() finds it if it moved) */
     screen_switch(s_det.from);
     s_list_sel = keep;
+    s_reselect.pending = true;
 }
 
 /* Tap bottom: the next screenful, or the next page at the end. Tap top:
@@ -3630,8 +3708,10 @@ static const struct {
     {"Again: down to the bell.", "Tap BOTTOM", TW_TAP_DOWN, 0},
     {"TOP moves the frame up.", "Tap TOP", TW_TAP_UP, 0},
     {"Holding TOP opens what's framed.", "Hold TOP", TW_HOLD_UP, 0},
-    {"This is SNIFF: 2.4 GHz devices it detects, Bluetooth and Wi-Fi. Hold TOP on a row to see what it is.",
+    {"This is SNIFF: 2.4 GHz devices it detects, Bluetooth and Wi-Fi. Known ones come first, under MATCHED.",
      "Tap to go on", TW_ANY, 0},
+    {"The top row sorts the list. BOTTOM steps down to a device; hold TOP on one to see what it is.", "Tap BOTTOM",
+     TW_TAP_DOWN, 0},
     {"Holding BOTTOM goes back.", "Hold BOTTOM", TW_HOLD_DOWN, 0},
     {"Down to the bell.", "Tap BOTTOM", TW_TAP_DOWN, 0},
     {"Grey bell: all quiet, and your pet relaxes.", "Tap to go on", TW_ANY, 0},
@@ -3712,7 +3792,7 @@ static int wrapped_lines(const char *text, int cols)
 
 /* tour_draw() on the v1.1: the step's text and task both wrap at 2x, and
  * the counter has a line of its own. The panel may cover the status bar;
- * a step too long for 2x even then (the SNIFF one) is drawn at 1x. */
+ * a step too long for 2x even then (the SNIFF ones) is drawn at 1x. */
 static void tour_draw_small(const char *text)
 {
     const char *task = s_tour[s_tour_step].task;
@@ -3724,7 +3804,7 @@ static void tour_draw_small(const char *text)
         tl = wrapped_lines(text, cols);
         kl = wrapped_lines(task, cols);
         ph = (tl + kl) * lh + FONT_CELL_H + 14;
-        py = s_current == SCR_SETTINGS ? DISPLAY_H - ph - 2 : content_y0() + 2;
+        py = s_current == SCR_SETTINGS || s_current == SCR_SNIFF ? DISPLAY_H - ph - 2 : content_y0() + 2;
         if (py + ph > DISPLAY_H - 1)
             py = DISPLAY_H - 1 - ph;
         /* In SETTINGS, never over the selected row (set_tick() puts it on top). */
@@ -3753,14 +3833,15 @@ static void tour_draw(void)
         return;
     const uint8_t sc = 2;
     const int lh = (FONT_CELL_H + 1) * sc, cols = (content_w() - 16) / (FONT_CELL_W * sc), y0 = content_y0();
-    char text[96];
+    char text[128];
     if (s_tour_step == TOUR_N - 2) /* the feeding step names the pet they chose */
         snprintf(text, sizeof(text), "Your %s is hungry!",
                  settings_get()->character == CHARACTER_FISH ? "fish" : "cat");
     else
         snprintf(text, sizeof(text), "%s", s_tour[s_tour_step].text);
     int lines = wrapped_lines(text, cols), ph = (lines + 1) * lh + 10;
-    int py = s_current == SCR_SETTINGS ? DISPLAY_H - ph - 2 : y0 + 2; /* in SETTINGS: below the rows */
+    /* In SETTINGS and SNIFF: at the bottom, so the rows at the top show. */
+    int py = s_current == SCR_SETTINGS || s_current == SCR_SNIFF ? DISPLAY_H - ph - 2 : y0 + 2;
     if (SMALL_SCREEN) {
         tour_draw_small(text);
         return;
@@ -3835,7 +3916,7 @@ static int tour_filter(const input_event_t *ev)
 
 static const screen_t s_screens[SCR_COUNT] = {
     [SCR_HOME] = {"HOME", home_enter, home_tick, home_input},
-    [SCR_SNIFF] = {"SNIFF", list_enter, sniff_tick, sniff_input},
+    [SCR_SNIFF] = {"SNIFF", sniff_enter, sniff_tick, sniff_input},
     [SCR_ALERT] = {"ALERT", list_enter, alert_tick, alert_input},
     [SCR_SETTINGS] = {"SETTINGS", set_enter, set_tick, set_input},
     [SCR_DETAIL] = {"DETAIL", NULL, detail_tick, detail_input},

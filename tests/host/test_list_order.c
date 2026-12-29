@@ -114,6 +114,73 @@ int main(void)
     for (int m = 0; m < SNIFF_MODE_COUNT; m++)
         CHECK(strlen(sniff_mode_label((sniff_mode_t)m)) <= 15);
 
+    /* Sections: matched (twins included), others, ignored. */
+    CHECK(list_key_section(&(list_key_t){.group = G_INFO}) == LIST_SEC_MATCHED);
+    CHECK(list_key_section(&(list_key_t){.group = 25}) == LIST_SEC_MATCHED); /* network-name row */
+    CHECK(list_key_section(&(list_key_t){.group = G_UNMATCHED}) == LIST_SEC_OTHERS);
+    CHECK(list_key_section(&(list_key_t){.group = G_ALERT - 100}) == LIST_SEC_IGNORED);
+    CHECK(list_key_section(&(list_key_t){.group = G_UNMATCHED - 100}) == LIST_SEC_IGNORED);
+
+    /* A divider before each section, with that section's count. */
+    {
+        list_section_t sec[6] = {LIST_SEC_MATCHED, LIST_SEC_MATCHED, LIST_SEC_OTHERS,
+                                 LIST_SEC_OTHERS,  LIST_SEC_OTHERS,  LIST_SEC_IGNORED};
+        int lines[6 + LIST_SEC_COUNT], counts[6 + LIST_SEC_COUNT];
+        int nl = list_layout(sec, 6, lines, counts);
+        int want[] = {-1 - LIST_SEC_MATCHED, 0, 1, -1 - LIST_SEC_OTHERS, 2, 3, 4, -1 - LIST_SEC_IGNORED, 5};
+        CHECK(nl == 9 && memcmp(lines, want, sizeof(want)) == 0);
+        CHECK(counts[0] == 2 && counts[3] == 3 && counts[7] == 1);
+        CHECK(list_line_of_row(lines, nl, 0) == 1);
+        CHECK(list_line_of_row(lines, nl, 2) == 4);
+        CHECK(list_line_of_row(lines, nl, 5) == 8);
+        CHECK(list_line_of_row(lines, nl, -1) == -1); /* the mode row isn't a line */
+        CHECK(list_line_of_row(lines, nl, 6) == -1);
+
+        /* Only one section (e.g. nothing matched): one divider. */
+        list_section_t one[2] = {LIST_SEC_OTHERS, LIST_SEC_OTHERS};
+        nl = list_layout(one, 2, lines, counts);
+        CHECK(nl == 3 && lines[0] == -1 - LIST_SEC_OTHERS && counts[0] == 2 && lines[1] == 0 && lines[2] == 1);
+        CHECK(list_layout(one, 0, lines, counts) == 0); /* nothing: no dividers */
+    }
+
+    /* Divider text, and it fits the v1.1's 15 columns. */
+    {
+        char t[24];
+        list_divider_text(LIST_SEC_MATCHED, 3, t, sizeof(t));
+        CHECK(strcmp(t, "MATCHED (3)") == 0);
+        list_divider_text(LIST_SEC_OTHERS, 25, t, sizeof(t));
+        CHECK(strcmp(t, "OTHERS (25)") == 0);
+        for (int s2 = 0; s2 < LIST_SEC_COUNT; s2++) {
+            list_divider_text((list_section_t)s2, 999, t, sizeof(t));
+            CHECK(strlen(t) <= 15);
+        }
+    }
+
+    /* Scrolling: rows 18 px, dividers 13 px, 130 px to fill. */
+    {
+        int h[20];
+        for (int j = 0; j < 20; j++)
+            h[j] = (j == 0 || j == 4) ? 13 : 18;
+        CHECK(list_scroll_top(h, 20, -1, 130) == 0); /* mode row: the top, divider showing */
+        CHECK(list_scroll_top(h, 20, 1, 130) == 0);  /* first row: its divider still shows */
+        CHECK(list_scroll_top(h, 20, 5, 130) == 2);  /* near the middle: 49 px above, 63 below */
+        int top = list_scroll_top(h, 20, 19, 130);   /* the last row: the screen stays full */
+        int used = 0;
+        for (int j = top; j < 20; j++)
+            used += h[j];
+        CHECK(used <= 130 && used + h[top - 1] > 130);
+        /* Everything fits: never scrolled. */
+        CHECK(list_scroll_top(h, 5, 4, 130) == 0);
+        /* Whichever line is selected stays on screen. */
+        for (int sel = 0; sel < 20; sel++) {
+            top = list_scroll_top(h, 20, sel, 130);
+            used = 0;
+            for (int j = top; j <= sel; j++)
+                used += h[j];
+            CHECK(top <= sel && used <= 130);
+        }
+    }
+
     printf("%d/%d passed\n", s_run - s_fail, s_run);
     return s_fail ? 1 : 0;
 }
