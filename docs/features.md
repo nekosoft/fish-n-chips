@@ -5,7 +5,7 @@ At a glance:
 | Feature | What it does |
 |---|---|
 | Cat or fish home screen | Mood shows what's new nearby: calm, `?` or `!`. Choose the character in SETTINGS. |
-| SNIFF | Everything both radios can see, recognised devices first. |
+| SNIFF | Everything both radios can see, recognised devices first. A row at the top sorts by signal (strongest or weakest first) or name (A-Z, Z-A), or shows only Wi-Fi or only Bluetooth; recognised devices stay first. Strongest first after power-off. |
 | ALERT | Only what is raising an alert right now, with what triggered it. |
 | Detail screen | For any device: what it is, why it was recognised, and the packet it sent. For a drone sending Bluetooth Remote ID: its serial, position, height and speed, and its pilot's position. |
 | Behaviour alerts | Following (a tracker with you 20+ minutes), BLE spam, Evil twin. |

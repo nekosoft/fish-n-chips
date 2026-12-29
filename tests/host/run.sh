@@ -3,6 +3,7 @@
 #   classifier  - every signature's expected classification
 #   behaviour   - following / BLE spam / evil twin detectors, simulated time
 #   remoteid    - drone Remote ID decoder
+#   list order  - ALERT / SNIFF row order and SNIFF's sort and filter modes
 # Usage: tests/host/run.sh
 set -eu
 cd "$(dirname "$0")/../.."
@@ -17,7 +18,9 @@ cc $CFLAGS -DBEHAVIOUR_HOST_TEST -Icomponents/behaviour tests/host/test_behaviou
 
 cc $CFLAGS -Icomponents/remoteid tests/host/test_remoteid.c components/remoteid/remoteid.c \
     -o "$tmp/fnc_test_remoteid"
+cc $CFLAGS -Icomponents/ui tests/host/test_list_order.c components/ui/list_order.c -o "$tmp/fnc_test_list_order"
 
 echo "== classifier"; "$tmp/fnc_test_classifier" | tail -1
 echo "== behaviour";  "$tmp/fnc_test_behaviour"
 echo "== remoteid";   "$tmp/fnc_test_remoteid" | tail -3
+echo "== list order"; "$tmp/fnc_test_list_order"
